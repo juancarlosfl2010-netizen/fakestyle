@@ -10,6 +10,7 @@ import { getDB } from '../lib/db';
 import { readSession, writeSession } from '../lib/session';
 import { setCorsHeaders, sendJson, readJsonBody } from '../lib/cors';
 import { stripTags } from '../lib/render';
+import { timingSafeEqual } from '../lib/security';
 
 export default async function handler(req: IncomingMessage, res: ServerResponse) {
   setCorsHeaders(req, res);
@@ -221,9 +222,4 @@ function round2(n: number): number {
   return Math.round(n * 100) / 100;
 }
 
-function timingSafeEqual(a: string, b: string): boolean {
-  if (a.length !== b.length) return false;
-  let diff = 0;
-  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  return diff === 0;
-}
+

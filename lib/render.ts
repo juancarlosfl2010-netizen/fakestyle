@@ -1,6 +1,8 @@
 // ═══════════════════════════════════════════════════════════════
 // FakeStyle | lib/render.ts — helpers compartidos de HTML/plantillas
 // ═══════════════════════════════════════════════════════════════
+import type { ServerResponse } from 'http';
+
 export function esc(s: unknown): string {
   return String(s ?? '')
     .replace(/&/g, '&amp;')
@@ -37,4 +39,11 @@ export function safeJson<T>(s: string | null | undefined, fallback: T): T {
   } catch {
     return fallback;
   }
+}
+
+/** Helper para responder HTML (reemplaza la función send() duplicada en varios archivos) */
+export function sendHtml(res: ServerResponse, html: string): void {
+  res.statusCode = 200;
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.end(html);
 }

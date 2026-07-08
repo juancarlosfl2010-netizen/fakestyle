@@ -37,7 +37,8 @@ export async function readJsonBody<T = Record<string, unknown>>(
   if (!raw) return {} as T;
   try {
     return JSON.parse(raw) as T;
-  } catch {
+  } catch (e) {
+    console.warn('readJsonBody: JSON parse error:', (e as Error)?.message);
     return {} as T;
   }
 }

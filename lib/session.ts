@@ -16,6 +16,7 @@
 import { sealData, unsealData } from 'iron-session';
 import * as cookie from 'cookie';
 import type { IncomingMessage, ServerResponse } from 'http';
+import { randomToken } from './security';
 
 export interface FsSessionData {
   user?: string;
@@ -100,10 +101,4 @@ function appendSetCookie(res: ServerResponse, value: string): void {
   }
 }
 
-/** Genera un token aleatorio hex, equivalente a bin2hex(random_bytes(32)) en PHP. */
-export function randomToken(bytes = 32): string {
-  const arr = new Uint8Array(bytes);
-  // Node 18+ / Vercel runtime expone crypto global (Web Crypto).
-  crypto.getRandomValues(arr);
-  return Buffer.from(arr).toString('hex');
-}
+

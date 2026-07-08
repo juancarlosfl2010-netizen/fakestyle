@@ -14,6 +14,7 @@ import path from 'path';
 import { getDB } from '../lib/db';
 import { getSystemConfig } from '../lib/system';
 import { readSession, writeSession } from '../lib/session';
+import { esc, money, nl2br, jsonForScript, safeJson, sendHtml } from '../lib/render';
 
 const CSS_STATIC = fs.readFileSync(path.join(__dirname, '../templates/drop.css'), 'utf8');
 const JS_STATIC = fs.readFileSync(path.join(__dirname, '../templates/drop.functions.js'), 'utf8');
@@ -28,23 +29,7 @@ const COLOR_DOT_MAP: Record<string, string> = {
   sand: '#c2a878',
 };
 
-function esc(s: unknown): string {
-  return String(s ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#039;');
-}
-function money(n: unknown): string {
-  return (Number(n) || 0).toFixed(2);
-}
-function nl2br(s: string): string {
-  return s.replace(/\n/g, '<br>');
-}
-function jsonForScript(v: unknown): string {
-  return JSON.stringify(v).replace(/</g, '\\u003C').replace(/>/g, '\\u003E').replace(/&/g, '\\u0026');
-}
+
 
 interface ProductRow {
   id: number;
@@ -217,7 +202,7 @@ ${CSS_STATIC}
 </div>
 </body>
 </html>`;
-    send(res, html);
+    sendHtml(res, html);
     return;
   }
 
@@ -424,20 +409,7 @@ ${hasCountdown
 </body>
 </html>`;
 
-  send(res, html);
+  sendHtml(res, html);
 }
 
-function safeJson<T>(s: string | null, fallback: T): T {
-  if (!s) return fallback;
-  try {
-    return JSON.parse(s) as T;
-  } catch {
-    return fallback;
-  }
-}
 
-function send(res: ServerResponse, html: string) {
-  res.statusCode = 200;
-  res.setHeader('Content-Type', 'text/html; charset=utf-8');
-  res.end(html);
-}

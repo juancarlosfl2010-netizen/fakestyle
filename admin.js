@@ -11,6 +11,39 @@
 //   - stat-card: contador de códigos activos
 // ═══════════════════════════════════════════════════════════════
 
+function esc(s) {
+  return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+}
+
+const COLOR_MAP = {
+  'washed black':'#252525','vintage grey':'#7a7a7a','acid wash':'#4a5c6a',
+  'negro':'#111111','black':'#111111','white':'#f0f0f0','blanco':'#f0f0f0',
+  'gris':'#555555','grey':'#555555','gray':'#555555','hueso':'#e8dcc8',
+  'crema':'#e8dcc8','cream':'#e8dcc8','charcoal':'#3a3a3a','carbon':'#2a2a2a',
+  'rosado':'#e05c87','rosa':'#e05c87','pink':'#e75480','baby pink':'#f4a7b4',
+  'hot pink':'#ff69b4','coral':'#ff6b6b','salmon':'#fa8072',
+  'magenta':'#cc0066','fuchsia':'#c0006a','fucsia':'#c0006a',
+  'rojo':'#CC0000','red':'#CC0000','burgundy':'#800020','vino':'#722040',
+  'naranja':'#e65c00','orange':'#e65c00','terracota':'#c0573a',
+  'amarillo':'#d4a017','yellow':'#d4a017','mostaza':'#b8860b',
+  'mustard':'#b8860b','dorado':'#d4a017','gold':'#cfb53b',
+  'verde':'#2d6a4f','green':'#2d6a4f','sage':'#7a9e7e','salvia':'#7a9e7e',
+  'militar':'#4a5240','olive':'#6b7a4a','oliva':'#6b7a4a',
+  'lima':'#5a8f1a','lime':'#5a8f1a','mint':'#3eb489','menta':'#3eb489',
+  'aqua':'#00a693','turquesa':'#00a693','turquoise':'#00a693',
+  'esmeralda':'#1b5e20','emerald':'#1b5e20',
+  'azul':'#2b4a8f','blue':'#2b4a8f','celeste':'#4a90d9','sky blue':'#4a90d9',
+  'navy':'#1a2f6e','marino':'#1a2f6e','indigo':'#3f2d9e','cobalt':'#0047ab',
+  'royal blue':'#2151a1','denim':'#1560bd','jean':'#1560bd',
+  'morado':'#6a2d8f','purple':'#6a2d8f','lila':'#b57bee','lilac':'#b57bee',
+  'violeta':'#7b2fbe','violet':'#7b2fbe','lavender':'#9b72cf','lavanda':'#9b72cf',
+  'malva':'#a0577e','mauve':'#a0577e',
+  'cafe':'#6b3a2a','caf\u00e9':'#6b3a2a','brown':'#6b3a2a','chocolate':'#4a2515',
+  'camel':'#c19a6b','camello':'#c19a6b','beige':'#c8b89a','sand':'#c2a878',
+  'arena':'#c2a878','tan':'#d2b48c','khaki':'#b5a58c','caqui':'#b5a58c',
+  'topo':'#8c7b6b','taupe':'#8c7b6b',
+};
+
 const AdminUI = {
     init() {
         document.querySelectorAll('.sidebar-nav .nav-link').forEach(link => {
@@ -341,8 +374,8 @@ const AdminController = {
                     <div class="product-cell">
                         <img src="${p.img}" class="table-img" loading="lazy" decoding="async" onerror="this.src='https://placehold.co/64x64/111/333?text=FS'">
                         <div class="product-cell-info">
-                            <strong>${p.name}</strong>
-                            <small>${p.category} · Stock: <b style="color:${stock<=0?'#FF4444':stock<=5?'#FFCC00':'#aaa'}">${stock}</b></small>
+                            <strong>${esc(p.name)}</strong>
+                            <small>${esc(p.category)} · Stock: <b style="color:${stock<=0?'#FF4444':stock<=5?'#FFCC00':'#aaa'}">${stock}</b></small>
                             ${p.isLimited ? '<small style="color:#CC88FF">◆ Drop Limitado</small>' : ''}
                         </div>
                     </div>
@@ -384,12 +417,12 @@ const AdminController = {
                 : `<span class="status-badge active">GRATIS</span>`;
             tbody.innerHTML += `<tr>
                 <td>#${o.id}</td>
-                <td><strong>${o.customer}</strong>${o.phone ? `<br><small class="form-hint">${o.phone}</small>` : ''}</td>
+                <td><strong>${esc(o.customer)}</strong>${o.phone ? `<br><small class="form-hint">${esc(o.phone)}</small>` : ''}</td>
                 <td>${Array.isArray(o.itemsArray) && o.itemsArray.length > 1
-                    ? o.itemsArray.map(i => `<div class="order-item-line">${i.name} <span>· ${i.size}/${i.color} ×${i.qty}</span></div>`).join('')
-                    : o.items + `<br><small class="form-hint">×${o.quantity||1} | ${o.size||''} | ${o.color||''}</small>`
+                    ? o.itemsArray.map(i => `<div class="order-item-line">${esc(i.name)} <span>· ${esc(i.size)}/${esc(i.color)} ×${i.qty}</span></div>`).join('')
+                    : esc(o.items) + `<br><small class="form-hint">×${o.quantity||1} | ${esc(o.size||'')} | ${esc(o.color||'')}</small>`
                 }</td>
-                <td><small>${o.address||'—'}</small>${o.notes ? `<br><small class="form-hint">Obs: ${o.notes}</small>` : ''}</td>
+                <td><small>${esc(o.address||'—')}</small>${o.notes ? `<br><small class="form-hint">Obs: ${esc(o.notes)}</small>` : ''}</td>
                 <td>${o.date}</td>
                 <td>${dcHtml}</td>
                 <td>${shipHtml}</td>
@@ -1103,7 +1136,9 @@ const AdminController = {
 
     // ── DESCUENTOS ────────────────────────────────────────────────
     renderDiscounts() {
-        const tbody = document.getElementById('discounts-table-body'); tbody.innerHTML = '';
+        const tbody = document.getElementById('discounts-table-body');
+        if (!tbody) return;
+        tbody.innerHTML = '';
         const codes = this.data.discountCodes || [];
         if (!codes.length) {
             tbody.innerHTML = `<tr><td colspan="7" class="table-empty-state"><i class="ph ph-tag"></i> Sin códigos de descuento.</td></tr>`;
@@ -1257,10 +1292,9 @@ const AdminController = {
                 ? prod.sizes.map(s => `<span class="admin-chip">${s}</span>`).join('')
                 : '<em class="form-hint">No configuradas</em>';
 
-            const dotMap = { negro:'#111111',black:'#111111',blanco:'#f0f0f0',white:'#f0f0f0',rojo:'#CC0000',red:'#CC0000',azul:'#2b4a8f',blue:'#2b4a8f',verde:'#2d6a4f',green:'#2d6a4f',gris:'#555555',grey:'#555555',gray:'#555555',beige:'#c8b89a',washed:'#2a2a2a',vintage:'#7a7a7a',acid:'#4a5c6a',morado:'#6a2d8f',amarillo:'#d4a017',cafe:'#6b3a2a',café:'#6b3a2a',rosado:'#e05c87',rosa:'#e05c87',pink:'#e75480',coral:'#ff6b6b',burgundy:'#800020',vino:'#722040',naranja:'#e65c00',orange:'#e65c00',terracota:'#c0573a',mostaza:'#b8860b',mustard:'#b8860b',gold:'#cfb53b',sage:'#7a9e7e',militar:'#4a5240',olive:'#6b7a4a',mint:'#3eb489',turquesa:'#00a693',navy:'#1a2f6e',marino:'#1a2f6e',indigo:'#3f2d9e',denim:'#1560bd',lila:'#b57bee',violeta:'#7b2fbe',lavender:'#9b72cf',malva:'#a0577e',brown:'#6b3a2a',chocolate:'#4a2515',camel:'#c19a6b',sand:'#c2a878',khaki:'#b5a58c',taupe:'#8c7b6b',charcoal:'#3a3a3a',hueso:'#e8dcc8',crema:'#e8dcc8' };
             const getDot = (n, hex) => {
                 if (hex && /^#[0-9A-Fa-f]{6}$/i.test(hex)) return hex.toLowerCase();
-                const k = (n||'').toLowerCase(); return Object.entries(dotMap).find(([key])=>k.includes(key))?.[1]||'#555555';
+                const k = (n||'').toLowerCase(); return Object.entries(COLOR_MAP).find(([key])=>k.includes(key))?.[1]||'#555555';
             };
             const colorsHtml = Array.isArray(prod.colors) && prod.colors.length
                 ? prod.colors.map(c => {
@@ -1513,46 +1547,10 @@ const AdminController = {
     _suggestHexFromName(name) {
         const key = (name || '').toLowerCase().trim();
         if (!key) return;
-        const dotColors = {
-            // Negros / blancos / grises
-            'washed black':'#252525','vintage grey':'#7a7a7a','acid wash':'#4a5c6a',
-            'negro':'#111111','black':'#111111','white':'#f0f0f0','blanco':'#f0f0f0',
-            'gris':'#555555','grey':'#555555','gray':'#555555','hueso':'#e8dcc8',
-            'crema':'#e8dcc8','cream':'#e8dcc8','charcoal':'#3a3a3a','carbon':'#2a2a2a',
-            // Rosas
-            'rosado':'#e05c87','rosa':'#e05c87','pink':'#e75480','baby pink':'#f4a7b4',
-            'hot pink':'#ff69b4','coral':'#ff6b6b','salmon':'#fa8072',
-            'magenta':'#cc0066','fuchsia':'#c0006a','fucsia':'#c0006a',
-            // Rojos / naranjas
-            'rojo':'#CC0000','red':'#CC0000','burgundy':'#800020','vino':'#722040',
-            'naranja':'#e65c00','orange':'#e65c00','terracota':'#c0573a',
-            // Amarillos
-            'amarillo':'#d4a017','yellow':'#d4a017','mostaza':'#b8860b',
-            'mustard':'#b8860b','dorado':'#d4a017','gold':'#cfb53b',
-            // Verdes
-            'verde':'#2d6a4f','green':'#2d6a4f','sage':'#7a9e7e','salvia':'#7a9e7e',
-            'militar':'#4a5240','olive':'#6b7a4a','oliva':'#6b7a4a',
-            'lima':'#5a8f1a','lime':'#5a8f1a','mint':'#3eb489','menta':'#3eb489',
-            'aqua':'#00a693','turquesa':'#00a693','turquoise':'#00a693',
-            'esmeralda':'#1b5e20','emerald':'#1b5e20',
-            // Azules
-            'azul':'#2b4a8f','blue':'#2b4a8f','celeste':'#4a90d9','sky blue':'#4a90d9',
-            'navy':'#1a2f6e','marino':'#1a2f6e','indigo':'#3f2d9e','cobalt':'#0047ab',
-            'royal blue':'#2151a1','denim':'#1560bd','jean':'#1560bd',
-            // Morados
-            'morado':'#6a2d8f','purple':'#6a2d8f','lila':'#b57bee','lilac':'#b57bee',
-            'violeta':'#7b2fbe','violet':'#7b2fbe','lavender':'#9b72cf','lavanda':'#9b72cf',
-            'malva':'#a0577e','mauve':'#a0577e',
-            // Marrones
-            'cafe':'#6b3a2a','café':'#6b3a2a','brown':'#6b3a2a','chocolate':'#4a2515',
-            'camel':'#c19a6b','camello':'#c19a6b','beige':'#c8b89a','sand':'#c2a878',
-            'arena':'#c2a878','tan':'#d2b48c','khaki':'#b5a58c','caqui':'#b5a58c',
-            'topo':'#8c7b6b','taupe':'#8c7b6b',
-        };
         // Buscar coincidencia exacta primero, luego parcial
-        let hex = dotColors[key];
+        let hex = COLOR_MAP[key];
         if (!hex) {
-            const match = Object.entries(dotColors).find(([k]) => key.includes(k) || k.includes(key));
+            const match = Object.entries(COLOR_MAP).find(([k]) => key.includes(k) || k.includes(key));
             if (match) hex = match[1];
         }
         if (!hex) return;
@@ -1569,32 +1567,10 @@ const AdminController = {
             el.innerHTML = '<p class="form-hint" style="padding:0.3rem 0;"><i class="ph ph-palette"></i> Sin colores — el cliente verá los colores por defecto del sistema.</p>';
             return;
         }
-        // Mapa expandido (sincronizado con cliente)
-        const dotColors = {
-            'washed black':'#252525','vintage grey':'#7a7a7a','acid wash':'#4a5c6a',
-            'negro':'#111111','black':'#111111','white':'#f0f0f0','blanco':'#f0f0f0',
-            'gris':'#555555','grey':'#555555','gray':'#555555','hueso':'#e8dcc8',
-            'crema':'#e8dcc8','cream':'#e8dcc8','charcoal':'#3a3a3a','carbon':'#2a2a2a',
-            'rosado':'#e05c87','rosa':'#e05c87','pink':'#e75480','coral':'#ff6b6b',
-            'rojo':'#CC0000','red':'#CC0000','burgundy':'#800020','vino':'#722040',
-            'naranja':'#e65c00','orange':'#e65c00','terracota':'#c0573a',
-            'amarillo':'#d4a017','yellow':'#d4a017','mostaza':'#b8860b','gold':'#cfb53b',
-            'verde':'#2d6a4f','green':'#2d6a4f','sage':'#7a9e7e','militar':'#4a5240',
-            'olive':'#6b7a4a','oliva':'#6b7a4a','mint':'#3eb489','menta':'#3eb489',
-            'turquesa':'#00a693','turquoise':'#00a693','esmeralda':'#1b5e20',
-            'azul':'#2b4a8f','blue':'#2b4a8f','celeste':'#4a90d9','navy':'#1a2f6e',
-            'marino':'#1a2f6e','indigo':'#3f2d9e','cobalt':'#0047ab','denim':'#1560bd',
-            'morado':'#6a2d8f','purple':'#6a2d8f','lila':'#b57bee','lilac':'#b57bee',
-            'violeta':'#7b2fbe','lavender':'#9b72cf','lavanda':'#9b72cf','malva':'#a0577e',
-            'cafe':'#6b3a2a','café':'#6b3a2a','brown':'#6b3a2a','chocolate':'#4a2515',
-            'camel':'#c19a6b','beige':'#c8b89a','sand':'#c2a878','arena':'#c2a878',
-            'khaki':'#b5a58c','caqui':'#b5a58c','taupe':'#8c7b6b','topo':'#8c7b6b',
-        };
         const resolveDot = (c) => {
-            // Fix 1 — usar hex explícito si es válido, sino fallback por nombre
             if (c.hex && /^#[0-9A-Fa-f]{6}$/i.test(c.hex)) return c.hex.toLowerCase();
             const key = (c.name || '').toLowerCase();
-            return Object.entries(dotColors).find(([k]) => key.includes(k))?.[1] || '#555555';
+            return Object.entries(COLOR_MAP).find(([k]) => key.includes(k))?.[1] || '#555555';
         };
         el.innerHTML = this._editColors.map((c, i) => {
             const dot      = resolveDot(c);
@@ -1644,10 +1620,9 @@ const AdminController = {
         });
         const pendingOrders = productOrders.filter(o => o.status === 'Pendiente' || o.status === 'Preparando');
 
-        const dotMap = { negro:'#111111',black:'#111111',blanco:'#f0f0f0',white:'#f0f0f0',rojo:'#CC0000',red:'#CC0000',azul:'#2b4a8f',blue:'#2b4a8f',verde:'#2d6a4f',green:'#2d6a4f',gris:'#555555',grey:'#555555',beige:'#c8b89a',washed:'#2a2a2a',vintage:'#7a7a7a',acid:'#4a5c6a',morado:'#6a2d8f',amarillo:'#d4a017',cafe:'#6b3a2a' };
         const getDot = (n, hex) => {
             if (hex && /^#[0-9A-Fa-f]{6}$/i.test(hex)) return hex.toLowerCase();
-            const k = (n||'').toLowerCase(); return Object.entries(dotMap).find(([key])=>k.includes(key))?.[1]||'#555555';
+            const k = (n||'').toLowerCase(); return Object.entries(COLOR_MAP).find(([key])=>k.includes(key))?.[1]||'#555555';
         };
 
         const sizesHtml = Array.isArray(p.sizes) && p.sizes.length

@@ -9,6 +9,7 @@ import { getSystemConfig, saveSystemConfig } from '../lib/system';
 import { readSession } from '../lib/session';
 import { setCorsHeaders, sendJson, readJsonBody } from '../lib/cors';
 import { safeJson } from '../lib/render';
+import { timingSafeEqual } from '../lib/security';
 
 function mapOrder(row: any) {
   return {
@@ -201,7 +202,12 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       await client.query('BEGIN');
 
       if (newData.system) {
-        await saveSystemConfig(db, newData.system);
+        const val = JSON.stringify(newData.system);
+        await client.query(
+          `INSERT INTO fs_system (config_key, config_value) VALUES ('main', $1)
+           ON CONFLICT (config_key) DO UPDATE SET config_value = EXCLUDED.config_value`,
+          [val]
+        );
       }
 
       if (Array.isArray(newData.categories)) {
@@ -334,10 +340,4 @@ function formatBackupDate(d: string | Date): string {
   });
 }
 
-/** Comparación de tiempo constante, equivalente a hash_equals() de PHP. */
-function timingSafeEqual(a: string, b: string): boolean {
-  if (a.length !== b.length) return false;
-  let diff = 0;
-  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  return diff === 0;
-}
+

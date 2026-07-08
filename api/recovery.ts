@@ -8,18 +8,12 @@ import bcrypt from 'bcryptjs';
 import { getDB } from '../lib/db';
 import { setCorsHeaders, sendJson, readJsonBody } from '../lib/cors';
 import { sendRecoveryEmail } from '../lib/email';
+import { timingSafeEqual } from '../lib/security';
 
 const OWNER_EMAIL = process.env.OWNER_EMAIL ?? 'fakestyle2026@outlook.com';
 
 function isValidEmail(s: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
-}
-
-function timingSafeEqual(a: string, b: string): boolean {
-  if (a.length !== b.length) return false;
-  let diff = 0;
-  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  return diff === 0;
 }
 
 export default async function handler(req: IncomingMessage, res: ServerResponse) {

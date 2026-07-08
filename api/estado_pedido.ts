@@ -10,7 +10,7 @@ import path from 'path';
 import { getDB } from '../lib/db';
 import { getSystemConfig } from '../lib/system';
 import { readSession } from '../lib/session';
-import { esc, money, safeJson, jsonForScript } from '../lib/render';
+import { esc, money, safeJson, jsonForScript, sendHtml } from '../lib/render';
 
 const CSS_STATIC = fs.readFileSync(path.join(__dirname, '../templates/estado_pedido.css'), 'utf8');
 
@@ -180,7 +180,7 @@ ${CSS_STATIC}
 </footer>
 </body>
 </html>`;
-    send(res, html);
+    sendHtml(res, html);
     return;
   }
 
@@ -468,7 +468,7 @@ ${fs.readFileSync(path.join(__dirname, '../templates/estado_pedido_receipt.css')
 </body>
 </html>`;
 
-  send(res, html);
+  sendHtml(res, html);
 }
 
 function buildProductRows(order: any) {
@@ -508,8 +508,4 @@ function buildSpecsForJs(specsProducts: any[]) {
   return out;
 }
 
-function send(res: ServerResponse, html: string) {
-  res.statusCode = 200;
-  res.setHeader('Content-Type', 'text/html; charset=utf-8');
-  res.end(html);
-}
+

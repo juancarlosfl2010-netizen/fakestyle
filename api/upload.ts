@@ -14,6 +14,7 @@ import sharp from 'sharp';
 import { createClient } from '@supabase/supabase-js';
 import { readSession } from '../lib/session';
 import { setCorsHeaders, sendJson } from '../lib/cors';
+import { timingSafeEqual } from '../lib/security';
 
 export const config = { api: { bodyParser: false } };
 
@@ -27,13 +28,6 @@ const EXT_MAP: Record<string, string> = {
   'image/svg+xml': 'svg',
   'image/avif': 'avif',
 };
-
-function timingSafeEqual(a: string, b: string): boolean {
-  if (a.length !== b.length) return false;
-  let diff = 0;
-  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  return diff === 0;
-}
 
 export default async function handler(req: IncomingMessage, res: ServerResponse) {
   setCorsHeaders(req, res);

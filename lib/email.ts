@@ -71,7 +71,7 @@ Si no solicitaste esto, ignora este correo.
       method: 'POST',
       headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        from: `${SITE_NAME} <noreply@fakestyle.local>`,
+        from: `${SITE_NAME} <noreply@fakestyle.vercel.app>`,
         reply_to: OWNER_EMAIL,
         to: [toEmail],
         subject: `[${SITE_NAME}] Token de recuperación de contraseña`,

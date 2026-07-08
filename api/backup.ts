@@ -16,16 +16,10 @@ import fs from 'fs';
 import { getDB } from '../lib/db';
 import { readSession } from '../lib/session';
 import { sendJson, readJsonBody } from '../lib/cors';
+import { timingSafeEqual } from '../lib/security';
 import { generatePostgresDump, executeSqlDump } from '../lib/sqldump';
 
 export const config = { api: { bodyParser: false } };
-
-function timingSafeEqual(a: string, b: string): boolean {
-  if (a.length !== b.length) return false;
-  let diff = 0;
-  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  return diff === 0;
-}
 
 export default async function handler(req: IncomingMessage, res: ServerResponse) {
   const session = await readSession(req);
