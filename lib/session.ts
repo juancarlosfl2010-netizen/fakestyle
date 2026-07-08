@@ -16,7 +16,7 @@
 import { sealData, unsealData } from 'iron-session';
 import * as cookie from 'cookie';
 import type { IncomingMessage, ServerResponse } from 'http';
-import { randomToken } from './security';
+export { randomToken } from './security';
 
 export interface FsSessionData {
   user?: string;
