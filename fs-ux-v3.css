@@ -1,0 +1,666 @@
+/* ═══════════════════════════════════════════════════════
+   FakeStyle | fs-ux-v3.css — UX Improvements Layer
+   Microinteractions · Hamburger fix · Responsive · Animations
+   ═══════════════════════════════════════════════════════ */
+
+/* ── 1. CUSTOM EASING CURVES (Emil philosophy) ── */
+/* ── UX-v3 easing aliases (used throughout this file) ── */
+:root {
+  --ease-out-expo:    cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out-expo: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+/* ── 2. HAMBURGER ICON ANIMATION ── */
+.nav-mobile-toggle {
+  position: relative;
+  overflow: hidden;
+  transition: background var(--dur-fast) var(--ease-out-expo),
+              border-color var(--dur-fast) var(--ease-out-expo),
+              transform var(--dur-instant) var(--ease-out-expo) !important;
+}
+.nav-mobile-toggle:hover {
+  background: rgba(255,255,255,0.1) !important;
+  border-color: rgba(255,255,255,0.2) !important;
+}
+.nav-mobile-toggle:active {
+  transform: scale(0.93) !important;
+}
+
+/* ── 3. MOBILE PANEL — Slide from left with clip-path ── */
+.nav-mobile-panel {
+  transform: translateX(-100%) !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  transition: transform 320ms var(--ease-drawer),
+              opacity 240ms ease,
+              visibility 0s linear 320ms !important;
+  will-change: transform;
+}
+.nav-mobile-panel.is-open {
+  transform: translateX(0) !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  transition: transform 320ms var(--ease-drawer),
+              opacity 220ms ease,
+              visibility 0s linear 0s !important;
+}
+
+/* ── 4. CATEGORY BUTTONS — Stagger animation on open ── */
+.nav-mobile-cat-btn {
+  opacity: 0;
+  transform: translateX(-12px);
+  animation: none;
+}
+.nav-mobile-panel.is-open .nav-mobile-cat-btn {
+  opacity: 1;
+  transform: translateX(0);
+  animation: cat-slide-in 280ms var(--ease-out-expo) both;
+}
+.nav-mobile-panel.is-open .nav-mobile-cat-btn:nth-child(1)  { animation-delay:  60ms; }
+.nav-mobile-panel.is-open .nav-mobile-cat-btn:nth-child(2)  { animation-delay:  90ms; }
+.nav-mobile-panel.is-open .nav-mobile-cat-btn:nth-child(3)  { animation-delay: 120ms; }
+.nav-mobile-panel.is-open .nav-mobile-cat-btn:nth-child(4)  { animation-delay: 150ms; }
+.nav-mobile-panel.is-open .nav-mobile-cat-btn:nth-child(5)  { animation-delay: 180ms; }
+.nav-mobile-panel.is-open .nav-mobile-cat-btn:nth-child(6)  { animation-delay: 210ms; }
+.nav-mobile-panel.is-open .nav-mobile-cat-btn:nth-child(n+7){ animation-delay: 240ms; }
+
+@keyframes cat-slide-in {
+  from { opacity: 0; transform: translateX(-14px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* ── 5. MOBILE BACKDROP ── */
+.nav-mobile-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal, 9100);
+  background: rgba(0,0,0,0);
+  pointer-events: none;
+  transition: background 300ms ease;
+}
+.nav-mobile-backdrop.visible {
+  background: rgba(0,0,0,0.55);
+  pointer-events: auto;
+}
+
+/* ── 6. BUTTON PRESS FEEDBACK — Universal ── */
+button:not(:disabled),
+.btn:not(:disabled),
+.filter-btn {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+button:active:not(:disabled),
+.btn:active:not(:disabled) {
+  transform: scale(0.96) !important;
+}
+
+/* ── 7. CARD HOVER — Premium lift ── */
+@media (hover: hover) and (pointer: fine) {
+  .card {
+    transition: transform var(--dur-normal) var(--ease-out-expo),
+                box-shadow var(--dur-normal) var(--ease-out-expo) !important;
+  }
+  .card:hover {
+    transform: translateY(-6px) !important;
+    box-shadow: 0 20px 48px rgba(0,0,0,0.5) !important;
+  }
+  .card:hover .card-img img {
+    transform: scale(1.06) !important;
+  }
+}
+@media (hover: none) {
+  .card:active {
+    transform: scale(0.97) !important;
+  }
+}
+
+/* ── 8. FILTER BAR — Active pill animation ── */
+.filter-btn {
+  position: relative;
+  transition: background var(--dur-fast) var(--ease-out-expo),
+              border-color var(--dur-fast) var(--ease-out-expo),
+              color var(--dur-fast) var(--ease-out-expo),
+              transform var(--dur-instant) var(--ease-spring) !important;
+}
+.filter-btn.active {
+  box-shadow: 0 0 0 1px var(--accent-color, #FF0000),
+              0 4px 16px rgba(255,0,0,0.2) !important;
+}
+.filter-btn:active { transform: scale(0.94) !important; }
+
+/* ── 9. NAV LINKS — Underline slide ── */
+.nav-links a {
+  position: relative;
+  transition: color var(--dur-fast) var(--ease-out-expo) !important;
+}
+.nav-links a::after {
+  content: '';
+  position: absolute;
+  bottom: -2px; left: 0;
+  width: 0; height: 2px;
+  background: var(--accent-color, #FF0000);
+  border-radius: 99px;
+  transition: width var(--dur-normal) var(--ease-out-expo);
+}
+.nav-links a:hover::after,
+.nav-links a.active::after { width: 100%; }
+
+/* ── 10. CART BUTTON ── */
+.cart-btn {
+  transition: background var(--dur-fast),
+              border-color var(--dur-fast),
+              transform var(--dur-instant) var(--ease-out-expo),
+              box-shadow var(--dur-fast) !important;
+}
+.cart-btn:active { transform: scale(0.95) !important; }
+.cart-btn.has-items {
+  animation: cart-pulse 2s ease-in-out infinite;
+}
+@keyframes cart-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255,0,0,0.3); }
+  50%       { box-shadow: 0 0 0 6px rgba(255,0,0,0); }
+}
+
+/* ── 11. SKELETON LOADERS ── */
+@keyframes skeleton-shimmer {
+  0%   { background-position: -400px 0; }
+  100% { background-position: 400px 0; }
+}
+.fs-skeleton {
+  background: linear-gradient(90deg,
+    rgba(255,255,255,0.04) 25%,
+    rgba(255,255,255,0.09) 50%,
+    rgba(255,255,255,0.04) 75%
+  ) !important;
+  background-size: 800px 100% !important;
+  animation: skeleton-shimmer 1.4s ease-in-out infinite !important;
+  border-radius: 8px !important;
+  color: transparent !important;
+  user-select: none !important;
+}
+.fs-skeleton-card {
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.05);
+}
+.fs-skeleton-img {
+  width: 100%;
+  aspect-ratio: 3/4;
+}
+.fs-skeleton-body {
+  padding: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.fs-skeleton-title  { height: 14px; width: 75%; }
+.fs-skeleton-price  { height: 22px; width: 45%; }
+.fs-skeleton-tag    { height: 10px; width: 55%; }
+.fs-skeleton-btn    { height: 36px; width: 100%; margin-top: 0.25rem; }
+
+/* ── 12. FADE / SLIDE IN (scroll reveal) ── */
+@keyframes fs-fade-in-up {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes fs-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+.fs-reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 380ms var(--ease-out-expo),
+              transform 380ms var(--ease-out-expo);
+}
+.fs-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ── 13. HEADER SCROLL EFFECT ── */
+header.scrolled {
+  background: rgba(0,0,0,0.97) !important;
+  box-shadow: 0 4px 32px rgba(0,0,0,0.5) !important;
+}
+
+/* ── 14. PRIMARY BUTTONS — Ripple & states ── */
+.btn-primary,
+.btn-pro-checkout,
+.fs-btn-primary,
+.qv-btn-add,
+.hero-cta {
+  position: relative !important;
+  overflow: hidden !important;
+  transition: transform var(--dur-instant) var(--ease-out-expo),
+              filter var(--dur-fast),
+              box-shadow var(--dur-fast) !important;
+}
+.btn-primary:hover:not(:disabled),
+.btn-pro-checkout:hover:not(:disabled),
+.hero-cta:hover:not(:disabled) {
+  transform: translateY(-2px) !important;
+  filter: brightness(1.1) !important;
+}
+.btn-primary:active:not(:disabled),
+.btn-pro-checkout:active:not(:disabled),
+.hero-cta:active:not(:disabled) {
+  transform: scale(0.97) !important;
+  filter: brightness(0.95) !important;
+}
+.btn-primary:disabled,
+.btn-pro-checkout:disabled {
+  opacity: 0.45 !important;
+  cursor: not-allowed !important;
+  transform: none !important;
+}
+
+/* ── 15. INPUTS — Focus animation ── */
+.pro-input {
+  transition: border-color var(--dur-fast) var(--ease-out-expo),
+              box-shadow var(--dur-fast),
+              background var(--dur-fast) !important;
+}
+.pro-input:focus {
+  transform: none !important;
+}
+.field-group {
+  transition: transform var(--dur-fast) var(--ease-out-expo);
+}
+.field-group:focus-within {
+  transform: translateY(-1px);
+}
+
+/* ── 16. TOAST NOTIFICATIONS ── */
+.fs-toast-v3 {
+  position: fixed;
+  bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  transform: translateX(-50%) translateY(24px);
+  opacity: 0;
+  z-index: var(--z-toast, 99000);
+  background: rgba(20,20,20,0.95);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 50px;
+  padding: 0.65rem 1.4rem;
+  font-family: var(--font-heading, 'Outfit', sans-serif);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: 0.5px;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+  pointer-events: none;
+  backdrop-filter: blur(20px);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+  transition: transform 300ms var(--ease-spring),
+              opacity 260ms ease;
+}
+.fs-toast-v3.show {
+  transform: translateX(-50%) translateY(0);
+  opacity: 1;
+}
+.fs-toast-v3.success { border-color: rgba(0,204,102,0.4); color: #00CC66; }
+.fs-toast-v3.error   { border-color: rgba(255,0,0,0.4); color: #FF4444; }
+
+/* ── 17. LOADER SPINNER ── */
+@keyframes fs-spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+.fs-spinner {
+  width: 20px; height: 20px;
+  border: 2px solid rgba(255,255,255,0.15);
+  border-top-color: var(--accent-color, #FF0000);
+  border-radius: 50%;
+  animation: fs-spin 600ms linear infinite;
+  display: inline-block;
+  flex-shrink: 0;
+}
+.fs-spinner-sm {
+  width: 14px; height: 14px;
+  border-width: 1.5px;
+}
+
+/* ── 18. SCROLL TO TOP BUTTON ── */
+#fs-scroll-top {
+  transition: opacity 280ms var(--ease-out-expo),
+              transform 280ms var(--ease-spring),
+              background var(--dur-fast) !important;
+}
+#fs-scroll-top:hover {
+  transform: translateY(-3px) scale(1.08) !important;
+}
+#fs-scroll-top:active {
+  transform: scale(0.95) !important;
+}
+
+/* ── 19. PRODUCT BADGE ANIMATION ── */
+.card-badge {
+  animation: badge-pop 300ms var(--ease-spring) both;
+}
+@keyframes badge-pop {
+  from { transform: scale(0.75); opacity: 0; }
+  to   { transform: scale(1);    opacity: 1; }
+}
+
+/* ── 20. TRENDING HEADER ── */
+.trending-header i {
+  animation: fire-pulse 1.5s ease-in-out infinite;
+}
+@keyframes fire-pulse {
+  0%, 100% { transform: scale(1) rotate(-3deg); }
+  50%       { transform: scale(1.15) rotate(3deg); }
+}
+
+/* ── 21. ORDER TRACKER SECTION ── */
+.order-tracker-section {
+  transition: border-color var(--dur-fast) !important;
+}
+.order-tracker-input {
+  transition: border-color var(--dur-fast) var(--ease-out-expo),
+              box-shadow var(--dur-fast) !important;
+}
+.order-tracker-input:focus {
+  box-shadow: 0 0 0 3px rgba(255,0,0,0.12) !important;
+}
+.order-tracker-btn {
+  transition: transform var(--dur-instant) var(--ease-out-expo),
+              filter var(--dur-fast),
+              background var(--dur-fast) !important;
+}
+.order-tracker-btn:hover:not(:disabled) {
+  filter: brightness(1.1) !important;
+  transform: translateY(-1px) !important;
+}
+.order-tracker-btn:active {
+  transform: scale(0.96) !important;
+}
+
+/* ── 22. WISHLIST HEART BURST ── */
+@keyframes heart-burst {
+  0%   { transform: scale(1); }
+  30%  { transform: scale(1.45); }
+  60%  { transform: scale(0.9); }
+  100% { transform: scale(1); }
+}
+.card-wishlist-btn.burst {
+  animation: heart-burst 350ms var(--ease-spring) both;
+}
+
+/* ── 23. QUICK VIEW OVERLAY ── */
+.cart-modal-overlay,
+#quick-view-modal {
+  transition: opacity 240ms ease !important;
+}
+
+/* ── 24. MARQUEE BAND ── */
+.fs-marquee-band {
+  overflow: hidden;
+  position: relative;
+}
+.fs-marquee-band::before,
+.fs-marquee-band::after {
+  content: '';
+  position: absolute;
+  top: 0; bottom: 0;
+  width: 3rem;
+  z-index: 2;
+  pointer-events: none;
+}
+.fs-marquee-band::before {
+  left: 0;
+  background: linear-gradient(to right, var(--bg-color, #000), transparent);
+}
+.fs-marquee-band::after {
+  right: 0;
+  background: linear-gradient(to left, var(--bg-color, #000), transparent);
+}
+
+/* ── 25. FOOTER SOCIAL LINKS ── */
+.fs-social-link {
+  transition: color var(--dur-fast) var(--ease-out-expo),
+              background var(--dur-fast),
+              border-color var(--dur-fast),
+              transform var(--dur-fast) var(--ease-out-expo) !important;
+}
+.fs-social-link:hover {
+  transform: translateX(4px) !important;
+}
+
+/* ── 26. MOBILE RESPONSIVE FIXES ── */
+@media (max-width: 575px) {
+  /* Prevent overflow */
+  .catalog-header-bar { overflow-x: hidden; }
+
+  /* Filter bar compact */
+  .filter-btn {
+    font-size: 0.6rem !important;
+    padding: 0 0.75rem !important;
+    min-height: 36px !important;
+    letter-spacing: 1px !important;
+  }
+
+  /* Cards grid */
+  .grid {
+    gap: 0.6rem !important;
+  }
+
+  /* Bottom nav spacing */
+  .catalog {
+    padding-bottom: 5rem !important;
+  }
+
+  /* Trending header size */
+  .trending-header {
+    font-size: 1.6rem !important;
+  }
+
+  /* Cart button on very small screens */
+  .cart-btn-label { display: none !important; }
+}
+
+@media (max-width: 360px) {
+  /* Extra small */
+  .card-title { font-size: 0.78rem !important; }
+  .card-price { font-size: 1rem !important; }
+  .search-box { display: none !important; }
+}
+
+/* ── 27. REDUCED MOTION ── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .fs-marquee-track { animation: none !important; }
+}
+
+/* ── 28. ABOUT SECTION TAGS ── */
+.fs-about-tag {
+  transition: transform var(--dur-fast) var(--ease-spring),
+              background var(--dur-fast),
+              border-color var(--dur-fast) !important;
+}
+.fs-about-tag:hover {
+  transform: translateY(-2px) scale(1.04) !important;
+}
+
+/* ── 29. PAGINATION ── */
+.pg-btn {
+  transition: background var(--dur-fast) var(--ease-out-expo),
+              border-color var(--dur-fast),
+              transform var(--dur-instant) var(--ease-spring) !important;
+}
+.pg-btn:not(:disabled):hover {
+  transform: translateY(-1px) !important;
+}
+.pg-btn:active:not(:disabled) {
+  transform: scale(0.93) !important;
+}
+.pg-btn.active {
+  box-shadow: 0 4px 16px rgba(255,0,0,0.25) !important;
+}
+
+/* ── 30. HEADER TRANSITION (position/z-index set in index.css) ── */
+header {
+  transition: background var(--dur-normal) ease,
+              box-shadow var(--dur-normal) ease,
+              backdrop-filter var(--dur-normal) ease !important;
+}
+
+/* ── 31. NATIVE-LIKE MOBILE BOTTOM NAVIGATION BAR ── */
+.fs-bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: calc(58px + env(safe-area-inset-bottom, 0px));
+  background: rgba(10, 10, 10, 0.88) !important;
+  backdrop-filter: blur(20px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  padding-bottom: env(safe-area-inset-bottom, 0px) !important;
+  z-index: var(--z-drawer, 9000) !important;
+  transition: transform 300ms var(--ease-drawer) !important;
+  will-change: transform;
+}
+
+.fs-bottom-nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  height: 100%;
+  color: #888 !important;
+  text-decoration: none !important;
+  font-family: var(--font-heading, 'Outfit', sans-serif) !important;
+  font-size: 0.62rem !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.5px !important;
+  gap: 3px !important;
+  position: relative !important;
+  transition: color var(--dur-fast) ease, transform var(--dur-instant) var(--ease-out-expo) !important;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.fs-bottom-nav-item i {
+  font-size: 1.35rem !important;
+  transition: transform var(--dur-fast) var(--ease-spring) !important;
+}
+
+.fs-bottom-nav-item:active {
+  transform: scale(0.9) !important;
+}
+
+.fs-bottom-nav-item.active {
+  color: var(--accent-color, #FF0000) !important;
+}
+
+.fs-bottom-nav-item.active i {
+  transform: scale(1.1) !important;
+}
+
+.fs-bottom-nav-badge {
+  position: absolute !important;
+  top: 4px !important;
+  left: 50% !important;
+  transform: translateX(6px) !important;
+  background: var(--accent-color, #FF0000) !important;
+  color: #fff !important;
+  font-size: 0.58rem !important;
+  font-weight: 900 !important;
+  border-radius: 99px !important;
+  min-width: 14px !important;
+  height: 14px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 4px !important;
+  box-shadow: 0 0 0 2px #0a0a0a !important;
+  animation: badge-pop var(--dur-normal) var(--ease-spring) both !important;
+}
+
+@media (min-width: 769px) {
+  .fs-bottom-nav {
+    display: none !important;
+  }
+}
+
+/* Hide desktop headers in mobile for native-app minimalist clean headers */
+@media (max-width: 768px) {
+  #cart-btn, 
+  #search-box-wrap, 
+  header .cart-btn {
+    display: none !important;
+  }
+  
+  header .nav-container {
+    justify-content: space-between !important;
+  }
+
+  body {
+    padding-bottom: calc(58px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  .fs-footer {
+    margin-bottom: calc(58px + env(safe-area-inset-bottom, 0px)) !important;
+    padding-bottom: 2rem !important;
+  }
+
+  #fs-scroll-top {
+    bottom: calc(72px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  /* ── 32. MOBILE BOTTOM SHEETS FOR CART ── */
+  .cart-modal-overlay {
+    display: flex !important;
+    align-items: flex-end !important;
+    justify-content: center !important;
+  }
+
+  .cart-modal-overlay.hidden {
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+
+  #cart-panel {
+    max-width: 100% !important;
+    width: 100% !important;
+    height: 84vh !important;
+    height: 84dvh !important;
+    border-radius: 24px 24px 0 0 !important;
+    border-left: none !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+    background: rgba(12, 12, 12, 0.98) !important;
+    backdrop-filter: blur(20px) !important;
+    -webkit-backdrop-filter: blur(20px) !important;
+    transform: translateY(100%) !important;
+    transition: transform 380ms var(--ease-drawer) !important;
+    box-shadow: 0 -12px 40px rgba(0,0,0,0.8) !important;
+  }
+
+  .cart-modal-overlay:not(.hidden) #cart-panel {
+    transform: translateY(0) !important;
+  }
+
+  .fs-bottom-sheet-handle {
+    width: 36px;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 99px;
+    margin: 0.6rem auto 0;
+    flex-shrink: 0;
+  }
+}

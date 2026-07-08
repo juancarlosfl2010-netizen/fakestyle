@@ -1,0 +1,23 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/**/*.ts": {
+      "memory": 512,
+      "maxDuration": 15
+    }
+  },
+  "rewrites": [
+    { "source": "/api/auth.php", "destination": "/api/auth" },
+    { "source": "/api/order.php", "destination": "/api/order" },
+    { "source": "/api/database.php", "destination": "/api/database" },
+    { "source": "/api/recovery.php", "destination": "/api/recovery" },
+    { "source": "/api/backup.php", "destination": "/api/backup" },
+    { "source": "/api/upload.php", "destination": "/api/upload" },
+    { "source": "/api/push.php", "destination": "/api/push" },
+    { "source": "/api/analytics.php", "destination": "/api/analytics" },
+    { "source": "/api/og-image.php", "destination": "/api/og-image" },
+    { "source": "/api/order_pdf.php", "destination": "/api/order_pdf" },
+    { "source": "/drop.php", "destination": "/api/drop" },
+    { "source": "/estado_pedido.php", "destination": "/api/estado_pedido" }
+  ]
+}

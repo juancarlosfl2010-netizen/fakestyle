@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FakeStyle | Panel Administrador</title>
+    
+    <!-- Preconexiones para optimizar la carga de fuentes y scripts externos -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://unpkg.com">
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+
+    <!-- Fuentes de Google (Carga unificada y eficiente) -->
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;700;900&family=Bebas+Neue&family=Inter:wght@300;400;600&family=Montserrat:wght@400;700;900&family=Outfit:wght@400;700;900&family=Oswald:wght@400;700&family=Playfair+Display:wght@400;700&family=Rajdhani:wght@400;700&display=swap" rel="stylesheet">
+    
+    <!-- Bootstrap 5.3.3 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    
+    <!-- Estilos Personalizados del Sistema -->
+    <link rel="stylesheet" href="admin.css">
+
+    <!-- Scripts con 'defer' para no bloquear el renderizado del HTML -->
+    <script src="https://unpkg.com/@phosphor-icons/web@2.1.1" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous" defer></script>
+    <script src="admin.js" defer></script>
+    <script src="js/app-core.js" defer></script>
+</head>
+<body>
+
+    <!-- Overlay del Sidebar (Accesibilidad: Añadido rol de botón y manejo de teclado básico) -->
+    <div class="sidebar-overlay" id="sidebar-overlay" onclick="AdminController.closeSidebar()" role="button" tabindex="0" aria-label="Cerrar menú lateral" onkeydown="if(event.key==='Enter'||event.key===' ') AdminController.closeSidebar();"></div>
+
+    <!-- Contenedor Principal del Dashboard -->
+    <div class="dashboard-container" style="display:none;" id="admin-dashboard-wrapper">
+
+        <!-- MENÚ LATERAL (SIDEBAR) -->
+        <aside class="sidebar" id="admin-sidebar" aria-label="Navegación del administrador">
+            <div class="logo" id="admin-navbar-logo">
+                <img id="admin-logo-img" src="" alt="Logo de FakeStyle" style="display:none; height:38px; width:auto; max-width:150px; object-fit:contain;">
+                <span id="admin-logo-jc" style="font-family:'Bebas Neue', sans-serif; letter-spacing:3px; color:#666;">JC</span>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-link active" data-target="drops"><i class="ph ph-t-shirt" aria-hidden="true"></i> Drops & Stock</a>
+                <a href="#" class="nav-link" data-target="pedidos"><i class="ph ph-shopping-cart" aria-hidden="true"></i> Pedidos</a>
+                <a href="#" class="nav-link" data-target="descuentos"><i class="ph ph-tag" aria-hidden="true"></i> Descuentos</a>
+                <a href="#" class="nav-link" data-target="categories"><i class="ph ph-squares-four" aria-hidden="true"></i> Categorías</a>
+                <a href="#" class="nav-link" data-target="visuals"><i class="ph ph-images" aria-hidden="true"></i> Visuales</a>
+                <a href="#" class="nav-link" data-target="social"><i class="ph ph-share-network" aria-hidden="true"></i> Redes Sociales</a>
+                <a href="#" class="nav-link" data-target="analytics"><i class="ph ph-chart-bar" aria-hidden="true"></i> Analytics</a>
+                <a href="#" class="nav-link" data-target="push"><i class="ph ph-bell-ringing" aria-hidden="true"></i> Notificaciones</a>
+                <a href="#" class="nav-link" data-target="config"><i class="ph ph-gear" aria-hidden="true"></i> Configuración</a>
+                <a href="#" class="nav-link" data-target="backup"><i class="ph ph-database" aria-hidden="true"></i> Backups</a>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <button type="button" class="btn-store w-100" onclick="AdminController.logout()" style="border-color:#FF3333; color:#FF3333; margin-bottom:0.5rem; background:none;">
+                    <i class="ph ph-sign-out" aria-hidden="true"></i> Cerrar Sesión
+                </button>
+                <a href="index.html" class="btn-store d-block text-center" target="_blank" rel="noopener"><i class="ph ph-arrow-left" aria-hidden="true"></i> Ver Tienda</a>
+            </div>
+        </aside>
+
+        <!-- CONTENIDO PRINCIPAL -->
+        <main class="main-content" id="main-content-focus">
+            <div class="content-body">
+                
+                <!-- Barra Superior -->
+                <header class="topbar">
+                    <button class="btn-hamburger" id="btn-hamburger" onclick="AdminController.openSidebar()" title="Abrir Menú" aria-label="Abrir menú lateral">
+                        <i class="ph ph-list" aria-hidden="true"></i>
+                    </button>
+                    <h2>Administración del Sistema</h2>
+                    <div class="admin-profile">
+                        <span>Propietario</span>
+                        <div class="avatar" aria-label="Perfil de usuario"><i class="ph ph-user" aria-hidden="true"></i></div>
+                    </div>
+                </header>
+
+                <!-- Tarjetas de Estadísticas Generales -->
+                <section class="stats-grid" id="stats-general" aria-label="Estadísticas generales">
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="ph ph-t-shirt" aria-hidden="true"></i></div>
+                        <div class="stat-info"><h3>Drops Registrados</h3><p id="total-drops-count">0</p></div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="ph ph-shopping-cart" aria-hidden="true"></i></div>
+                        <div class="stat-info"><h3>Total Pedidos</h3><p id="total-pedidos-count">0</p></div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="ph ph-tag" aria-hidden="true"></i></div>
+                        <div class="stat-info"><h3>Códigos Activos</h3><p id="total-discounts-count">0</p></div>
+                    </div>
+                </section>
+
+                <!-- DROPS -->
+                <section class="management-section view-section active" id="view-drops" aria-labelledby="title-drops">
+                    <div class="section-header">
+                        <h3 id="title-drops">Gestión de Drops y Stock</h3>
+                        <button class="btn-primary" onclick="AdminController.openDropModal()"><i class="ph ph-plus" aria-hidden="true"></i> Nuevo Drop</button>
+                    </div>
+                    <div class="table-responsive-wrapper">
+                        <table class="table-custom">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Imagen</th>
+                                    <th scope="col">Detalles</th>
+                                    <th scope="col" class="col-hide-xs">Estado</th>
+                                    <th scope="col">Precio</th>
+                                    <th scope="col" class="col-hide-sm">Pedidos</th>
+                                    <th scope="col">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-table-body"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- PEDIDOS -->
+                <section class="management-section view-section" id="view-pedidos" aria-labelledby="title-pedidos">
+                    <div class="section-header"><h3 id="title-pedidos">Registro de Pedidos</h3></div>
+                    <div class="table-responsive-wrapper">
+                        <table class="table-custom">
+                            <thead>
+                                <tr>
+                                    <th scope="col">ID</th>
+                                    <th scope="col">Cliente</th>
+                                    <th scope="col" class="col-hide-sm">Drop Info</th>
+                                    <th scope="col" class="col-hide-sm">Entrega</th>
+                                    <th scope="col" class="col-hide-xs">Fecha</th>
+                                    <th scope="col" class="col-hide-xs">Descuento</th>
+                                    <th scope="col" class="col-hide-sm">Envío</th>
+                                    <th scope="col">Total</th>
+                                    <th scope="col">Estado</th>
+                                    <th scope="col">Acc.</th>
+                                </tr>
+                            </thead>
+                            <tbody id="pedidos-table-body"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- DESCUENTOS -->
+                <section class="management-section view-section" id="view-descuentos" aria-labelledby="title-descuentos">
+                    <div class="section-header">
+                        <h3 id="title-descuentos"><i class="ph ph-tag" aria-hidden="true"></i> Códigos de Descuento</h3>
+                        <button class="btn-primary" onclick="AdminController.openDiscountModal()"><i class="ph ph-plus" aria-hidden="true"></i> Nuevo Código</button>
+                    </div>
+                    <p class="form-hint" style="margin-bottom:1.5rem;">Crea códigos de descuento con porcentaje, fecha de expiración y límite de usos. Los clientes los ingresan en el formulario de pedido.</p>
+                    <div class="table-responsive-wrapper">
+                        <table class="table-custom">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Código</th>
+                                    <th scope="col">Descuento</th>
+                                    <th scope="col" class="col-hide-sm">Campaña</th>
+                                    <th scope="col" class="col-hide-xs">Expira</th>
+                                    <th scope="col" class="col-hide-xs">Usos</th>
+                                    <th scope="col">Estado</th>
+                                    <th scope="col">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="discounts-table-body"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- CATEGORÍAS -->
+                <section class="management-section view-section" id="view-categories" aria-labelledby="title-categories">
+                    <div class="section-header">
+                        <h3 id="title-categories">Categorías</h3>
+                        <button class="btn-primary" onclick="AdminController.openCategoryModal()"><i class="ph ph-plus" aria-hidden="true"></i> Añadir</button>
+                    </div>
+                    <div class="grid-cards" id="categories-grid"></div>
+                </section>
+
+                <!-- VISUALES -->
+                <section class="management-section view-section" id="view-visuals" aria-labelledby="title-visuals">
+                    <div class="section-header"><h3 id="title-visuals">Gestión Visual Global</h3></div>
+                    
+                    <!-- Logotipo del Sistema -->
+                    <div class="card-item" style="margin-bottom:1.5rem;">
+                        <div class="section-divider" style="margin:0 0 1rem;"><span><i class="ph ph-image-square" aria-hidden="true"></i> Logotipo del Sistema</span></div>
+                        <div style="display:flex; align-items:center; gap:1.5rem; flex-wrap:wrap;">
+                            <div style="flex:1; min-width:200px;" class="form-group">
+                                <label for="system-logo-upload">Seleccionar imagen</label>
+                                <input type="file" id="system-logo-upload" accept="image/*">
+                                <small class="form-hint" style="display:block; margin-top:0.5rem;"><i class="ph ph-info" aria-hidden="true"></i> Recomendación: Usar logo en SVG o PNG transparente. Tamaño ideal: 200x50px.</small>
+                                <div style="margin-top:0.5rem;">
+                                    <label style="display:flex; align-items:center; gap:0.4rem; font-size:0.8rem; color:#ccc; cursor:pointer;">
+                                        <input type="checkbox" id="system-logo-optimize" checked> Optimizar logo automáticamente
+                                    </label>
+                                </div>
+                            </div>
+                            <div id="current-logo-preview" style="width:160px; height:80px; background:var(--bg-2); border-radius:8px; border:1px solid var(--border-2); display:flex; align-items:center; justify-content:center; overflow:hidden; flex-shrink:0; padding:0.5rem;">
+                                <i class="ph ph-image" style="font-size:1.5rem; color:#333;" aria-hidden="true"></i>
+                            </div>
+                        </div>
+                        <button class="btn-primary" onclick="AdminController.updateSystemLogo()" style="margin-top:1rem; width:100%;">
+                            <i class="ph ph-upload" aria-hidden="true"></i> Subir Logo
+                        </button>
+                    </div>
+
+                    <!-- Splash Screen -->
+                    <div class="card-item" style="margin-bottom:1.5rem;">
+                        <div class="section-divider" style="margin:0 0 1rem;"><span><i class="ph ph-spinner-gap" aria-hidden="true"></i> Pantalla de Carga (Splash)</span></div>
+                        <p class="form-hint" style="margin-bottom:1.2rem;">Pantalla de bienvenida al abrir la tienda (~2s). Puedes personalizar el color de fondo y el logo.</p>
+                        <div style="display:flex; align-items:center; gap:1rem; flex-wrap:wrap;">
+                            <div class="form-group" style="flex:1; min-width:180px;">
+                                <label for="splash-bg-color">Color de fondo</label>
+                                <div style="display:flex; align-items:center; gap:0.7rem;">
+                                    <input type="color" id="splash-bg-color" value="#000000" oninput="AdminController.onSplashBgChange(this.value)">
+                                    <input type="text" id="splash-bg-hex" value="#000000" maxlength="7" placeholder="#000000" oninput="AdminController.onSplashBgHexInput(this.value)" style="width:100px; font-family:monospace;" aria-label="Código Hexadecimal del color de fondo">
+                                    <div id="splash-bg-preview" style="width:36px; height:36px; border-radius:6px; background:#000; border:1px solid var(--border-2); flex-shrink:0;"></div>
+                                </div>
+                            </div>
+                            <button class="btn-success" onclick="AdminController.saveSplashConfig()" style="flex-shrink:0;">
+                                <i class="ph ph-floppy-disk" aria-hidden="true"></i> Guardar
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Overlay Slider Switch -->
+                    <div class="card-item" style="margin-bottom:1.5rem;">
+                        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1rem;">
+                            <div>
+                                <div class="section-divider" style="margin:0 0 0.4rem;"><span><i class="ph ph-eye" aria-hidden="true"></i> Overlay del Slider</span></div>
+                                <p class="form-hint">Degradado oscuro sobre las imágenes del carrusel. Desactívalo si tus imágenes ya tienen buen contraste.</p>
+                            </div>
+                            <div style="display:flex; align-items:center; gap:0.75rem; flex-shrink:0;">
+                                <span id="overlay-status-label" style="font-size:0.82rem; font-weight:700; color:var(--success);">Activo</span>
+                                <label class="fs-toggle-switch">
+                                    <input type="checkbox" id="slider-overlay-enabled" checked onchange="AdminController.toggleSliderOverlay(this.checked)" aria-label="Alternar overlay del slider">
+                                    <span class="fs-toggle-knob"></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Theme Manager -->
+                    <div class="section-header" style="margin-top:2rem;">
+                        <h3><i class="ph ph-palette" style="color:var(--accent);" aria-hidden="true"></i> Theme Manager</h3>
+                    </div>
+                    <p class="form-hint" style="margin-bottom:1.5rem;">Personaliza los colores del sistema. Los cambios se aplican en tiempo real a la tienda.</p>
+
+                    <div class="card-item" style="margin-bottom:1.5rem;">
+                        <div class="section-divider" style="margin:0 0 1rem;"><span><i class="ph ph-sun-horizon" aria-hidden="true"></i> Modo de Tema</span></div>
+                        <p class="form-hint" style="margin-bottom:1.2rem;">Cambia entre el modo oscuro (predeterminado de FakeStyle) y modo claro de un solo clic. Puedes seguir ajustando colores individualmente después.</p>
+                        <div id="theme-mode-toggle" style="display:flex; gap:0.75rem; flex-wrap:wrap;"></div>
+                    </div>
+
+                    <div class="card-item" style="margin-bottom:1.5rem;">
+                        <div class="section-divider" style="margin:0 0 1rem;"><span><i class="ph ph-star" aria-hidden="true"></i> Mis Presets de Tema</span></div>
+                        <div style="display:flex; flex-wrap:wrap; gap:0.6rem; align-items:center;" id="theme-presets-row">
+                            <span style="font-size:0.78rem; color:#444; font-style:italic;">Cargando presets...</span>
+                        </div>
+                    </div>
+
+                    <div class="card-item" style="margin-bottom:1.5rem;">
+                        <div class="section-divider" style="margin:0 0 1rem;"><span><i class="ph ph-paint-bucket" aria-hidden="true"></i> Colores del Sistema</span></div>
+                        <div style="display:flex; align-items:flex-start; gap:0.6rem; background:var(--surface-2); border:1px solid var(--border); border-radius:8px; padding:0.75rem 1rem; margin-bottom:1rem;">
+                            <i class="ph ph-info" style="color:var(--accent); font-size:1.1rem; flex-shrink:0; margin-top:0.1rem;" aria-hidden="true"></i>
+                            <p style="font-size:0.75rem; color:#999; line-height:1.55; margin:0;">
+                                <strong style="color:#ccc;">Texto principal</strong> cambia el color de <em>todas</em> las letras del sistema (títulos, nombres de producto, precios). 
+                                Los campos <strong style="color:#ccc;">🎯 Tracker</strong> al final permiten personalizar la sección de rastreo por temporada.
+                            </p>
+                        </div>
+                        <div style="display:flex; flex-direction:column; gap:0.5rem;" id="theme-color-pickers"></div>
+                    </div>
+
+                    <div class="card-item" style="margin-bottom:1.5rem;">
+                        <div class="section-divider" style="margin:0 0 1rem;"><span><i class="ph ph-monitor" aria-hidden="true"></i> Vista Previa en Tiempo Real</span></div>
+                        <div id="theme-preview-box" style="border-radius:8px; overflow:hidden; border:1px solid var(--border-2); min-height:120px;"></div>
+                    </div>
+
+                    <div style="display:flex; gap:0.75rem; flex-wrap:wrap; margin-bottom:2rem;">
+                        <button class="btn-success" onclick="AdminController.saveTheme()" style="flex:1; min-width:160px;">
+                            <i class="ph ph-floppy-disk" aria-hidden="true"></i> Guardar Tema
+                        </button>
+                        <button class="btn-ghost" onclick="AdminController.resetTheme()" style="flex:1; min-width:160px; border:1px solid var(--border-2);">
+                            <i class="ph ph-arrow-counter-clockwise" aria-hidden="true"></i> Restaurar Predeterminado
+                        </button>
+                    </div>
+
+                    <div class="section-header">
+                        <h3><i class="ph ph-images" aria-hidden="true"></i> Sliders Promocionales</h3>
+                        <button class="btn-primary" onclick="AdminController.openSliderNewModal()">
+                            <i class="ph ph-plus" aria-hidden="true"></i> Nuevo Slider
+                        </button>
+                    </div>
+                    <div class="alert alert-info d-flex align-items-center gap-2" role="alert" style="margin-bottom:1.5rem;">
+                        <i class="ph ph-info" aria-hidden="true"></i>
+                        <span>Después de crear un slider, usa el botón <strong>Estilo</strong> para personalizar tipografía, colores y alineación.</span>
+                    </div>
+                    <div class="grid-cards" id="sliders-grid"></div>
+                </section>
+
+                <!-- REDES SOCIALES -->
+                <section class="management-section view-section" id="view-social" aria-labelledby="title-social">
+                    <div class="section-header"><h3 id="title-social"><i class="ph ph-share-network" aria-hidden="true"></i> Redes Sociales</h3></div>
+                    <div class="card-item" style="max-width:600px;">
+                        <form id="social-form">
+                            <div class="form-group">
+                                <label for="social-fb">Facebook URL</label>
+                                <input type="url" id="social-fb" placeholder="https://facebook.com/tu_marca">
+                            </div>
+                            <div class="form-group" style="margin-top:0.75rem;">
+                                <label for="social-ig">Instagram URL</label>
+                                <input type="url" id="social-ig" placeholder="https://instagram.com/tu_marca">
+                            </div>
+                            <div class="form-group" style="margin-top:0.75rem;">
+                                <label for="social-tk">TikTok URL</label>
+                                <input type="url" id="social-tk" placeholder="https://tiktok.com/@tu_marca">
+                            </div>
+                            <button type="submit" class="btn-success" style="width:100%; margin-top:1.25rem;">
+                                <i class="ph ph-floppy-disk" aria-hidden="true"></i> Guardar Redes
+                            </button>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- CONFIGURACIÓN DE VENTAS -->
+                <section class="management-section view-section" id="view-config" aria-labelledby="title-config">
+                    <div class="section-header"><h3 id="title-config"><i class="ph ph-gear" aria-hidden="true"></i> Configuración de Ventas</h3></div>
+                    <div class="card-item" style="max-width:600px;">
+                        <form id="config-form">
+                            <div class="form-group">
+                                <label for="config-wa-num">Número de WhatsApp (con código país)</label>
+                                <input type="text" id="config-wa-num" placeholder="50371234567">
+                            </div>
+                            <div class="form-group" style="margin-top:1rem;">
+                                <label for="config-wa-msg">Mensaje Automático</label>
+                                <p style="font-size:0.8rem; color:#888;">Variables: {producto}, {talla}, {color}, {cantidad}</p>
+                                <textarea id="config-wa-msg" rows="5"></textarea>
+                            </div>
+
+                            <div style="border-top:1px solid var(--border); margin-top:1.5rem; padding-top:1.5rem;">
+                                <h4 style="margin-bottom:0.4rem; font-size:0.9rem; color:#ccc;"><i class="ph ph-truck" style="color:var(--accent);" aria-hidden="true"></i> Aviso de Envío contra Entrega</h4>
+                                <p style="font-size:0.78rem; color:#555; margin-bottom:0.8rem;">Este mensaje se muestra al cliente en la ficha de cada producto y en el seguimiento del pedido. Actualízalo si cambian los plazos o políticas.</p>
+                                <div class="form-group">
+                                    <label for="config-shipping-msg">Mensaje de política de envío</label>
+                                    <textarea id="config-shipping-msg" rows="3" placeholder="Ej. Los envíos con pago contra entrega dependen de la ubicación y se realizan en un plazo máximo de 4 a 5 días."></textarea>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn-success" style="margin-top:1.25rem; width:100%;">
+                                <i class="ph ph-floppy-disk" aria-hidden="true"></i> Guardar Configuración
+                            </button>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- ANALYTICS -->
+                <section class="management-section view-section" id="view-analytics" aria-labelledby="title-analytics">
+                    <div class="section-header">
+                        <h3 id="title-analytics"><i class="ph ph-chart-bar" style="color:var(--accent);" aria-hidden="true"></i> Analytics del Sistema</h3>
+                        <button class="btn-outline" onclick="AdminController.loadAnalytics()" style="font-size:0.82rem;"><i class="ph ph-arrow-clockwise" aria-hidden="true"></i> Actualizar</button>
+                    </div>
+
+                    <div id="analytics-kpi-grid" style="display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:1rem; margin-bottom:2rem;" aria-label="Indicadores clave de rendimiento">
+                        <div class="stat-card">
+                            <div class="stat-icon"><i class="ph ph-eye" aria-hidden="true"></i></div>
+                            <div class="stat-info"><h3>Vistas Totales</h3><p id="ak-total-views">—</p></div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon"><i class="ph ph-cursor-click" aria-hidden="true"></i></div>
+                            <div class="stat-info"><h3>Clicks en Pedido</h3><p id="ak-total-clicks">—</p></div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon"><i class="ph ph-trend-up" aria-hidden="true"></i></div>
+                            <div class="stat-info"><h3>Conversión</h3><p id="ak-conversion">—</p></div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon"><i class="ph ph-bell" aria-hidden="true"></i></div>
+                            <div class="stat-info"><h3>Suscriptores Push</h3><p id="ak-push-subs">—</p></div>
+                        </div>
+                    </div>
+
+                    <div class="card-item" style="margin-bottom:1.5rem;">
+                        <div class="section-divider" style="margin:0 0 1rem;"><span><i class="ph ph-fire" aria-hidden="true"></i> Top Drops por Vistas</span></div>
+                        <div id="analytics-top-drops">
+                            <p class="form-hint" style="text-align:center; padding:1.5rem 0;">Cargando datos...</p>
+                        </div>
+                    </div>
+
+                    <div class="card-item" style="margin-bottom:1.5rem;">
+                        <div class="section-divider" style="margin:0 0 1rem;"><span><i class="ph ph-calendar" aria-hidden="true"></i> Actividad — Últimos 7 días</span></div>
+                        <div id="analytics-daily-chart" style="display:flex; align-items:flex-end; gap:0.4rem; height:100px; padding:0.5rem 0;"></div>
+                        <div id="analytics-daily-labels" style="display:flex; gap:0.4rem; margin-top:0.5rem;"></div>
+                    </div>
+
+                    <div class="card-item">
+                        <div class="section-divider" style="margin:0 0 1rem;"><span><i class="ph ph-table" aria-hidden="true"></i> Detalle por Producto</span></div>
+                        <div class="table-responsive-wrapper">
+                            <table class="table-custom">
+                                <thead><tr><th scope="col">Producto</th><th scope="col">Vistas</th><th scope="col">Clicks CTA</th><th scope="col">Conversión</th><th scope="col">Pedidos</th></tr></thead>
+                                <tbody id="analytics-table-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- NOTIFICACIONES PUSH -->
+                <section class="management-section view-section" id="view-push" aria-labelledby="title-push">
+                    <div class="section-header">
+                        <h3 id="title-push"><i class="ph ph-bell-ringing" aria-hidden="true"></i> Notificaciones Push</h3>
+                        <button class="btn-outline" onclick="AdminController.loadPushStats()">
+                            <i class="ph ph-arrow-clockwise" aria-hidden="true"></i> Actualizar
+                        </button>
+                    </div>
+
+                    <div class="alert alert-info d-flex align-items-center gap-2" id="push-system-status" role="status" style="margin-bottom:1.5rem;">
+                        <i class="ph ph-spinner" aria-hidden="true"></i>
+                        <span>Cargando estado del sistema push...</span>
+                    </div>
+
+                    <div class="stats-grid" style="margin-bottom:1.5rem;">
+                        <div class="stat-card">
+                            <div class="stat-icon"><i class="ph ph-users" aria-hidden="true"></i></div>
+                            <div class="stat-info"><h3>Suscriptores</h3><p id="push-sub-count">—</p></div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon" style="background:rgba(0,204,102,0.08); border-color:rgba(0,204,102,0.15); color:var(--success);">
+                                <i class="ph ph-paper-plane-tilt" aria-hidden="true"></i>
+                            </div>
+                            <div class="stat-info"><h3>Total Enviadas</h3><p id="push-total-sent">—</p></div>
+                        </div>
+                    </div>
+
+                    <div class="card-item" style="margin-bottom:1.5rem;">
+                        <div class="section-divider" style="margin:0 0 1rem;">
+                            <span><i class="ph ph-megaphone" aria-hidden="true"></i> Enviar Notificación</span>
+                        </div>
+
+                        <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:1.25rem;">
+                            <button type="button" class="theme-preset-btn" onclick="AdminController.applyPushPreset('newdrop')">🔥 Nuevo Drop</button>
+                            <button type="button" class="theme-preset-btn" onclick="AdminController.applyPushPreset('discount')">🏷️ Descuento</button>
+                            <button type="button" class="theme-preset-btn" onclick="AdminController.applyPushPreset('lastunits')">⚠️ Últimas Unidades</button>
+                            <button type="button" class="theme-preset-btn" onclick="AdminController.applyPushPreset('restock')">✅ Restock</button>
+                        </div>
+
+                        <form id="push-form">
+                            <div class="form-grid-2" style="gap:1rem; margin-bottom:1rem;">
+                                <div class="form-group span-2">
+                                    <label for="push-title">Título *
+                                        <span id="push-title-count" style="float:right; font-weight:400; color:#444; font-size:0.7rem; text-transform:none; letter-spacing:0;">0/60</span>
+                                    </label>
+                                    <input type="text" id="push-title" placeholder="Ej. ¡Nuevo Drop disponible!" maxlength="60" required oninput="document.getElementById('push-title-count').textContent=this.value.length+'/60'">
+                                </div>
+                                <div class="form-group span-2">
+                                    <label for="push-body">Mensaje *
+                                        <span id="push-body-count" style="float:right; font-weight:400; color:#444; font-size:0.7rem; text-transform:none; letter-spacing:0;">0/120</span>
+                                    </label>
+                                    <textarea id="push-body" rows="2" placeholder="Ej. El nuevo Drop FS Oversize está disponible. ¡Pocas unidades!" maxlength="120" required oninput="document.getElementById('push-body-count').textContent=this.value.length+'/120'"></textarea>
+                                </div>
+                                <div class="form-group">
+                                    <label for="push-drop-select">Drop Relacionado <span style="color:#444; font-weight:400; text-transform:none;">(opcional)</span></label>
+                                    <select id="push-drop-select" onchange="AdminController.onPushDropSelect(this.value)">
+                                        <option value="">— Sin drop específico —</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="push-url">URL de Destino</label>
+                                    <input type="text" id="push-url" value="/index.html" placeholder="/drop.php?id=123">
+                                    <span class="form-hint">Se autocompleta al elegir un drop</span>
+                                </div>
+                            </div>
+
+                            <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+                                <button type="submit" class="btn-primary" id="push-send-btn" style="flex:1; min-width:160px;">
+                                    <i class="ph ph-paper-plane-tilt" aria-hidden="true"></i> Enviar a Todos
+                                </button>
+                                <button type="button" class="btn-outline" onclick="AdminController.previewPushNotification()" style="flex:1; min-width:140px;">
+                                    <i class="ph ph-eye" aria-hidden="true"></i> Vista Previa
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="card-item">
+                        <div class="section-divider" style="margin:0 0 1rem;">
+                            <span><i class="ph ph-clock-clockwise" aria-hidden="true"></i> Historial de Envíos</span>
+                        </div>
+                        <div class="table-responsive-wrapper">
+                            <table class="table-custom">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Fecha</th>
+                                        <th scope="col">Título</th>
+                                        <th scope="col" class="col-hide-sm">Mensaje</th>
+                                        <th scope="col">Enviadas</th>
+                                        <th scope="col">Fallidas</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="push-history-body">
+                                    <tr><td colspan="5" style="text-align:center; color:#444; padding:2rem;">Sin envíos registrados.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- BACKUPS -->
+                <section class="management-section view-section" id="view-backup" aria-labelledby="title-backup">
+                    <div class="section-header">
+                        <h3 id="title-backup">Seguridad y Respaldos</h3>
+                        <p class="section-desc" style="color:#666; font-size:0.82rem; margin-top:0.3rem;">Respaldo completo de la base de datos MySQL — genera y restaura archivos <code>.sql</code></p>
+                    </div>
+
+                    <div style="display:flex; gap:1.5rem; margin-bottom:2rem; flex-wrap:wrap;">
+                        <!-- Generar backup -->
+                        <div class="card-item" style="flex:1; min-width:220px; text-align:center;">
+                            <i class="ph ph-database" style="font-size:2.8rem; color:#00CC66;" aria-hidden="true"></i>
+                            <h4 style="margin:0.6rem 0 0.3rem;">Generar Respaldo MySQL</h4>
+                            <p style="font-size:0.78rem; color:#666; margin-bottom:1rem;">Descarga un archivo <code>.sql</code> completo con toda la base de datos <strong>fakestyle</strong>.</p>
+                            <button class="btn-primary" id="btn-generate-backup" onclick="AdminController.generateBackup()" style="width:100%;">
+                                <i class="ph ph-download-simple" aria-hidden="true"></i> Descargar Backup .sql
+                            </button>
+                            <div id="backup-progress" style="display:none; margin-top:0.6rem;" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                                <div style="background:var(--surface-2); border-radius:4px; height:4px; overflow:hidden;">
+                                    <div id="backup-bar" style="background:#00CC66; height:100%; width:0%; transition:width 0.3s;"></div>
+                                </div>
+                                <p style="font-size:0.72rem; color:#666; margin-top:0.3rem;" id="backup-status-text">Generando...</p>
+                            </div>
+                        </div>
+
+                        <!-- Restaurar backup -->
+                        <div class="card-item" style="flex:1; min-width:220px; text-align:center;">
+                            <i class="ph ph-arrow-counter-clockwise" style="font-size:2.8rem; color:#FFCC00;" aria-hidden="true"></i>
+                            <h4 style="margin:0.6rem 0 0.3rem;">Restaurar Base de Datos</h4>
+                            <p style="font-size:0.78rem; color:#666; margin-bottom:1rem;">Sube un archivo <code>.sql</code> generado anteriormente. <strong style="color:#FF4444;">Esta acción sobreescribe todo.</strong></p>
+                            <input type="file" id="backup-file" accept=".sql,.gz" style="display:none;" onchange="AdminController.restoreBackup(event)" aria-label="Seleccionar archivo SQL para restaurar">
+                            <button class="btn-primary" onclick="document.getElementById('backup-file').click()" style="width:100%; background:#FFCC00; color:#000;">
+                                <i class="ph ph-upload-simple" aria-hidden="true"></i> Subir Archivo .sql
+                            </button>
+                        </div>
+
+                        <!-- Info del sistema -->
+                        <div class="card-item" style="flex:1; min-width:220px; text-align:center;">
+                            <i class="ph ph-info" style="font-size:2.8rem; color:#4488FF;" aria-hidden="true"></i>
+                            <h4 style="margin:0.6rem 0 0.3rem;">Información del Sistema</h4>
+                            <div id="backup-db-info" style="text-align:left; font-size:0.78rem; color:#666; margin-top:0.5rem; line-height:1.8;">
+                                <div>Base de datos: <strong style="color:#ccc;">fakestyle</strong></div>
+                                <div>Motor: <strong style="color:#ccc;">MySQL / MariaDB</strong></div>
+                                <div>Formato backup: <strong style="color:#ccc;">.sql (dump completo)</strong></div>
+                                <div id="backup-last-date" style="margin-top:0.4rem; color:#555;">Último backup: —</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.8rem;">
+                        <h4>Historial de Backups</h4>
+                        <button class="btn-icon btn-view" onclick="AdminController.loadBackupHistory()" title="Recargar historial" aria-label="Recargar historial de respaldos">
+                            <i class="ph ph-arrows-clockwise" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                    <table class="table-custom" style="margin-top:0;">
+                        <thead>
+                            <tr>
+                                <th scope="col">Fecha y Hora</th>
+                                <th scope="col">Archivo</th>
+                                <th scope="col">Tamaño</th>
+                                <th scope="col">Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody id="backups-table-body">
+                            <tr><td colspan="4" class="table-empty-state"><i class="ph ph-database" aria-hidden="true"></i> Cargando historial...</td></tr>
+                        </tbody>
+                    </table>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- MODALES (Ocultos inicialmente, accesibilidad mejorada mediante roles dialógicos) -->
+
+    <!-- Modal: Ficha completa del Drop -->
+    <div id="drop-product-detail-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="dpdm-title">
+        <div class="modal-content" style="max-width:580px;">
+            <div class="modal-header">
+                <h3 id="dpdm-title" style="display:flex; align-items:center; gap:0.5rem;"><i class="ph ph-clipboard-text" style="color:var(--accent);" aria-hidden="true"></i> Ficha del Drop</h3>
+                <button class="close-modal" onclick="AdminUI.closeModal('drop-product-detail-modal')" aria-label="Cerrar modal"><i class="ph ph-x" aria-hidden="true"></i></button>
+            </div>
+            <div id="dpdm-body" style="display:flex; flex-direction:column; gap:1rem;"></div>
+        </div>
+    </div>
+
+    <!-- Modal: Nuevo/Editar Drop -->
+    <div id="drop-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="drop-modal-title">
+        <div class="modal-content" style="max-width:640px;">
+            <div class="modal-header">
+                <h3 id="drop-modal-title">Agregar Drop</h3>
+                <button class="close-modal" onclick="AdminUI.closeModal('drop-modal')" aria-label="Cerrar modal"><i class="ph ph-x" aria-hidden="true"></i></button>
+            </div>
+            <form id="drop-form">
+                <input type="hidden" id="drop-id">
+                <div class="form-group">
+                    <label for="drop-name">Nombre del Producto</label>
+                    <input type="text" id="drop-name" required>
+                </div>
+                <div style="display:flex; gap:1rem; margin-top:1rem; flex-wrap:wrap;">
+                    <div class="form-group" style="flex:1; min-width:140px;">
+                        <label for="drop-category">Categoría</label>
+                        <select id="drop-category" required></select>
+                    </div>
+                    <div class="form-group" style="flex:1; min-width:100px;">
+                        <label for="drop-price">Precio ($)</label>
+                        <input type="number" id="drop-price" step="0.01" required>
+                    </div>
+                    <div class="form-group" style="flex:1; min-width:100px;">
+                        <label for="drop-stock">Stock Total</label>
+                        <input type="number" id="drop-stock" required value="10">
+                    </div>
+                </div>
+                <div style="display:flex; gap:1rem; margin-top:1rem; align-items:center; background:var(--surface-2); padding:1rem; border-radius:6px; border:1px solid var(--border-2);">
+                    <input type="checkbox" id="drop-is-limited" style="width:20px; height:20px;">
+                    <label for="drop-is-limited" style="margin:0;">¿Es un Drop Limitado? (Habilita fechas)</label>
+                </div>
+                <div style="display:flex; gap:1rem; margin-top:1rem; flex-wrap:wrap;">
+                    <div class="form-group" style="flex:1; min-width:140px;">
+                        <label for="drop-start">Fecha Inicio</label>
+                        <input type="date" id="drop-start">
+                    </div>
+                    <div class="form-group" style="flex:1; min-width:140px;">
+                        <label for="drop-end">Fecha Fin</label>
+                        <input type="date" id="drop-end">
+                    </div>
+                    <div class="form-group" style="flex:1; min-width:140px;">
+                        <label for="drop-status">Visibilidad</label>
+                        <select id="drop-status">
+                            <option value="Activo">Activo</option>
+                            <option value="Inactivo">Inactivo</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group" style="margin-top:1rem;">
+                    <label for="drop-img">Imagen HD <small class="form-hint" style="text-transform:none; letter-spacing:0; font-weight:400;">(dejar vacío para no cambiar)</small></label>
+                    <div id="drop-img-preview-wrap" style="display:none; margin-bottom:0.75rem;">
+                        <div style="position:relative; width:100%; aspect-ratio:4/3; max-height:200px; background:var(--bg-2); border-radius:8px; border:1px solid var(--border-2); overflow:hidden;">
+                            <img id="drop-img-preview" src="" alt="Vista previa de imagen" style="width:100%; height:100%; object-fit:contain;" onerror="this.closest('#drop-img-preview-wrap').style.display='none'">
+                        </div>
+                        <small class="form-hint" style="display:block; margin-top:0.3rem;"><i class="ph ph-image" aria-hidden="true"></i> Imagen actual — sube un archivo nuevo para reemplazarla</small>
+                    </div>
+                    <input type="file" accept="image/*" id="drop-img" onchange="if(this.files[0]){const r=new FileReader();r.onload=e=>{const w=document.getElementById('drop-img-preview-wrap');const i=document.getElementById('drop-img-preview');if(i){i.src=e.target.result;w.style.display='block';}};r.readAsDataURL(this.files[0]);}">
+                </div>
+                <div class="form-group" style="margin-top:1rem;">
+                    <label for="drop-desc">Descripción</label>
+                    <textarea id="drop-desc" rows="3" required></textarea>
+                </div>
+
+                <!-- Tallas -->
+                <div class="specs-section" style="margin-top:1.5rem;">
+                    <div class="specs-section-title"><i class="ph ph-ruler" aria-hidden="true"></i> Tallas Disponibles</div>
+                    <div class="specs-hint">Define las tallas que el cliente verá al hacer un pedido.</div>
+                    <div id="sizes-chips" class="admin-chips-row"></div>
+                    <div style="display:flex; gap:0.6rem; margin-top:0.8rem; flex-wrap:wrap;">
+                        <input type="text" id="new-size-input" placeholder="Ej. Oversize S, XL, Talla 10..." class="specs-input" style="flex:1; min-width:140px;" onkeydown="if(event.key==='Enter'){event.preventDefault();AdminController.addSize();}" aria-label="Nueva talla">
+                        <button type="button" onclick="AdminController.addSize()" class="btn-outline" style="white-space:nowrap;"><i class="ph ph-plus" aria-hidden="true"></i> Añadir</button>
+                    </div>
+                    <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-top:0.6rem;">
+                        <button type="button" onclick="AdminController.addSizePreset(['Oversize S','Oversize M','Oversize L','Oversize XL'])" class="specs-preset-btn">Oversize S–XL</button>
+                        <button type="button" onclick="AdminController.addSizePreset(['XS','S','M','L','XL','XXL'])" class="specs-preset-btn">XS–XXL</button>
+                        <button type="button" onclick="AdminController.addSizePreset(['Talla 6','Talla 8','Talla 10','Talla 12'])" class="specs-preset-btn">Tallas numéricas</button>
+                        <button type="button" onclick="AdminController.clearSizes()" class="specs-preset-btn" style="color:#FF3333; border-color:#FF3333;">Limpiar</button>
+                    </div>
+                </div>
+
+                <!-- Colores -->
+                <div class="specs-section" style="margin-top:1.5rem;">
+                    <div class="specs-section-title"><i class="ph ph-palette" aria-hidden="true"></i> Colores Disponibles</div>
+                    <div class="specs-hint">Cada color puede tener una observación opcional visible para el cliente.</div>
+                    <div id="colors-list" style="display:flex; flex-direction:column; gap:0.6rem; margin-top:0.6rem;"></div>
+                    <div style="display:flex; gap:0.6rem; margin-top:0.8rem; flex-wrap:wrap; align-items:flex-start;">
+                        <div style="display:flex; flex-direction:column; gap:0.4rem; flex:1; min-width:130px;">
+                            <input type="text" id="new-color-name" placeholder="Nombre del color" class="specs-input" onkeydown="if(event.key==='Enter'){event.preventDefault();AdminController.addColor();}" oninput="AdminController._suggestHexFromName(this.value)" aria-label="Nombre del color">
+                        </div>
+                        <div style="display:flex; align-items:center; gap:0.4rem; flex-shrink:0;">
+                            <input type="color" id="new-color-hex-picker" value="#555555" style="width:38px; height:38px; border:1px solid var(--border-2); border-radius:6px; background:var(--surface); cursor:pointer; padding:2px;" oninput="document.getElementById('new-color-hex-text').value=this.value;" title="Elige el color exacto">
+                            <input type="text" id="new-color-hex-text" value="#555555" maxlength="7" style="width:80px; font-family:monospace; font-size:0.82rem;" class="specs-input" placeholder="#HEX" oninput="if(/^#[0-9A-Fa-f]{6}$/.test(this.value))document.getElementById('new-color-hex-picker').value=this.value;" onkeydown="if(event.key==='Enter'){event.preventDefault();AdminController.addColor();}" aria-label="Código Hexadecimal del color">
+                        </div>
+                        <div style="display:flex; flex-direction:column; gap:0.4rem; flex:2; min-width:180px;">
+                            <input type="text" id="new-color-obs" placeholder="Observación (opcional)" class="specs-input" onkeydown="if(event.key==='Enter'){event.preventDefault();AdminController.addColor();}" aria-label="Observación del color">
+                        </div>
+                        <button type="button" onclick="AdminController.addColor()" class="btn-outline" style="white-space:nowrap; align-self:flex-start; margin-top:0;"><i class="ph ph-plus" aria-hidden="true"></i> Añadir</button>
+                    </div>
+                </div>
+
+                <!-- Especificaciones Técnicas -->
+                <div class="specs-section" style="margin-top:1.5rem;">
+                    <div class="specs-section-title"><i class="ph ph-clipboard-text" aria-hidden="true"></i> Especificaciones Técnicas</div>
+                    <div class="specs-hint">Todo lo que ingreses aquí aparecerá en la ficha del producto en la tienda.</div>
+                    <div class="specs-grid-2col" style="display:grid; grid-template-columns:1fr 1fr; gap:0.8rem; margin-top:0.8rem;">
+                        <div class="form-group"><label for="spec-material">Material</label><input type="text" id="spec-material" placeholder="Ej. Algodón 100%"></div>
+                        <div class="form-group"><label for="spec-gramaje">Gramaje</label><input type="text" id="spec-gramaje" placeholder="Ej. 180 g/m²"></div>
+                        <div class="form-group"><label for="spec-acabado">Acabado</label><input type="text" id="spec-acabado" placeholder="Ej. Washed / Stonewash"></div>
+                        <div class="form-group"><label for="spec-origen">Confección / Origen</label><input type="text" id="spec-origen" placeholder="Ej. El Salvador"></div>
+                    </div>
+                    <div class="form-group" style="margin-top:0.8rem;">
+                        <label for="spec-cuidado">Instrucciones de Lavado</label>
+                        <input type="text" id="spec-cuidado" placeholder="Ej. Lavar a máquina en frío, no usar secadora">
+                    </div>
+                    <div class="form-group" style="margin-top:0.8rem;">
+                        <label for="spec-notas">Notas adicionales <small class="form-hint" style="text-transform:none; letter-spacing:0;">(opcional)</small></label>
+                        <textarea id="spec-notas" rows="2" placeholder="Cualquier detalle extra sobre el producto..."></textarea>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-primary" style="width:100%; margin-top:1.5rem;"><i class="ph ph-floppy-disk" aria-hidden="true"></i> Guardar Drop</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Categorías -->
+    <div id="category-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="category-modal-title">
+        <div class="modal-content" style="max-width:400px;">
+            <div class="modal-header">
+                <h3 id="category-modal-title">Categoría</h3>
+                <button class="close-modal" onclick="AdminUI.closeModal('category-modal')" aria-label="Cerrar modal"><i class="ph ph-x" aria-hidden="true"></i></button>
+            </div>
+            <form id="category-form">
+                <input type="hidden" id="category-old-name">
+                <div class="form-group"><label for="category-name">Nombre</label><input type="text" id="category-name" required></div>
+                <div class="form-group" style="margin-top:1rem;">
+                    <label for="category-status">Estado</label>
+                    <select id="category-status">
+                        <option value="Activa">Activa</option>
+                        <option value="Inactiva">Inactiva</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn-primary" style="width:100%; margin-top:1rem;">Guardar</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Códigos de Descuento -->
+    <div id="discount-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="discount-modal-title">
+        <div class="modal-content" style="max-width:520px;">
+            <div class="modal-header">
+                <h3 id="discount-modal-title"><i class="ph ph-tag" aria-hidden="true"></i> Código de Descuento</h3>
+                <button class="close-modal" onclick="AdminUI.closeModal('discount-modal')" aria-label="Cerrar modal"><i class="ph ph-x" aria-hidden="true"></i></button>
+            </div>
+            <form id="discount-form">
+                <input type="hidden" id="discount-id">
+                <div style="display:flex; gap:1rem; flex-wrap:wrap;">
+                    <div class="form-group" style="flex:2; min-width:160px;">
+                        <label for="discount-code">Código *</label>
+                        <input type="text" id="discount-code" placeholder="Ej. VERANO10" required oninput="this.value=this.value.toUpperCase().replace(/\s/g,'')">
+                        <small class="form-hint">Sin espacios. Solo letras y números.</small>
+                    </div>
+                    <div class="form-group" style="flex:1; min-width:120px;">
+                        <label for="discount-pct">Descuento (%)</label>
+                        <input type="number" id="discount-pct" placeholder="Ej. 15" min="1" max="100" required>
+                    </div>
+                </div>
+                <div style="display:flex; gap:1rem; margin-top:1rem; flex-wrap:wrap;">
+                    <div class="form-group" style="flex:1; min-width:160px;">
+                        <label for="discount-expires">Fecha de Expiración</label>
+                        <input type="date" id="discount-expires">
+                        <small class="form-hint">Dejar vacío = sin expiración.</small>
+                    </div>
+                    <div class="form-group" style="flex:1; min-width:140px;">
+                        <label for="discount-max-uses">Máx. Usos (0 = ilimitado)</label>
+                        <input type="number" id="discount-max-uses" value="0" min="0">
+                    </div>
+                </div>
+                <div class="form-group" style="margin-top:1rem;">
+                    <label for="discount-campaign">Campaña / Temporada <small class="form-hint" style="text-transform:none; letter-spacing:0;">(opcional)</small></label>
+                    <input type="text" id="discount-campaign" placeholder="Ej. Verano 2026, Black Friday...">
+                </div>
+                <div style="display:flex; gap:1rem; margin-top:1rem; align-items:center; background:var(--surface-2); padding:1rem; border-radius:6px; border:1px solid var(--border-2);">
+                    <input type="checkbox" id="discount-active" checked style="width:20px; height:20px;">
+                    <label style="margin:0; cursor:pointer;" for="discount-active">Código <strong>Activo</strong> (visible para clientes)</label>
+                </div>
+                <button type="submit" class="btn-primary" style="width:100%; margin-top:1.5rem;"><i class="ph ph-floppy-disk" aria-hidden="true"></i> Guardar Código</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Nuevo Slider -->
+    <div id="slider-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="slider-modal-title">
+        <div class="modal-content" style="max-width:520px;">
+            <div class="modal-header">
+                <h3 id="slider-modal-title"><i class="ph ph-plus-circle" aria-hidden="true"></i> Nuevo Slider</h3>
+                <button class="close-modal" onclick="AdminUI.closeModal('slider-modal')" aria-label="Cerrar modal"><i class="ph ph-x" aria-hidden="true"></i></button>
+            </div>
+            <input type="hidden" id="slider-edit-index" value="">
+            <form id="slider-form">
+                <div class="form-group" style="margin-top:1rem;">
+                    <label style="display:flex; justify-content:space-between; align-items:center;" for="slider-tag">
+                        Etiqueta (tag)
+                        <span style="font-size:0.75rem; font-weight:normal; color:var(--text-3); display:flex; align-items:center; gap:0.4rem;">
+                            <input type="checkbox" id="slider-show-tag" checked style="width:auto; margin:0;"> Mostrar
+                        </span>
+                    </label>
+                    <input type="text" id="slider-tag" placeholder="Ej. NUEVA COLECCIÓN">
+                </div>
+                <div class="form-group" style="margin-top:1rem;">
+                    <label style="display:flex; justify-content:space-between; align-items:center;" for="slider-title">
+                        Título
+                        <span style="font-size:0.75rem; font-weight:normal; color:var(--text-3); display:flex; align-items:center; gap:0.4rem;">
+                            <input type="checkbox" id="slider-show-title" checked style="width:auto; margin:0;"> Mostrar
+                        </span>
+                    </label>
+                    <input type="text" id="slider-title" placeholder="Ej. DROP VERANO 2026">
+                </div>
+                <div class="form-group" style="margin-top:1rem;">
+                    <label style="display:flex; justify-content:space-between; align-items:center;" for="slider-desc">
+                        Descripción
+                        <span style="font-size:0.75rem; font-weight:normal; color:var(--text-3); display:flex; align-items:center; gap:0.4rem;">
+                            <input type="checkbox" id="slider-show-desc" checked style="width:auto; margin:0;"> Mostrar
+                        </span>
+                    </label>
+                    <textarea id="slider-desc" placeholder="Subtítulo o descripción corta del banner"></textarea>
+                </div>
+                <div class="form-group" style="margin-top:1rem;">
+                    <label style="display:flex; justify-content:space-between; align-items:center;">
+                        Botón y Widget Social Proof
+                        <span style="font-size:0.75rem; font-weight:normal; color:var(--text-3); display:flex; align-items:center; gap:0.4rem;">
+                            <input type="checkbox" id="slider-show-cta" checked style="width:auto; margin:0;"> Mostrar
+                        </span>
+                    </label>
+                    <small class="form-hint">Muestra el botón "Ver drops" y los avatares debajo del texto.</small>
+                </div>
+                <div class="form-group" style="margin-top:1rem;">
+                    <label for="slider-img">Imagen de Fondo</label>
+                    <div id="slider-img-preview-wrap" style="display:none; margin-bottom:0.7rem;">
+                        <div style="font-size:0.75rem; color:#555; margin-bottom:0.4rem;">Imagen actual:</div>
+                        <img id="slider-img-preview" src="" alt="Vista previa del slider" style="width:100%; height:110px; object-fit:cover; border-radius:8px; border:1px solid var(--border-2);">
+                    </div>
+                    <input type="file" id="slider-img" accept="image/*">
+                    <div id="slider-img-hint" style="font-size:0.73rem; color:#444; margin-top:0.4rem;">Deja vacío para conservar la imagen actual.</div>
+                </div>
+                <button type="submit" class="btn-primary" id="slider-submit-btn" style="width:100%; margin-top:1.2rem;">
+                    <i class="ph ph-check" aria-hidden="true"></i> <span id="slider-submit-label">Crear Slider</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Estilo Slider -->
+    <div id="slider-style-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="slider-style-header">
+        <div class="modal-content" style="max-width:700px;">
+            <div class="modal-header">
+                <h3 id="slider-style-header"><i class="ph ph-palette" aria-hidden="true"></i> Estilo Visual — <span id="slider-style-name">Slider</span></h3>
+                <button class="close-modal" onclick="AdminUI.closeModal('slider-style-modal')" aria-label="Cerrar modal"><i class="ph ph-x" aria-hidden="true"></i></button>
+            </div>
+            <div id="slider-preview-box" style="width:100%; height:180px; background:var(--surface-2); border-radius:10px; margin-bottom:1.5rem; position:relative; overflow:hidden; background-size:cover; background-position:center; border:1px solid var(--border-2); display:flex; align-items:center; justify-content:center;">
+                <span style="color:#444;">Vista previa cargando...</span>
+            </div>
+            <form id="slider-style-form">
+                <input type="hidden" id="slider-style-index">
+                
+                <!-- Tipografías -->
+                <div style="border:1px solid #222; border-radius:8px; padding:1.2rem; margin-bottom:1.2rem;">
+                    <h4 style="margin-bottom:1rem; color:#aaa; font-size:0.8rem; text-transform:uppercase; letter-spacing:1px;"><i class="ph ph-text-t" aria-hidden="true"></i> Tipografías</h4>
+                    <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:1rem; flex-wrap:wrap;">
+                        <div class="form-group">
+                            <label for="ss-tag-font">Fuente — Tag</label>
+                            <select id="ss-tag-font">
+                                <option value="">Default (Inter)</option>
+                                <option value="'Outfit', sans-serif">Outfit</option>
+                                <option value="'Bebas Neue', cursive">Bebas Neue</option>
+                                <option value="'Oswald', sans-serif">Oswald</option>
+                                <option value="'Montserrat', sans-serif">Montserrat</option>
+                                <option value="'Playfair Display', serif">Playfair Display</option>
+                                <option value="'Rajdhani', sans-serif">Rajdhani</option>
+                                <option value="'Barlow Condensed', sans-serif">Barlow Condensed</option>
+                                <option value="'Courier New', monospace">Courier New</option>
+                                <option value="Georgia, serif">Georgia</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="ss-title-font">Fuente — Título</label>
+                            <select id="ss-title-font">
+                                <option value="">Default (Outfit)</option>
+                                <option value="'Outfit', sans-serif">Outfit</option>
+                                <option value="'Bebas Neue', cursive">Bebas Neue</option>
+                                <option value="'Oswald', sans-serif">Oswald</option>
+                                <option value="'Montserrat', sans-serif">Montserrat</option>
+                                <option value="'Playfair Display', serif">Playfair Display</option>
+                                <option value="'Rajdhani', sans-serif">Rajdhani</option>
+                                <option value="'Barlow Condensed', sans-serif">Barlow Condensed</option>
+                                <option value="'Courier New', monospace">Courier New</option>
+                                <option value="Georgia, serif">Georgia</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="ss-desc-font">Fuente — Descripción</label>
+                            <select id="ss-desc-font">
+                                <option value="">Default (Inter)</option>
+                                <option value="'Outfit', sans-serif">Outfit</option>
+                                <option value="'Bebas Neue', cursive">Bebas Neue</option>
+                                <option value="'Oswald', sans-serif">Oswald</option>
+                                <option value="'Montserrat', sans-serif">Montserrat</option>
+                                <option value="'Playfair Display', serif">Playfair Display</option>
+                                <option value="'Rajdhani', sans-serif">Rajdhani</option>
+                                <option value="'Barlow Condensed', sans-serif">Barlow Condensed</option>
+                                <option value="'Courier New', monospace">Courier New</option>
+                                <option value="Georgia, serif">Georgia</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Colores -->
+                <div style="border:1px solid #222; border-radius:8px; padding:1.2rem; margin-bottom:1.2rem;">
+                    <h4 style="margin-bottom:1rem; color:#aaa; font-size:0.8rem; text-transform:uppercase; letter-spacing:1px;"><i class="ph ph-paint-bucket" aria-hidden="true"></i> Colores</h4>
+                    <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:1rem;">
+                        <div class="form-group"><label for="ss-tag-color">Color — Tag</label><input type="color" id="ss-tag-color" value="#FF0000"></div>
+                        <div class="form-group"><label for="ss-title-color">Color — Título</label><input type="color" id="ss-title-color" value="#ffffff"></div>
+                        <div class="form-group"><label for="ss-desc-color">Color — Descripción</label><input type="color" id="ss-desc-color" value="#DDDDDD"></div>
+                    </div>
+                </div>
+
+                <!-- Tamaños -->
+                <div style="border:1px solid #222; border-radius:8px; padding:1.2rem; margin-bottom:1.2rem;">
+                    <h4 style="margin-bottom:1rem; color:#aaa; font-size:0.8rem; text-transform:uppercase; letter-spacing:1px;"><i class="ph ph-sliders" aria-hidden="true"></i> Tamaño & Opciones</h4>
+                    <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:1rem; margin-bottom:1rem;">
+                        <div class="form-group"><label for="ss-tag-size">Tamaño Tag</label><input type="text" id="ss-tag-size" placeholder="Ej. 0.9rem"></div>
+                        <div class="form-group"><label for="ss-title-size">Tamaño Título</label><input type="text" id="ss-title-size" placeholder="Ej. 5rem"></div>
+                        <div class="form-group"><label for="ss-desc-size">Tamaño Descripción</label><input type="text" id="ss-desc-size" placeholder="Ej. 1.1rem"></div>
+                    </div>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+                        <div class="form-group">
+                            <label for="ss-align">Alineación</label>
+                            <select id="ss-align">
+                                <option value="center">Centrado</option>
+                                <option value="left">Izquierda</option>
+                                <option value="right">Derecha</option>
+                            </select>
+                        </div>
+                        <div class="form-group"><label for="ss-line-height">Interlineado</label><input type="text" id="ss-line-height" placeholder="Ej. 1.2"></div>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:0.8rem; margin-top:1rem; padding:0.8rem; background:var(--surface-2); border-radius:6px; border:1px solid var(--border);">
+                        <input type="checkbox" id="ss-shadow" style="width:18px; height:18px;">
+                        <label style="margin:0; cursor:pointer;" for="ss-shadow"><i class="ph ph-sun-dim" aria-hidden="true"></i> Activar sombra de texto</label>
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary" style="width:100%;"><i class="ph ph-floppy-disk" aria-hidden="true"></i> Guardar Estilo</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Alerta Sistema -->
+    <div id="sys-alert-modal" class="modal hidden" style="z-index:10000;" role="alertdialog" aria-modal="true" aria-labelledby="sys-alert-title" aria-describedby="sys-alert-message">
+        <div class="modal-content" style="text-align:center; padding:2.5rem; max-width:420px;">
+            <div id="sys-alert-icon" style="font-size:3rem; margin-bottom:1rem;"></div>
+            <h2 id="sys-alert-title" style="margin-bottom:0.5rem;"></h2>
+            <p id="sys-alert-message" style="color:#888; margin-bottom:2rem; line-height:1.5; white-space:pre-line;"></p>
+            <div id="sys-alert-actions" style="display:flex; justify-content:center; flex-wrap:wrap; gap:0.5rem;"></div>
+        </div>
+    </div>
+
+    <!-- Modal: Detalle de Pedido -->
+    <div id="order-detail-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="odm-title-head">
+        <div class="modal-content" style="max-width:680px;">
+            <div class="modal-header">
+                <h3 id="odm-title-head"><i class="ph ph-receipt" aria-hidden="true"></i> Detalle del Pedido <span id="odm-id" style="color:var(--accent);"></span></h3>
+                <button class="close-modal" onclick="AdminUI.closeModal('order-detail-modal')" aria-label="Cerrar modal"><i class="ph ph-x" aria-hidden="true"></i></button>
+            </div>
+            <div id="order-detail-body" style="padding:1.5rem; display:flex; flex-direction:column; gap:1.2rem;"></div>
+        </div>
+    </div>
+
+    </div><!-- end content-body (Se movió al final del contenedor correspondiente) -->
+    
+    <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+</body>
+</html>

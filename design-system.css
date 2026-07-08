@@ -1,0 +1,437 @@
+/* ═══════════════════════════════════════════════════════════════
+   FakeStyle | design-system.css — v1
+   ÚNICA fuente de verdad: tokens · reset · base · keyframes
+   Consolida: index.css tokens + premium-patch tokens +
+              fs-premium-v2 tokens + fs-mobile-first tokens
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── 1. DESIGN TOKENS — un único :root ─────────────────────────── */
+:root {
+  /* Colors */
+  --bg-color:       #000000;
+  --bg-secondary:   #080808;
+  --text-color:     #FFFFFF;
+  --text-secondary: #777777;
+  --accent-color:   #FF0000;
+  --accent-hover:   #CC0000;
+  --accent-ultra:   #FF3333;
+  --accent-dim:     rgba(255,0,0,0.08);
+  --accent-glow:    rgba(255,0,0,0.22);
+  --accent-border:  rgba(255,0,0,0.22);
+  --accent-rgb:     255,0,0;
+
+  /* Surfaces */
+  --surface-color:  #0e0e0e;
+  --surface-hover:  #141414;
+  --card-bg:        #0e0e0e;
+  --modal-bg:       #0a0a0a;
+  --navbar-bg:      rgba(0,0,0,0.88);
+  --footer-bg:      #030303;
+  --surface-0:      #000000;
+  --surface-1:      #0a0a0a;
+  --surface-2:      #0f0f0f;
+  --surface-3:      #141414;
+  --surface-4:      #1a1a1a;
+
+  /* Borders */
+  --border-color:   #1e1e1e;
+  --border-subtle:  #141414;
+
+  /* Typography */
+  --font-base:    'DM Sans', 'Inter', sans-serif;
+  --font-heading: 'Outfit', sans-serif;
+  --font-display: 'Bebas Neue', 'Outfit', sans-serif;
+
+  /* Fluid type scale */
+  --text-xs:      clamp(0.625rem,  1.5vw, 0.688rem);
+  --text-sm:      clamp(0.688rem,  1.8vw, 0.75rem);
+  --text-base:    clamp(0.813rem,  2vw,   0.875rem);
+  --text-md:      clamp(0.875rem,  2.2vw, 1rem);
+  --text-lg:      clamp(1rem,      2.5vw, 1.125rem);
+  --text-xl:      clamp(1.125rem,  3vw,   1.375rem);
+  --text-2xl:     clamp(1.375rem,  4vw,   1.875rem);
+  --text-3xl:     clamp(1.875rem,  5vw,   2.5rem);
+  --text-display: clamp(2.5rem,    8vw,   5rem);
+
+  /* Semantic fluid scale (usado por tipografía de componentes) */
+  --fs-label:   clamp(0.625rem,  1.8vw, 0.75rem);
+  --fs-caps:    clamp(0.6875rem, 2vw,   0.8125rem);
+  --fs-body-sm: clamp(0.8125rem, 2.5vw, 0.9375rem);
+  --fs-body:    clamp(0.875rem,  2.8vw, 1rem);
+  --fs-body-lg: clamp(0.9375rem, 3vw,   1.125rem);
+  --fs-h4:      clamp(0.875rem,  2.8vw, 1.125rem);
+  --fs-h3:      clamp(1rem,      3.2vw, 1.375rem);
+  --fs-h2:      clamp(1.25rem,   4.5vw, 2rem);
+  --fs-h1:      clamp(1.75rem,   7vw,   4rem);
+  --fs-display: clamp(2.5rem,    11vw,  7rem);
+
+  /* Spacing — 8pt grid (px para layouts fijos) */
+  --sp-1:  8px;
+  --sp-2:  16px;
+  --sp-3:  24px;
+  --sp-4:  32px;
+  --sp-5:  40px;
+  --sp-6:  48px;
+  --sp-7:  56px;
+  --sp-8:  64px;
+  --sp-10: 80px;
+  --sp-12: 96px;
+
+  /* Fluid spacing (rem para contenido) */
+  --sp-xs: clamp(0.25rem, 1vw,  0.5rem);
+  --sp-sm: clamp(0.5rem,  2vw,  0.75rem);
+  --sp-md: clamp(0.75rem, 3vw,  1rem);
+  --sp-lg: clamp(1rem,    4vw,  1.5rem);
+  --sp-xl: clamp(1.5rem,  5vw,  2.5rem);
+
+  /* Sizing */
+  --input-h:          48px;
+  --btn-h:            52px;
+  --btn-sm-h:         40px;
+  --nav-h:            60px;
+  --nav-h-mobile:     56px;
+  --nav-h-tablet:     64px;
+  --nav-h-desktop:    68px;
+  --touch-min:        44px;
+  --touch-comfortable:48px;
+  --container-max:    1400px;
+  --container-mobile: 480px;
+  --container-pad:    clamp(16px, 4vw, 32px);
+
+  /* Border radius */
+  --r-xs:   4px;
+  --r-sm:   8px;
+  --r-md:   12px;
+  --r-lg:   16px;
+  --r-xl:   20px;
+  --r-2xl:  24px;
+  --r-pill: 99px;
+  /* Aliases para compatibilidad con código existente */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+
+  /* Shadows */
+  --shadow-xs:        0 1px 2px rgba(0,0,0,0.5);
+  --shadow-sm:        0 2px 8px rgba(0,0,0,0.4), 0 1px 2px rgba(0,0,0,0.6);
+  --shadow-md:        0 4px 16px rgba(0,0,0,0.5), 0 2px 4px rgba(0,0,0,0.7);
+  --shadow-lg:        0 8px 32px rgba(0,0,0,0.6), 0 4px 8px rgba(0,0,0,0.8);
+  --shadow-accent:    0 0 0 1px rgba(255,0,0,0.15), 0 4px 20px rgba(255,0,0,0.18);
+  --shadow-accent-lg: 0 0 0 1px rgba(255,0,0,0.25), 0 8px 32px rgba(255,0,0,0.28);
+
+  /* Easing */
+  --ease-out:         cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out-strong:  cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out:      cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-spring:      cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-drawer:      cubic-bezier(0.32, 0.72, 0, 1);
+  /* Alias para compatibilidad */
+  --transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Durations */
+  --dur-instant: 80ms;
+  --dur-fast:    160ms;
+  --dur-normal:  240ms;
+  --dur-slow:    380ms;
+
+  /* Z-index scale — coherent layering system */
+  --z-base:      1;
+  --z-above:     10;
+  --z-sticky:    100;
+  --z-navbar:    1030;
+  --z-drawer:    9000;
+  --z-backdrop:  8900;
+  --z-modal:     9100;
+  --z-toast:     99000;
+  --z-skip:      999999;
+
+
+  /* Glass */
+  --glass-bg:     rgba(14,14,14,0.85);
+  --glass-border: rgba(255,255,255,0.06);
+  --glass-blur:   20px;
+
+  /* Status colors */
+  --status-pending:   #FFCC00;
+  --status-confirmed: #00CC66;
+  --status-shipping:  #00AAFF;
+  --status-delivered: #00CC66;
+  --status-cancelled: #FF3333;
+
+  /* Order tracker (configurable via admin) */
+  --fs-tracker-accent:     var(--accent-color);
+  --fs-tracker-btn-bg:     rgba(255,0,0,0.1);
+  --fs-tracker-btn-text:   #dd2222;
+  --fs-tracker-btn-border: rgba(255,0,0,0.28);
+  --fs-tracker-label:      #999;
+  --fs-tracker-text:       #fff;
+  --fs-tracker-bg:         #060606;
+
+  /* Splash (configurable via admin) */
+  --fs-splash-bg:     #000000;
+  --fs-splash-accent: #FF0000;
+}
+
+/* ── 2. RESET ────────────────────────────────────────────────────── */
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+/* ── 3. DOCUMENTO BASE ───────────────────────────────────────────── */
+html {
+  scroll-behavior: smooth;
+  overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
+  font-size: clamp(14px, 2.2vw, 16px);
+}
+
+body {
+  background: var(--bg-color);
+  color: var(--text-color);
+  font-family: var(--font-base);
+  font-size: var(--fs-body);
+  line-height: 1.65;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  -webkit-overflow-scrolling: touch;
+  scroll-padding-top: calc(var(--nav-h) + var(--sp-2));
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* ── 4. TIPOGRAFÍA BASE ─────────────────────────────────────────── */
+h1, h2, h3, h4 {
+  font-family: var(--font-heading);
+  text-transform: uppercase;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+
+h1 { font-size: var(--fs-h1); }
+h2 { font-size: var(--fs-h2); }
+h3 { font-size: var(--fs-h3); }
+h4 { font-size: var(--fs-h4); }
+
+a    { color: inherit; text-decoration: none; }
+img  { max-width: 100%; height: auto; display: block; }
+
+button {
+  font-family: var(--font-heading);
+  cursor: pointer;
+  border: none;
+  outline: none;
+  background: none;
+  color: inherit;
+  transition: transform var(--dur-fast) var(--ease-out),
+              opacity var(--dur-fast) var(--ease-out),
+              background-color var(--dur-fast) ease,
+              border-color var(--dur-fast) ease,
+              box-shadow var(--dur-fast) ease;
+}
+
+button:active { transform: scale(0.97); }
+
+/* Prevenir zoom iOS en inputs */
+input, select, textarea {
+  font-size: max(16px, var(--fs-body));
+}
+
+/* ── 5. SCROLLBAR ───────────────────────────────────────────────── */
+::-webkit-scrollbar       { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--accent-color); }
+
+/* ── 6. FOCUS VISIBLE — WCAG AA ─────────────────────────────────── */
+:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 3px;
+  border-radius: var(--r-xs);
+}
+
+/* ── 7. SELECTION ───────────────────────────────────────────────── */
+::selection { background: rgba(255,0,0,0.25); color: #fff; }
+
+/* ── 8. SKIP LINK — WCAG 2.4.1 ─────────────────────────────────── */
+.fs-skip-link {
+  position: fixed;
+  top: -100%;
+  left: 1rem;
+  z-index: 999999;
+  background: var(--accent-color);
+  color: #fff;
+  font-family: var(--font-heading);
+  font-size: 0.75rem;
+  font-weight: 900;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  text-decoration: none;
+  padding: 0.6rem 1.2rem;
+  border-radius: 0 0 var(--r-sm) var(--r-sm);
+  transition: top 0.15s;
+}
+.fs-skip-link:focus { top: 0; outline: 3px solid #fff; outline-offset: 2px; }
+
+/* ── 9. KEYFRAMES — únicos, sin duplicados ─────────────────────── */
+
+/* Splash */
+@keyframes fs-splash-in {
+  from { opacity: 0; transform: translateY(18px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0)    scale(1);    }
+}
+@keyframes fs-bar-fill {
+  0%   { width: 0%;   }
+  60%  { width: 75%;  }
+  85%  { width: 88%;  }
+  100% { width: 100%; }
+}
+
+/* Fade genérico (lightbox, size-guide-overlay) */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* Slide up sheet — bottom sheets mobile */
+@keyframes slideUpSheet {
+  from { transform: translateY(100%); }
+  to   { transform: translateY(0);    }
+}
+
+/* Cards */
+@keyframes card-in {
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fs-fade-up {
+  from { opacity: 0; transform: translateY(15px); }
+  to   { opacity: 1; transform: translateY(0);    }
+}
+
+/* Marquee */
+@keyframes marqueeScroll {
+  0%   { transform: translateX(0);   }
+  100% { transform: translateX(-50%); }
+}
+
+/* Tracker */
+@keyframes tracker-shake {
+  0%,100%{ transform: translateX(0);  }
+  20%    { transform: translateX(-7px);}
+  60%    { transform: translateX(7px); }
+}
+@keyframes tr-fade-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0);    }
+}
+@keyframes tr-spin { to { transform: rotate(360deg); } }
+@keyframes live-pulse { 0%,100%{ opacity: 1; } 50%{ opacity: 0.2; } }
+
+/* Offline banner */
+@keyframes offpulse { 0%,100%{ opacity: 1; } 50%{ opacity: .3; } }
+
+/* Cart flash */
+@keyframes cart-flash { 0%,100%{ transform: scale(1); } 50%{ transform: scale(1.3); } }
+
+/* Ripple */
+@keyframes fs-ripple { to { transform: scale(1); opacity: 0; } }
+
+/* Modal enter */
+@keyframes modalEnter {
+  from { transform: scale(0.95); opacity: 0; }
+  to   { transform: scale(1);    opacity: 1; }
+}
+
+/* Popover enter */
+@keyframes popoverEnter {
+  from { transform: translateY(-4px) scale(0.97); opacity: 0; }
+  to   { transform: translateY(0)    scale(1);    opacity: 1; }
+}
+
+/* Wizard panel */
+@keyframes wiz-panel-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0)   scale(1);    }
+}
+
+/* Wizard slide */
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0);    }
+}
+@keyframes fadeSlideDown {
+  from { opacity: 0; transform: translateY(-10px); }
+  to   { opacity: 1; transform: translateY(0);     }
+}
+
+/* View Transitions API */
+@keyframes vt-fade-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes vt-fade-in  { from { opacity: 0; } to { opacity: 1; } }
+
+/* Shimmer skeleton */
+@keyframes shimmer {
+  0%   { background-position: -600px 0; }
+  100% { background-position:  600px 0; }
+}
+
+/* Color confirm */
+@keyframes csFadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0);   }
+}
+
+/* Field error */
+@keyframes error-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0);    }
+}
+
+/* Avatar pop */
+@keyframes avatar-pop {
+  from { opacity: 0; transform: scale(0.5); }
+  to   { opacity: 1; transform: scale(1);   }
+}
+
+/* Checkout CTA sweep + glow */
+@keyframes cta-sweep   { 0%{ left: -80%; } 60%,100%{ left: 130%; } }
+@keyframes btn-glow-pulse {
+  0%,100% { box-shadow: 0 4px 20px rgba(220,0,0,0.2); }
+  50%     { box-shadow: 0 8px 32px rgba(220,0,0,0.42); }
+}
+@keyframes urgency-pulse { 0%,100%{ opacity: 1; } 50%{ opacity: .5; } }
+
+/* Shipping badge */
+@keyframes fade-in-up-local {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0);   }
+}
+
+/* View Transitions */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.18s;
+  animation-timing-function: ease;
+}
+::view-transition-old(root) { animation-name: vt-fade-out; }
+::view-transition-new(root) { animation-name: vt-fade-in;  }
+
+/* ── 10. REDUCE MOTION — WCAG 2.3.3 (una única declaración) ────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .fs-marquee-track { animation: none; }
+}
+
+/* ── 11. PRINT ──────────────────────────────────────────────────── */
+@media print {
+  header, .fs-wa-float, .cart-btn,
+  #fs-push-banner, .slider-container { display: none !important; }
+  body { background: white !important; color: black !important; }
+}
