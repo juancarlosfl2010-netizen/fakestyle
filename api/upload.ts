@@ -72,7 +72,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
   const convertible = mimeType === 'image/jpeg' || mimeType === 'image/jpg' || mimeType === 'image/png';
   if (convertible) {
     try {
-      buffer = await sharp(buffer).webp({ quality: 82 }).toBuffer();
+      buffer = (await sharp(buffer).webp({ quality: 82 }).toBuffer()) as Buffer;
       ext = 'webp';
       finalMime = 'image/webp';
       converted = true;
