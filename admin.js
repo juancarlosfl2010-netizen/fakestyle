@@ -2106,8 +2106,8 @@ const AdminController = {
     async loadAccessLog() {
         try {
             const [statsRes, listRes] = await Promise.all([
-                fetch('api/access_log.php?action=stats'),
-                fetch('api/access_log.php?action=list&limit=100'),
+                fetch('api/auth.php?action=access_log_stats'),
+                fetch('api/auth.php?action=access_log_list&limit=100'),
             ]);
             const stats = await statsRes.json();
             const list  = await listRes.json();
