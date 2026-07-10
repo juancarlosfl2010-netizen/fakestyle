@@ -23,6 +23,7 @@
     <!-- Scripts con 'defer' para no bloquear el renderizado del HTML -->
     <script src="https://unpkg.com/@phosphor-icons/web@2.1.1" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous" defer></script>
+    <script src="js/color-map.js" defer></script>
     <script src="admin.js" defer></script>
     <script src="js/app-core.js" defer></script>
 </head>
@@ -49,6 +50,7 @@
                 <a href="#" class="nav-link" data-target="visuals"><i class="ph ph-images" aria-hidden="true"></i> Visuales</a>
                 <a href="#" class="nav-link" data-target="social"><i class="ph ph-share-network" aria-hidden="true"></i> Redes Sociales</a>
                 <a href="#" class="nav-link" data-target="analytics"><i class="ph ph-chart-bar" aria-hidden="true"></i> Analytics</a>
+                <a href="#" class="nav-link" data-target="access_log"><i class="ph ph-shield-check" aria-hidden="true"></i> Accesos</a>
                 <a href="#" class="nav-link" data-target="push"><i class="ph ph-bell-ringing" aria-hidden="true"></i> Notificaciones</a>
                 <a href="#" class="nav-link" data-target="config"><i class="ph ph-gear" aria-hidden="true"></i> Configuración</a>
                 <a href="#" class="nav-link" data-target="backup"><i class="ph ph-database" aria-hidden="true"></i> Backups</a>
@@ -384,6 +386,22 @@
                         </div>
                     </div>
 
+                    <!-- Performance Metrics -->
+                    <div class="card-item" style="margin-bottom:1.5rem;">
+                        <div class="section-divider" style="margin:0 0 1rem;"><span><i class="ph ph-gauge" aria-hidden="true"></i> Rendimiento — Promedio últimos 7 días</span></div>
+                        <div id="perf-grid" style="display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:0.8rem;">
+                            <div class="stat-card"><div class="stat-icon"><i class="ph ph-clock-countdown"></i></div><div class="stat-info"><h3>Carga total</h3><p id="perf-load">—</p></div></div>
+                            <div class="stat-card"><div class="stat-icon"><i class="ph ph-tree-structure"></i></div><div class="stat-info"><h3>DOM listo</h3><p id="perf-dom">—</p></div></div>
+                            <div class="stat-card"><div class="stat-icon"><i class="ph ph-paint-bucket"></i></div><div class="stat-info"><h3>First Paint</h3><p id="perf-paint">—</p></div></div>
+                            <div class="stat-card"><div class="stat-icon"><i class="ph ph-arrows-left-right"></i></div><div class="stat-info"><h3>TTFB</h3><p id="perf-ttfb">—</p></div></div>
+                            <div class="stat-card"><div class="stat-icon"><i class="ph ph-test-tube"></i></div><div class="stat-info"><h3>Muestras</h3><p id="perf-samples">—</p></div></div>
+                        </div>
+                        <div style="margin-top:0.8rem;">
+                            <button class="btn-ghost" style="font-size:0.78rem;padding:0.3rem 0.8rem;" onclick="AdminController.loadPerfStats()"><i class="ph ph-arrow-clockwise"></i> Actualizar rendimiento</button>
+                        </div>
+                        <div id="perf-recent" style="margin-top:1rem; font-size:0.78rem; color:var(--text-2); max-height:200px; overflow-y:auto;"></div>
+                    </div>
+
                     <div class="card-item" style="margin-bottom:1.5rem;">
                         <div class="section-divider" style="margin:0 0 1rem;"><span><i class="ph ph-calendar" aria-hidden="true"></i> Actividad — Últimos 7 días</span></div>
                         <div id="analytics-daily-chart" style="display:flex; align-items:flex-end; gap:0.4rem; height:100px; padding:0.5rem 0;"></div>
@@ -566,6 +584,39 @@
                         </thead>
                         <tbody id="backups-table-body">
                             <tr><td colspan="4" class="table-empty-state"><i class="ph ph-database" aria-hidden="true"></i> Cargando historial...</td></tr>
+                        </tbody>
+                    </table>
+                </section>
+
+                <!-- Sección: Accesos al Panel -->
+                <section class="management-section view-section" id="view-access_log" aria-labelledby="title-access_log" style="display:none;">
+                    <div class="section-header">
+                        <h3 id="title-access_log"><i class="ph ph-shield-check" style="color:var(--accent);" aria-hidden="true"></i> Reporte de Accesos</h3>
+                        <button class="btn-outline" onclick="AdminController.loadAccessLog()" style="font-size:0.82rem;"><i class="ph ph-arrow-clockwise" aria-hidden="true"></i> Actualizar</button>
+                    </div>
+
+                    <div id="access-log-kpi" style="display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:1rem; margin-bottom:2rem;">
+                        <div class="stat-card">
+                            <div class="stat-icon"><i class="ph ph-arrows-in" aria-hidden="true"></i></div>
+                            <div class="stat-info"><h3>Total Accesos</h3><p id="ak-access-total">—</p></div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon"><i class="ph ph-user-circle" aria-hidden="true"></i></div>
+                            <div class="stat-info"><h3>Último Acceso</h3><p id="ak-access-last">—</p></div>
+                        </div>
+                    </div>
+
+                    <table class="table-custom">
+                        <thead>
+                            <tr>
+                                <th scope="col">Fecha y Hora</th>
+                                <th scope="col">Usuario</th>
+                                <th scope="col">IP</th>
+                                <th scope="col">User-Agent</th>
+                            </tr>
+                        </thead>
+                        <tbody id="access-log-table-body">
+                            <tr><td colspan="4" class="table-empty-state"><i class="ph ph-shield-check" aria-hidden="true"></i> Cargando historial de accesos...</td></tr>
                         </tbody>
                     </table>
                 </section>

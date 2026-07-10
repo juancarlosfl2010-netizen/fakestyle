@@ -231,6 +231,19 @@ CREATE INDEX IF NOT EXISTS idx_fs_analytics_event_date ON fs_analytics (event_da
 -- El backend debe conectarse con la cadena de conexión directa a Postgres
 -- (rol postgres) o con SUPABASE_SERVICE_ROLE_KEY, ambos con bypass de RLS.
 -- ════════════════════════════════════════════════════════════════════════
+-- ────────────────────────────────────────────────────────────────────────
+-- fs_admin_access_log — registro de accesos al panel de administración
+-- Cada fila representa un login exitoso al panel admin.
+-- ────────────────────────────────────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS fs_admin_access_log (
+    id         SERIAL PRIMARY KEY,
+    username   VARCHAR(100) NOT NULL,
+    ip         VARCHAR(45)  NOT NULL,
+    user_agent TEXT,
+    logged_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_fs_admin_access_log_logged_at ON fs_admin_access_log (logged_at DESC);
+
 ALTER TABLE fs_system              ENABLE ROW LEVEL SECURITY;
 ALTER TABLE fs_categories          ENABLE ROW LEVEL SECURITY;
 ALTER TABLE fs_products            ENABLE ROW LEVEL SECURITY;
@@ -244,6 +257,24 @@ ALTER TABLE fs_users               ENABLE ROW LEVEL SECURITY;
 ALTER TABLE fs_login_attempts      ENABLE ROW LEVEL SECURITY;
 ALTER TABLE fs_recovery_tokens     ENABLE ROW LEVEL SECURITY;
 ALTER TABLE fs_analytics           ENABLE ROW LEVEL SECURITY;
+ALTER TABLE fs_admin_access_log    ENABLE ROW LEVEL SECURITY;
+
+-- ────────────────────────────────────────────────────────────────────────
+-- fs_performance_metrics — métricas de rendimiento del lado cliente
+-- Enviadas por los navegadores via Performance API (Navigation Timing).
+-- ────────────────────────────────────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS fs_performance_metrics (
+    id           SERIAL PRIMARY KEY,
+    page_url     VARCHAR(500) NOT NULL DEFAULT '',
+    load_time_ms INTEGER NOT NULL DEFAULT 0,
+    dom_time_ms  INTEGER NOT NULL DEFAULT 0,
+    first_paint_ms INTEGER NOT NULL DEFAULT 0,
+    ttfb_ms      INTEGER NOT NULL DEFAULT 0,
+    reported_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_fs_performance_metrics_reported_at ON fs_performance_metrics (reported_at DESC);
+
+ALTER TABLE fs_performance_metrics ENABLE ROW LEVEL SECURITY;
 
 COMMIT;
 

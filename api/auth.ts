@@ -128,6 +128,13 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
 
       await db.query('DELETE FROM fs_login_attempts WHERE ip = $1', [ip]);
 
+      // Registrar acceso al panel
+      const userAgent = (req.headers['user-agent'] as string) ?? '';
+      await db.query(
+        'INSERT INTO fs_admin_access_log (username, ip, user_agent) VALUES ($1, $2, $3)',
+        [validUser.username, ip, userAgent]
+      );
+
       sendJson(res, 200, { success: true, csrf_token: session.csrf_token });
     } else {
       // Login fallido: registrar intento (INSERT ... ON DUPLICATE KEY UPDATE)

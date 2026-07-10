@@ -1753,108 +1753,7 @@ const App = {
 
     // ── COLOR UTILS ───────────────────────────────────────────────
     // Mapa de colores para los chips visuales (español + inglés)
-    _colorMap: {
-        // Negros / blancos / grises
-        'washed black': '#252525',
-        'vintage grey': '#7a7a7a',
-        'acid wash': '#4a5c6a',
-        'negro': '#111111',
-        'black': '#111111',
-        'white': '#f0f0f0',
-        'blanco': '#f0f0f0',
-        'gris': '#555555',
-        'grey': '#555555',
-        'gray': '#555555',
-        'hueso': '#e8dcc8',
-        'crema': '#e8dcc8',
-        'cream': '#e8dcc8',
-        'off white': '#e8dcc8',
-        'charcoal': '#3a3a3a',
-        'carbon': '#2a2a2a',
-        // Rosas / rosados
-        'rosado': '#e05c87',
-        'rosa': '#e05c87',
-        'pink': '#e75480',
-        'baby pink': '#f4a7b4',
-        'hot pink': '#ff69b4',
-        'coral': '#ff6b6b',
-        'salmon': '#fa8072',
-        'magenta': '#cc0066',
-        'fuchsia': '#c0006a',
-        'fucsia': '#c0006a',
-        // Rojos / naranjas
-        'rojo': '#CC0000',
-        'red': '#CC0000',
-        'burgundy': '#800020',
-        'vino': '#722040',
-        'naranja': '#e65c00',
-        'orange': '#e65c00',
-        'terracota': '#c0573a',
-        'terracotta': '#c0573a',
-        // Amarillos
-        'amarillo': '#d4a017',
-        'yellow': '#d4a017',
-        'mostaza': '#b8860b',
-        'mustard': '#b8860b',
-        'dorado': '#d4a017',
-        'gold': '#cfb53b',
-        // Verdes
-        'verde': '#2d6a4f',
-        'green': '#2d6a4f',
-        'sage': '#7a9e7e',
-        'salvia': '#7a9e7e',
-        'militar': '#4a5240',
-        'olive': '#6b7a4a',
-        'oliva': '#6b7a4a',
-        'lima': '#5a8f1a',
-        'lime': '#5a8f1a',
-        'mint': '#3eb489',
-        'menta': '#3eb489',
-        'aqua': '#00a693',
-        'turquesa': '#00a693',
-        'turquoise': '#00a693',
-        'esmeralda': '#1b5e20',
-        'emerald': '#1b5e20',
-        // Azules
-        'azul': '#2b4a8f',
-        'blue': '#2b4a8f',
-        'celeste': '#4a90d9',
-        'sky blue': '#4a90d9',
-        'navy': '#1a2f6e',
-        'marino': '#1a2f6e',
-        'indigo': '#3f2d9e',
-        'añil': '#3f2d9e',
-        'cobalt': '#0047ab',
-        'royal blue': '#2151a1',
-        'denim': '#1560bd',
-        'jean': '#1560bd',
-        // Morados / lilas
-        'morado': '#6a2d8f',
-        'purple': '#6a2d8f',
-        'lila': '#b57bee',
-        'lilac': '#b57bee',
-        'violeta': '#7b2fbe',
-        'violet': '#7b2fbe',
-        'lavender': '#9b72cf',
-        'lavanda': '#9b72cf',
-        'malva': '#a0577e',
-        'mauve': '#a0577e',
-        // Marrones / tierra
-        'cafe': '#6b3a2a',
-        'café': '#6b3a2a',
-        'brown': '#6b3a2a',
-        'chocolate': '#4a2515',
-        'camel': '#c19a6b',
-        'camello': '#c19a6b',
-        'beige': '#c8b89a',
-        'sand': '#c2a878',
-        'arena': '#c2a878',
-        'tan': '#d2b48c',
-        'khaki': '#b5a58c',
-        'caqui': '#b5a58c',
-        'topo': '#8c7b6b',
-        'taupe': '#8c7b6b',
-    },
+    _colorMap: window.COLOR_MAP || { negro: '#111111', black: '#111111', blanco: '#f0f0f0', white: '#f0f0f0', rojo: '#CC0000', red: '#CC0000' },
 
     _getDotColor(colorName, hexOverride) {
         // Si viene un HEX explícito válido del admin, usarlo con prioridad máxima
@@ -3725,10 +3624,12 @@ const App = {
     },
 
     async placeOrder(productId) {
+        const submitBtn = document.getElementById('qv-submit-btn');
+        if (submitBtn) { submitBtn.disabled = true; submitBtn.innerHTML = '<i class="ph ph-spinner ph-spin"></i> Procesando...'; }
         const valid = this.validateOrderForm();
-        if (!valid) return;
+        if (!valid) { if (submitBtn) { submitBtn.disabled = false; submitBtn.innerHTML = '<i class="ph ph-lightning"></i> PAGAR AHORA'; } return; }
         const p = this.data.products.find(x => x.id === productId);
-        if (!p) { FSModal.error('Producto no encontrado', 'Recarga la página e intenta de nuevo.'); return; }
+        if (!p) { FSModal.error('Producto no encontrado', 'Recarga la página e intenta de nuevo.'); if (submitBtn) { submitBtn.disabled = false; submitBtn.innerHTML = '<i class="ph ph-lightning"></i> PAGAR AHORA'; } return; }
         const base = (p.price || 0) * valid.qty;
         const dc = this._activeDiscount;
         const afterDc = dc ? (base - base * dc.percentage / 100) : base;
@@ -3745,6 +3646,7 @@ const App = {
                 document.getElementById('qv-size')?.value || '', document.getElementById('qv-color')?.value || App._getSelectedColor(),
                 valid.phone, valid.address, (document.getElementById('qv-notes')?.value || '').trim(),
                 shipping);
+            if (submitBtn) { submitBtn.disabled = false; submitBtn.innerHTML = '<i class="ph ph-lightning"></i> PAGAR AHORA'; }
             if (orderId) {
                 this._closeQV();
                 FSModal.orderCode(orderId, function () { window.location.href = 'index.html'; });

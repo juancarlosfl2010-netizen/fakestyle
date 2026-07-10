@@ -45,7 +45,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
   if (req.method === 'GET') {
     const system = await getSystemConfig(db);
 
-    const { rows: productRows } = await db.query('SELECT * FROM fs_products ORDER BY created_at DESC');
+    const { rows: productRows } = await db.query('SELECT * FROM fs_products ORDER BY created_at DESC, id DESC');
     const products = productRows.map((row) => ({
       ...row,
       sizes: safeJson(row.sizes, []),
@@ -62,7 +62,12 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       created_at: undefined,
     }));
 
-    const { rows: categories } = await db.query('SELECT name, status FROM fs_categories');
+    const { rows: categories } = await db.query('SELECT id, name, status FROM fs_categories ORDER BY id');
+    const categoriesData = categories.map((row: any) => ({
+      id: row.id,
+      name: row.name,
+      status: row.status,
+    }));
 
     const { rows: sliderRows } = await db.query('SELECT * FROM fs_sliders ORDER BY sort_order');
     const sliders = sliderRows.map((row) => {
@@ -82,7 +87,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
 
     let discountCodes: any[] = [];
     if (isAdmin) {
-      const { rows } = await db.query('SELECT * FROM fs_discount_codes');
+      const { rows } = await db.query('SELECT * FROM fs_discount_codes ORDER BY id');
       discountCodes = rows.map((row) => ({
         code: row.code,
         campaign: row.campaign,
@@ -94,7 +99,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       }));
     } else {
       const { rows } = await db.query(
-        'SELECT code, percentage, active, expires_at, max_uses, used_count FROM fs_discount_codes WHERE active = TRUE'
+        'SELECT code, percentage, active, expires_at, max_uses, used_count FROM fs_discount_codes WHERE active = TRUE ORDER BY id'
       );
       discountCodes = rows.map((row) => ({
         code: row.code,
@@ -106,7 +111,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       }));
     }
 
-    const { rows: seasonRows } = await db.query('SELECT name, data FROM fs_seasons');
+    const { rows: seasonRows } = await db.query('SELECT name, data FROM fs_seasons ORDER BY id');
     const seasons = seasonRows.map((row) => safeJson(row.data, { name: row.name }));
 
     let backups: any[] = [];
@@ -128,7 +133,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
     let data: Record<string, any> = {
       system,
       products,
-      categories,
+      categories: categoriesData,
       sliders,
       seasons,
       discountCodes,
@@ -139,7 +144,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       const { rows: orderRows } = await db.query('SELECT * FROM fs_orders ORDER BY order_date DESC, id DESC');
       data.backups = backups;
       data.orders = orderRows.map(mapOrder);
-      const { rows: users } = await db.query('SELECT username, email, role FROM fs_users');
+      const { rows: users } = await db.query('SELECT username, email, role FROM fs_users ORDER BY username');
       data.users = users;
     } else {
       const url = new URL(req.url ?? '', `http://${req.headers.host}`);
@@ -156,7 +161,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
         }
         if (requested.includes('orders')) {
           const { rows } = await db.query(
-            'SELECT id, items, items_array, size, color, quantity, order_date, status, total FROM fs_orders ORDER BY order_date DESC'
+            'SELECT id, items, items_array, size, color, quantity, order_date, status, total FROM fs_orders ORDER BY order_date DESC, id DESC'
           );
           filtered.orders = rows.map((row) => ({
             id: Number(row.id),

@@ -26,6 +26,8 @@ const TABLES = [
   'fs_login_attempts',
   'fs_recovery_tokens',
   'fs_analytics',
+  'fs_admin_access_log',
+  'fs_performance_metrics',
 ];
 
 function sqlLiteral(v: unknown): string {

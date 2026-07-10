@@ -17,6 +17,7 @@
     { "source": "/api/analytics.php", "destination": "/api/analytics" },
     { "source": "/api/og-image.php", "destination": "/api/og-image" },
     { "source": "/api/order_pdf.php", "destination": "/api/order_pdf" },
+    { "source": "/api/access_log.php", "destination": "/api/access-log" },
     { "source": "/drop.php", "destination": "/api/drop" },
     { "source": "/estado_pedido.php", "destination": "/api/estado_pedido" }
   ]

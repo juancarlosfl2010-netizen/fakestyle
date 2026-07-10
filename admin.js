@@ -15,34 +15,7 @@ function esc(s) {
   return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
 }
 
-const COLOR_MAP = {
-  'washed black':'#252525','vintage grey':'#7a7a7a','acid wash':'#4a5c6a',
-  'negro':'#111111','black':'#111111','white':'#f0f0f0','blanco':'#f0f0f0',
-  'gris':'#555555','grey':'#555555','gray':'#555555','hueso':'#e8dcc8',
-  'crema':'#e8dcc8','cream':'#e8dcc8','charcoal':'#3a3a3a','carbon':'#2a2a2a',
-  'rosado':'#e05c87','rosa':'#e05c87','pink':'#e75480','baby pink':'#f4a7b4',
-  'hot pink':'#ff69b4','coral':'#ff6b6b','salmon':'#fa8072',
-  'magenta':'#cc0066','fuchsia':'#c0006a','fucsia':'#c0006a',
-  'rojo':'#CC0000','red':'#CC0000','burgundy':'#800020','vino':'#722040',
-  'naranja':'#e65c00','orange':'#e65c00','terracota':'#c0573a',
-  'amarillo':'#d4a017','yellow':'#d4a017','mostaza':'#b8860b',
-  'mustard':'#b8860b','dorado':'#d4a017','gold':'#cfb53b',
-  'verde':'#2d6a4f','green':'#2d6a4f','sage':'#7a9e7e','salvia':'#7a9e7e',
-  'militar':'#4a5240','olive':'#6b7a4a','oliva':'#6b7a4a',
-  'lima':'#5a8f1a','lime':'#5a8f1a','mint':'#3eb489','menta':'#3eb489',
-  'aqua':'#00a693','turquesa':'#00a693','turquoise':'#00a693',
-  'esmeralda':'#1b5e20','emerald':'#1b5e20',
-  'azul':'#2b4a8f','blue':'#2b4a8f','celeste':'#4a90d9','sky blue':'#4a90d9',
-  'navy':'#1a2f6e','marino':'#1a2f6e','indigo':'#3f2d9e','cobalt':'#0047ab',
-  'royal blue':'#2151a1','denim':'#1560bd','jean':'#1560bd',
-  'morado':'#6a2d8f','purple':'#6a2d8f','lila':'#b57bee','lilac':'#b57bee',
-  'violeta':'#7b2fbe','violet':'#7b2fbe','lavender':'#9b72cf','lavanda':'#9b72cf',
-  'malva':'#a0577e','mauve':'#a0577e',
-  'cafe':'#6b3a2a','caf\u00e9':'#6b3a2a','brown':'#6b3a2a','chocolate':'#4a2515',
-  'camel':'#c19a6b','camello':'#c19a6b','beige':'#c8b89a','sand':'#c2a878',
-  'arena':'#c2a878','tan':'#d2b48c','khaki':'#b5a58c','caqui':'#b5a58c',
-  'topo':'#8c7b6b','taupe':'#8c7b6b',
-};
+const COLOR_MAP = window.COLOR_MAP || { negro: '#111111', black: '#111111', blanco: '#f0f0f0', white: '#f0f0f0', rojo: '#CC0000', red: '#CC0000' };
 
 const AdminUI = {
     init() {
@@ -64,6 +37,9 @@ const AdminUI = {
                 }
                 if (link.getAttribute('data-target') === 'push') {
                     AdminController.loadPushStats();
+                }
+                if (link.getAttribute('data-target') === 'access_log') {
+                    AdminController.loadAccessLog();
                 }
                 if (window.innerWidth < 992) AdminController.closeSidebar();
             });
@@ -130,6 +106,24 @@ const AdminUI = {
         toast.innerHTML = `<i class="ph-fill ph-bell-ringing" style="font-size:1.4rem;color:${colors[type]||colors.default};flex-shrink:0;"></i> <span>${message}</span>`;
         document.getElementById('toast-container').appendChild(toast);
         setTimeout(() => toast.remove(), 5000);
+    },
+
+    setLoading(btnOrId, loading, label) {
+        const btn = typeof btnOrId === 'string' ? document.getElementById(btnOrId) : btnOrId;
+        if (!btn) return;
+        if (loading) {
+            btn._origHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = `<i class="ph ph-circle-notch ph-spin"></i> ${label || 'Procesando...'}`;
+        } else {
+            btn.disabled = false;
+            btn.innerHTML = btn._origHtml || btn.innerHTML;
+        }
+    },
+
+    async withLoading(btnOrId, label, fn) {
+        this.setLoading(btnOrId, true, label);
+        try { return await fn(); } finally { this.setLoading(btnOrId, false); }
     }
 };
 
@@ -187,8 +181,9 @@ const AdminController = {
         } catch (e) { console.error('Error BD API:', e); }
     },
 
-    async saveData(silent = false) {
+    async saveData(silent = false, loadingBtn = null) {
         try {
+            if (loadingBtn) AdminUI.setLoading(loadingBtn, true, 'Guardando...');
             const res  = await fetch('api/database.php', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': this._csrfToken || '' },
@@ -204,6 +199,7 @@ const AdminController = {
                 AdminUI.showAlert('Error', data.message || 'Fallo al guardar.', 'error');
             }
         } catch (e) { if (!silent) AdminUI.showAlert('Error', 'Fallo de servidor.', 'error'); }
+        finally { if (loadingBtn) AdminUI.setLoading(loadingBtn, false); }
     },
 
     startOrderPolling() {
@@ -321,18 +317,28 @@ const AdminController = {
         const hex = document.getElementById('splash-bg-hex')?.value || '#000000';
         if (!this.data.system) this.data.system = {};
         this.data.system.splashBg = hex;
-        this.saveData();
-        AdminUI.showToast('Color del splash guardado.', 'success');
+        // Find the save button via onclick attribute
+        const btn = document.querySelector('button[onclick*="saveSplashConfig"]');
+        AdminUI.setLoading(btn, true, 'Guardando...');
+        this.saveData().then(() => {
+            AdminUI.showToast('Color del splash guardado.', 'success');
+        }).finally(() => {
+            if (btn) AdminUI.setLoading(btn, false);
+        });
     },
 
     async updateSystemLogo() {
         const file = document.getElementById('system-logo-upload').files[0];
         if (!file) return AdminUI.showAlert('Atención', 'Selecciona una imagen.', 'warning');
+        const btn = document.querySelector('button[onclick*="updateSystemLogo"]');
+        AdminUI.setLoading(btn, true, 'Subiendo...');
         const url = await this.uploadImagePHP(file);
         if (!this.data.system) this.data.system = {};
         this.data.system.activeLogo = url;
-        this.applySettings(); this.saveData();
+        this.applySettings();
+        await this.saveData();
         AdminUI.showToast('Logo actualizado correctamente.', 'success');
+        if (btn) AdminUI.setLoading(btn, false);
     },
 
     // ── RENDER ALL ────────────────────────────────────────────────
@@ -969,7 +975,9 @@ const AdminController = {
     saveTheme() {
         if (!this.data.system) this.data.system = {};
         this.data.system.theme = { ...this._currentThemeDraft };
-        this.saveData(true);
+        const btn = document.querySelector('button[onclick*="saveTheme"]');
+        AdminUI.setLoading(btn, true, 'Guardando...');
+        this.saveData(true, btn);
         AdminUI.showToast('Tema guardado y aplicado a la tienda.', 'success');
     },
 
@@ -1221,7 +1229,7 @@ const AdminController = {
             this.data.products = this.data.products.filter(p => p.id !== id);
             this.saveData(true); this.renderAll();
             AdminUI.showToast('Drop eliminado.', 'warning');
-        });
+        }, 'Eliminar', '#FF3333');
     },
 
     deleteCategory(i) {
@@ -1405,7 +1413,7 @@ const AdminController = {
     // BUG FIX: busca por o.id, no por índice
     changeOrderStatus(orderId, status) {
         const order = this.data.orders.find(o => String(o.id) === String(orderId));
-        if (order) { order.status = status; this.saveData(true); }
+        if (order) { order.status = status; this.saveData(true); AdminUI.showToast(`Pedido #${orderId} actualizado a "${status}".`, 'success'); }
     },
 
     generateBackup() {
@@ -1888,6 +1896,7 @@ const AdminController = {
             if (!json.success) return;
             const an = json.analytics || {};
             this._renderAnalytics(an);
+            this.loadPerfStats();
         } catch (e) {
             AdminUI.showToast('Error cargando analytics.', 'error');
         }
@@ -1991,6 +2000,41 @@ const AdminController = {
     },
 
     // ══════════════════════════════════════════════════════════════
+    //  PERFORMANCE METRICS
+    // ══════════════════════════════════════════════════════════════
+    async loadPerfStats() {
+        try {
+            const res = await fetch('api/analytics.php?action=perfStats');
+            const json = await res.json();
+            if (!json.success) return;
+            const a = json.averages;
+            const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+            set('perf-load',   a.avg_load ? a.avg_load + 'ms' : '—');
+            set('perf-dom',    a.avg_dom ? a.avg_dom + 'ms' : '—');
+            set('perf-paint',  a.avg_paint ? a.avg_paint + 'ms' : '—');
+            set('perf-ttfb',   a.avg_ttfb ? a.avg_ttfb + 'ms' : '—');
+            set('perf-samples', a.total_samples?.toLocaleString() || '0');
+            const container = document.getElementById('perf-recent');
+            if (!container) return;
+            if (!json.recent?.length) {
+                container.innerHTML = '<p style="text-align:center;padding:0.5rem 0;color:var(--text-3);"><i class="ph ph-gauge"></i> Sin datos de rendimiento aún. Los usuarios deben cargar la tienda para generar métricas.</p>';
+                return;
+            }
+            container.innerHTML = '<div style="font-weight:700;margin-bottom:0.4rem;font-size:0.82rem;">Últimas muestras:</div>' +
+                json.recent.map(r => {
+                    const d = new Date(r.reported_at);
+                    return `<div style="display:flex;gap:1rem;padding:0.2rem 0;border-bottom:1px solid var(--border-2);">
+                        <span style="width:100px;flex-shrink:0;color:var(--text-3);">${d.toLocaleTimeString('es')}</span>
+                        <span style="width:60px;">${r.load_time_ms}ms</span>
+                        <span style="color:var(--text-3);font-size:0.75rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${r.page_url}</span>
+                    </div>`;
+                }).join('');
+        } catch (e) {
+            console.warn('Error loading perf stats:', e);
+        }
+    },
+
+    // ══════════════════════════════════════════════════════════════
     //  PUSH NOTIFICATIONS
     // ══════════════════════════════════════════════════════════════
     async loadPushStats() {
@@ -2053,6 +2097,52 @@ const AdminController = {
             }
         } catch (e) {
             AdminUI.showToast('Error cargando stats de push.', 'error');
+        }
+    },
+
+    // ══════════════════════════════════════════════════════════════
+    //  ACCESS LOG
+    // ══════════════════════════════════════════════════════════════
+    async loadAccessLog() {
+        try {
+            const [statsRes, listRes] = await Promise.all([
+                fetch('api/access_log.php?action=stats'),
+                fetch('api/access_log.php?action=list&limit=100'),
+            ]);
+            const stats = await statsRes.json();
+            const list  = await listRes.json();
+
+            const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+
+            if (stats.success) {
+                set('ak-access-total', stats.totalAccesses.toLocaleString());
+                if (stats.lastAccess) {
+                    const d = new Date(stats.lastAccess.logged_at);
+                    set('ak-access-last', `${stats.lastAccess.username} — ${d.toLocaleString('es')}`);
+                } else {
+                    set('ak-access-last', '—');
+                }
+            }
+
+            const tbody = document.getElementById('access-log-table-body');
+            if (!tbody) return;
+            if (!list.success || !list.rows.length) {
+                tbody.innerHTML = `<tr><td colspan="4" class="table-empty-state"><i class="ph ph-shield-check" aria-hidden="true"></i> Sin accesos registrados.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = list.rows.map(r => {
+                const d = new Date(r.logged_at);
+                const ua = r.user_agent || '';
+                const uaShort = ua.length > 60 ? ua.slice(0, 60) + '…' : ua;
+                return `<tr>
+                    <td style="white-space:nowrap;">${d.toLocaleString('es')}</td>
+                    <td><strong>${r.username}</strong></td>
+                    <td style="font-family:monospace;font-size:0.82rem;">${r.ip}</td>
+                    <td style="font-size:0.78rem;color:var(--text-2);max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${ua.replace(/"/g,'&quot;')}">${uaShort}</td>
+                </tr>`;
+            }).join('');
+        } catch (e) {
+            AdminUI.showToast('Error cargando historial de accesos.', 'error');
         }
     },
 
@@ -2127,6 +2217,8 @@ const AdminController = {
         // Drop form
         document.getElementById('drop-form').addEventListener('submit', async (e) => {
             e.preventDefault();
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            AdminUI.setLoading(submitBtn, true, 'Guardando...');
             const idStr  = document.getElementById('drop-id').value;
             const file   = document.getElementById('drop-img').files[0];
             let imgUrl   = 'https://placehold.co/500x600/111/333?text=FakeStyle';
@@ -2134,6 +2226,7 @@ const AdminController = {
             if (file)  imgUrl = await this.uploadImagePHP(file);
             const existingProduct = idStr ? this.data.products.find(x => x.id == idStr) : null;
             const getV = id => (document.getElementById(id)?.value || '').trim();
+            const resetBtn = () => AdminUI.setLoading(submitBtn, false);
             const dropData = {
                 id:          idStr ? parseInt(idStr) : Date.now(),
                 name:        getV('drop-name'),
@@ -2159,9 +2252,9 @@ const AdminController = {
                 specNotas:   getV('spec-notas'),
             };
             // Validate required fields
-            if (!dropData.name) { AdminUI.showAlert('Campo requerido', 'El nombre del drop es obligatorio.', 'warning'); return; }
-            if (isNaN(dropData.price) || dropData.price <= 0) { AdminUI.showAlert('Precio inválido', 'Ingresa un precio válido mayor que 0.', 'warning'); return; }
-            if (isNaN(dropData.stock) || dropData.stock < 0) { AdminUI.showAlert('Stock inválido', 'Ingresa un stock válido (0 o más).', 'warning'); return; }
+            if (!dropData.name) { resetBtn(); AdminUI.showAlert('Campo requerido', 'El nombre del drop es obligatorio.', 'warning'); return; }
+            if (isNaN(dropData.price) || dropData.price <= 0) { resetBtn(); AdminUI.showAlert('Precio inválido', 'Ingresa un precio válido mayor que 0.', 'warning'); return; }
+            if (isNaN(dropData.stock) || dropData.stock < 0) { resetBtn(); AdminUI.showAlert('Stock inválido', 'Ingresa un stock válido (0 o más).', 'warning'); return; }
             if (idStr) {
                 const idx = this.data.products.findIndex(x => x.id === dropData.id);
                 if (idx !== -1) this.data.products[idx] = dropData;
@@ -2169,17 +2262,19 @@ const AdminController = {
             } else {
                 this.data.products.push(dropData);
             }
-            this.saveData(true); this.renderAll(); AdminUI.closeModal('drop-modal');
+            this.saveData(true, submitBtn); this.renderAll(); AdminUI.closeModal('drop-modal');
             AdminUI.showToast(idStr ? 'Drop actualizado.' : 'Drop creado.', 'success');
         });
 
         // Category form
         document.getElementById('category-form').addEventListener('submit', (e) => {
             e.preventDefault();
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            AdminUI.setLoading(submitBtn, true, 'Guardando...');
             const oldName = document.getElementById('category-old-name').value;
             const newName = document.getElementById('category-name').value.trim();
             const status  = document.getElementById('category-status').value;
-            if (!newName) return;
+            if (!newName) { AdminUI.setLoading(submitBtn, false); return; }
             if (oldName) {
                 const cat = this.data.categories.find(c => c.name === oldName);
                 if (cat) { cat.name = newName; cat.status = status; }
@@ -2187,17 +2282,20 @@ const AdminController = {
             } else {
                 // Evitar duplicados
                 if (this.data.categories.find(c => c.name === newName)) {
-                    AdminUI.showAlert('Duplicado', `La categoría "${newName}" ya existe.`, 'warning'); return;
+                    AdminUI.showAlert('Duplicado', `La categoría "${newName}" ya existe.`, 'warning');
+                    AdminUI.setLoading(submitBtn, false); return;
                 }
                 this.data.categories.push({ name: newName, status });
             }
-            this.saveData(true); this.renderAll(); AdminUI.closeModal('category-modal');
+            this.saveData(true, submitBtn); this.renderAll(); AdminUI.closeModal('category-modal');
             AdminUI.showToast(oldName ? 'Categoría actualizada.' : 'Categoría creada.', 'success');
         });
 
         // Discount form
         document.getElementById('discount-form').addEventListener('submit', (e) => {
             e.preventDefault();
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            AdminUI.setLoading(submitBtn, true, 'Guardando...');
             const idxStr   = document.getElementById('discount-id').value;
             const code     = document.getElementById('discount-code').value.trim().toUpperCase();
             const pct      = parseInt(document.getElementById('discount-pct').value);
@@ -2207,28 +2305,30 @@ const AdminController = {
             const active   = document.getElementById('discount-active').checked;
 
             if (!code || isNaN(pct) || pct < 1 || pct > 100) {
-                AdminUI.showAlert('Datos inválidos', 'Verifica el código y el porcentaje (1-100).', 'warning'); return;
+                AdminUI.showAlert('Datos inválidos', 'Verifica el código y el porcentaje (1-100).', 'warning');
+                AdminUI.setLoading(submitBtn, false); return;
             }
 
             if (idxStr !== '') {
-                // Editar existente
                 const idx = parseInt(idxStr);
                 this.data.discountCodes[idx] = Object.assign(this.data.discountCodes[idx], { code, percentage: pct, expiresAt: expires, maxUses, campaign, active });
                 AdminUI.showToast(`Código "${code}" actualizado.`, 'success');
             } else {
-                // Verificar duplicado
                 if (this.data.discountCodes.find(c => c.code === code)) {
-                    AdminUI.showAlert('Duplicado', `El código "${code}" ya existe.`, 'warning'); return;
+                    AdminUI.showAlert('Duplicado', `El código "${code}" ya existe.`, 'warning');
+                    AdminUI.setLoading(submitBtn, false); return;
                 }
                 this.data.discountCodes.push({ code, percentage: pct, expiresAt: expires, maxUses, usedCount: 0, campaign, active });
                 AdminUI.showToast(`Código "${code}" creado.`, 'success');
             }
-            this.saveData(true); this.renderAll(); AdminUI.closeModal('discount-modal');
+            this.saveData(true, submitBtn); this.renderAll(); AdminUI.closeModal('discount-modal');
         });
 
         // Slider form — maneja tanto CREAR como EDITAR
         document.getElementById('slider-form').addEventListener('submit', async (e) => {
             e.preventDefault();
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            AdminUI.setLoading(submitBtn, true, 'Guardando...');
             const idxStr = document.getElementById('slider-edit-index').value;
             const isEdit = idxStr !== '';
             const idx    = isEdit ? parseInt(idxStr) : -1;
@@ -2239,6 +2339,7 @@ const AdminController = {
             const imgUrl = file ? await this.uploadImagePHP(file) : existingImg;
 
             if (!imgUrl && !isEdit) {
+                AdminUI.setLoading(submitBtn, false);
                 AdminUI.showAlert('Imagen requerida', 'Selecciona una imagen de fondo para el slider.', 'warning');
                 return;
             }
@@ -2262,12 +2363,13 @@ const AdminController = {
                 this.data.sliders.push(sliderData);
                 AdminUI.showToast('Slider creado. Usa "Estilo" para personalizarlo.', 'success');
             }
-            this.saveData(true); this.renderAll(); AdminUI.closeModal('slider-modal');
+            this.saveData(true, submitBtn); this.renderAll(); AdminUI.closeModal('slider-modal');
         });
 
         // Slider style form
         document.getElementById('slider-style-form').addEventListener('submit', (e) => {
             e.preventDefault();
+            const submitBtn = e.target.querySelector('button[type="submit"]');
             const idx = parseInt(document.getElementById('slider-style-index').value);
             if (isNaN(idx) || !this.data.sliders[idx]) return;
             this.data.sliders[idx].style = {
@@ -2284,7 +2386,7 @@ const AdminController = {
                 textShadow: document.getElementById('ss-shadow').checked ? '2px 2px 8px rgba(0,0,0,0.9)' : 'none',
                 lineHeight: document.getElementById('ss-line-height').value
             };
-            this.saveData(true); this.renderAll(); AdminUI.closeModal('slider-style-modal');
+            this.saveData(true, submitBtn); this.renderAll(); AdminUI.closeModal('slider-style-modal');
             AdminUI.showToast('Estilo de slider guardado.', 'success');
         });
 
@@ -2298,12 +2400,12 @@ const AdminController = {
         // Config form
         document.getElementById('config-form').addEventListener('submit', (e) => {
             e.preventDefault();
+            const submitBtn = e.target.querySelector('button[type="submit"]');
             this.data.system.whatsappNumber  = document.getElementById('config-wa-num').value;
             this.data.system.whatsappMessage = document.getElementById('config-wa-msg').value;
             this.data.system.shippingMessage = document.getElementById('config-shipping-msg').value.trim()
                 || 'Los envíos con pago contra entrega dependen de la ubicación y se realizan en un plazo máximo de 4 a 5 días.';
-            this.saveData();
-            AdminUI.showToast('Configuración guardada.', 'success');
+            this.saveData(false, submitBtn);
         });
 
         // Push notifications form
@@ -2318,11 +2420,12 @@ const AdminController = {
         // Social form
         document.getElementById('social-form').addEventListener('submit', (e) => {
             e.preventDefault();
+            const submitBtn = e.target.querySelector('button[type="submit"]');
             if (!this.data.system.socials) this.data.system.socials = {};
             this.data.system.socials.facebook  = document.getElementById('social-fb').value;
             this.data.system.socials.instagram = document.getElementById('social-ig').value;
             this.data.system.socials.tiktok    = document.getElementById('social-tk').value;
-            this.saveData();
+            this.saveData(false, submitBtn);
         });
 
         // Cerrar modales con Escape

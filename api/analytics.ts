@@ -54,6 +54,31 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       return;
     }
 
+    if (action === 'perfStats') {
+      const session = await readSession(req);
+      if (session.role !== 'propietario') {
+        sendJson(res, 403, { success: false, message: 'Acceso denegado' });
+        return;
+      }
+      const { rows: avg } = await db.query(
+        `SELECT
+           AVG(load_time_ms)::int AS avg_load,
+           AVG(dom_time_ms)::int AS avg_dom,
+           AVG(first_paint_ms)::int AS avg_paint,
+           AVG(ttfb_ms)::int AS avg_ttfb,
+           COUNT(*)::int AS total_samples
+         FROM fs_performance_metrics
+         WHERE reported_at > CURRENT_TIMESTAMP - INTERVAL '7 days'`
+      );
+      const { rows: recent } = await db.query(
+        `SELECT page_url, load_time_ms, dom_time_ms, first_paint_ms, ttfb_ms, reported_at
+         FROM fs_performance_metrics
+         ORDER BY reported_at DESC LIMIT 30`
+      );
+      sendJson(res, 200, { success: true, averages: avg[0] ?? {}, recent });
+      return;
+    }
+
     sendJson(res, 200, { success: false, message: 'Acción inválida' });
     return;
   }
@@ -90,6 +115,30 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
     // Limpiar analytics con más de 90 días
     await db.query(`DELETE FROM fs_analytics WHERE event_date < CURRENT_DATE - INTERVAL '90 days'`);
 
+    sendJson(res, 200, { success: true });
+    return;
+  }
+
+  // ── POST action=perf — guardar métricas de rendimiento ─────────
+  if (req.method === 'POST' && action === 'perf') {
+    const input = await readJsonBody<{
+      loadTime?: number;
+      domTime?: number;
+      firstPaint?: number;
+      ttfb?: number;
+      pageUrl?: string;
+    }>(req);
+    await db.query(
+      `INSERT INTO fs_performance_metrics (page_url, load_time_ms, dom_time_ms, first_paint_ms, ttfb_ms)
+       VALUES ($1, $2, $3, $4, $5)`,
+      [
+        input.pageUrl ?? '',
+        Math.round(input.loadTime ?? 0),
+        Math.round(input.domTime ?? 0),
+        Math.round(input.firstPaint ?? 0),
+        Math.round(input.ttfb ?? 0),
+      ]
+    );
     sendJson(res, 200, { success: true });
     return;
   }
