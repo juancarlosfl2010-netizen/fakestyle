@@ -48,6 +48,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
     const { rows: productRows } = await db.query('SELECT * FROM fs_products ORDER BY created_at DESC, id DESC');
     const products = productRows.map((row) => ({
       ...row,
+      id: Number(row.id),
       sizes: safeJson(row.sizes, []),
       colors: safeJson(row.colors, []),
       isLimited: !!row.is_limited,
