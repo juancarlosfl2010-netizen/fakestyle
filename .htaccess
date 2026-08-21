@@ -1,0 +1,21 @@
+# ============================================================================
+# FakeStyle | .htaccess  --  Force UTF-8 for local serving (XAMPP / Apache)
+#
+# The HTTP header "Content-Type: ...; charset=XXX" has PRIORITY over the
+# <meta charset="UTF-8"> tag in the HTML. If Apache serves files with its
+# default charset (often iso-8859-1 / Latin-1), the browser decodes the
+# UTF-8 bytes as Latin-1 and the text shows corrupted (mojibake):
+#   "  -> â€œ      ◆ -> â—†      ★ -> â˜…      ✔ -> âœ”
+# Forcing UTF-8 in the response header removes that problem completely.
+#
+# NOTE: Vercel IGNORES .htaccess (it uses vercel.json), so this file only
+# affects local Apache/XAMPP serving and has no impact on production.
+# ============================================================================
+
+# Default charset for all text responses.
+AddDefaultCharset UTF-8
+
+<IfModule mod_mime.c>
+    # Explicit per-extension reinforcement (HTML, JS, CSS, JSON, SVG, etc.)
+    AddCharset UTF-8 .html .htm .js .css .json .svg .txt .xml .webmanifest
+</IfModule>

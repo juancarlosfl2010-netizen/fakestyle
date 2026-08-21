@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+    <link rel="dns-prefetch" href="https://fonts.googleapis.com">
+    <meta name="description" content="FakeStyle - Catálogo digital de streetwear oversize premium. Drops exclusivos, envíos a nivel nacional.">
+
+    <!-- Marca de tiempo del inicio de carga (para el splash timer) y carga de tema inmediata -->
+    <script>
+      window._fsSplashStart = Date.now();
+      (function() {
+        try {
+          const cachedTheme = JSON.parse(localStorage.getItem('fs_cached_theme') || 'null');
+          if (cachedTheme) {
+            const t = cachedTheme;
+            const _hex = (t.accentColor || '#FF0000').replace('#','');
+            const accentRgb = /^[0-9A-Fa-f]{6}$/.test(_hex)
+              ? `${parseInt(_hex.slice(0,2),16)},${parseInt(_hex.slice(2,4),16)},${parseInt(_hex.slice(4,6),16)}`
+              : '255,0,0';
+            const style = document.createElement('style');
+            style.id = 'fs-theme-vars-immediate';
+            style.textContent = `:root {
+              --bg-color:       ${t.bgColor || '#000000'};
+              --bg-secondary:   ${t.bgSecondary || '#0a0a0a'};
+              --text-color:     ${t.textColor || '#FFFFFF'};
+              --text-secondary: ${t.textSecondary || '#888888'};
+              --accent-color:   ${t.accentColor || '#FF0000'};
+              --accent-hover:   ${t.accentHover || '#CC0000'};
+              --surface-color:  ${t.surfaceColor || '#111111'};
+              --surface-hover:  ${t.surfaceHover || '#1A1A1A'};
+              --card-bg:        ${t.cardBg || '#111111'};
+              --modal-bg:       ${t.modalBg || '#0d0d0d'};
+              --navbar-bg:      ${t.navbarBg || 'rgba(0,0,0,0.85)'};
+              --footer-bg:      ${t.footerBg || '#050505'};
+              --border-color:   ${t.borderColor || '#222222'};
+              --border-subtle:  ${t.borderSubtle || '#1a1a1a'};
+              --link-color:     ${t.linkColor || '#FF0000'};
+              --interactive:    ${t.interactive || '#FF0000'};
+              --accent-rgb:     ${accentRgb};
+              --fs-tracker-bg:         ${t.trackerBg || '#060606'};
+              --fs-tracker-accent:     ${t.trackerAccent || t.accentColor || '#FF0000'};
+              --fs-tracker-btn-bg:     ${t.trackerBtnBg || 'rgba(255,0,0,0.10)'};
+              --fs-tracker-btn-text:   ${t.trackerBtnText || '#dd2222'};
+              --fs-tracker-btn-border: ${t.trackerBtnBorder || 'rgba(255,0,0,0.28)'};
+              --fs-tracker-label:      ${t.trackerLabel || '#999999'};
+              --fs-tracker-text:       ${t.trackerText || '#ffffff'};
+            }`;
+            document.head.appendChild(style);
+            const _hex2 = (t.bgColor || '#000000').replace('#','');
+            const _lum = /^[0-9A-Fa-f]{6}$/.test(_hex2)
+              ? (0.299*parseInt(_hex2.slice(0,2),16) + 0.587*parseInt(_hex2.slice(2,4),16) + 0.114*parseInt(_hex2.slice(4,6),16)) / 255
+              : 0;
+            const userPref = localStorage.getItem('fs_user_theme');
+            document.documentElement.setAttribute('data-theme', userPref || (_lum > 0.5 ? 'light' : 'dark'));
+          }
+          const cachedSplash = JSON.parse(localStorage.getItem('fs_splash_theme') || 'null');
+          if (cachedSplash) {
+            document.documentElement.style.setProperty('--fs-splash-bg', cachedSplash.bg || '#000000');
+            document.documentElement.style.setProperty('--fs-splash-accent', cachedSplash.accent || '#FF0000');
+            if (cachedSplash.logo) window._fsSplashCachedLogo = cachedSplash.logo;
+          }
+        } catch(e){}
+      })();
+    </script>
+
+
+    <!-- ── PWA ──────────────────────────────────────────────── -->
+    <link rel="manifest" href="/manifest.json">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="FakeStyle">
+    <meta name="theme-color" content="#FF0000">
+    <link rel="apple-touch-icon" href="/uploads/icon_192.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="/uploads/icon_192.png">
+
+    <!-- Open Graph / Social sharing -->
+    <meta property="og:type"        content="website">
+    <meta property="og:site_name"   content="FakeStyle">
+    <meta property="og:title"       content="FakeStyle — Streetwear & Oversize">
+    <meta property="og:description" content="Drops exclusivos de streetwear oversize. Envíos a nivel nacional.">
+    <meta property="og:url"         content="">
+    <meta property="og:image"       content="">
+    <!-- Twitter Card -->
+    <meta name="twitter:card"        content="summary_large_image">
+    <meta name="twitter:title"       content="FakeStyle — Streetwear & Oversize">
+    <meta name="twitter:description" content="Drops exclusivos de streetwear oversize. Envíos a nivel nacional.">
+
+    <title>FakeStyle | Streetwear Catalog</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700;900&family=Inter:wght@300;400;600&family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="design-system.css">
+    <link rel="stylesheet" href="index.css">
+    <link rel="stylesheet" href="checkout-layout.css">
+    <!-- UX Improvements v3 — microinteractions, hamburger fix, responsive -->
+    <link rel="stylesheet" href="fs-ux-v3.css">
+    <!-- Theme override injected by JS after DB load -->
+    <style id="fs-theme-vars"></style>
+</head>
+<body>
+    <a href="#main-content" class="fs-skip-link">Ir al contenido principal</a>
+
+    <!-- ═══════════════════════════════════════════════════════
+         LOADING SCREEN — FakeStyle Splash
+         Fondo configurable desde Admin → Visuales → splashBg
+         Se oculta automáticamente tras cargar la app (app.js lo controla)
+    ═══════════════════════════════════════════════════════ -->
+    <div id="fs-splash" aria-hidden="true">
+        <div id="fs-splash-inner">
+            <!-- Logo: imagen si existe, texto si no -->
+            <div id="fs-splash-logo-wrap">
+                <img id="fs-splash-logo-img" src="" alt="FakeStyle" style="display:none;">
+                <div id="fs-splash-logo-txt" class="fs-splash-wordmark">
+                    Fake<span id="fs-splash-accent">Style</span>.
+                </div>
+                <script>
+                    if (window._fsSplashCachedLogo) {
+                        const img = document.getElementById('fs-splash-logo-img');
+                        const txt = document.getElementById('fs-splash-logo-txt');
+                        if (img) {
+                            img.src = window._fsSplashCachedLogo;
+                            img.style.display = 'block';
+                        }
+                        if (txt) txt.style.display = 'none';
+                    }
+                </script>
+            </div>
+            <!-- Barra de progreso animada -->
+            <div id="fs-splash-bar-track">
+                <div id="fs-splash-bar"></div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+    /* ── Splash screen ───────────────────────────────────────── */
+    #fs-splash {
+        position: fixed;
+        inset: 0;
+        z-index: 99999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--fs-splash-bg, #000000);
+        transition: opacity 0.55s cubic-bezier(0.4, 0, 0.2, 1),
+                    visibility 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    #fs-splash.fs-splash--hidden {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+    }
+    #fs-splash-inner {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: clamp(1.8rem, 5vw, 3rem);
+        padding: 2rem;
+        width: 100%;
+        max-width: 540px;
+        text-align: center;
+        animation: fs-splash-in 0.5s cubic-bezier(0.34, 1.4, 0.64, 1) both;
+    }
+    @keyframes fs-splash-in {
+        from { opacity: 0; transform: translateY(18px) scale(0.97); }
+        to   { opacity: 1; transform: translateY(0)    scale(1);    }
+    }
+    /* ── Logo imagen ──────────────────────────────────────────── */
+    #fs-splash-logo-wrap {
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+    #fs-splash-logo-img {
+        max-width: min(72vw, 320px);
+        max-height: min(28vh, 180px);
+        width: auto;
+        height: auto;
+        object-fit: contain;
+        filter: drop-shadow(0 0 32px rgba(255,255,255,0.08));
+    }
+    /* ── Logo texto fallback ──────────────────────────────────── */
+    .fs-splash-wordmark {
+        font-family: 'Outfit', sans-serif;
+        font-weight: 900;
+        font-size: clamp(3rem, 14vw, 7.5rem);
+        line-height: 1;
+        color: #ffffff;
+        letter-spacing: -2px;
+        text-transform: uppercase;
+        user-select: none;
+    }
+    #fs-splash-accent {
+        color: var(--fs-splash-accent, #FF0000);
+    }
+    /* ── Barra de progreso ────────────────────────────────────── */
+    #fs-splash-bar-track {
+        width: min(200px, 50vw);
+        height: 3px;
+        background: rgba(255,255,255,0.08);
+        border-radius: 99px;
+        overflow: hidden;
+    }
+    #fs-splash-bar {
+        height: 100%;
+        width: 0%;
+        background: var(--fs-splash-accent, #FF0000);
+        border-radius: 99px;
+        animation: fs-bar-fill 1.8s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+    @keyframes fs-bar-fill {
+        0%   { width: 0%;   }
+        60%  { width: 75%;  }
+        85%  { width: 88%;  }
+        100% { width: 100%; }
+    }
+    /* ── No flash of unstyled content: ocultar #app hasta que splash salga ── */
+    #app { transition: opacity 0.3s ease; }
+    </style>
+
+    <div id="app" role="main" aria-label="Catálogo FakeStyle"></div>
+    <div id="main-content" tabindex="-1" style="position:absolute;top:0;left:0;pointer-events:none;opacity:0;"></div>
+
+    <!-- FIX #18: Banner de estado de conexión — se muestra al perder internet -->
+    <div id="fs-offline-banner" aria-live="assertive" aria-atomic="true" style="
+        display:none; position:fixed; top:0; left:0; right:0; z-index:99999;
+        background:#1a0000; border-bottom:1px solid rgba(255,0,0,0.3);
+        padding:0.6rem 1.2rem; text-align:center;
+        font-family:'Outfit',sans-serif; font-size:0.75rem; font-weight:700;
+        text-transform:uppercase; letter-spacing:1.5px; color:#ff6666;
+        align-items:center; justify-content:center; gap:0.6rem;
+    ">
+        <span style="width:7px;height:7px;border-radius:50%;background:#ff4444;display:inline-block;animation:offpulse 1.2s ease-in-out infinite;"></span>
+        Sin conexión — los drops no se van a ningún lado. Vuelve cuando tengas señal.
+        <style>@keyframes offpulse{0%,100%{opacity:1}50%{opacity:.3}}</style>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════
+         CHECKOUT PAGE — Full-screen, replaces catalog on open
+         ═══════════════════════════════════════════════════════ -->
+    <div id="fs-checkout-page" class="fs-checkout-page fs-checkout-hidden" style="display:none;">
+        <div id="modal-body"></div>
+    </div>
+
+    <!-- Legacy modal wrapper kept for close-modal button ref -->
+    <div id="quick-view-modal" class="modal hidden" style="display:none!important;">
+        <button id="close-modal" style="display:none;"></button>
+    </div>
+
+    <!-- ═══════════════════════ FOOTER MODALS ═══════════════════════ -->
+
+    <!-- Modal: Política de Privacidad -->
+    <div class="modal fade fs-footer-modal" id="modalPrivacidad" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content fs-modal-dark">
+          <div class="modal-header fs-modal-header-dark">
+            <h5 class="modal-title"><i class="ph ph-shield-check me-2"></i>Política de Privacidad</h5>
+            <button type="button" class="btn-close btn-close-white close-modal" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body fs-modal-body-dark">
+            <p class="fs-modal-date">Última actualización: Marzo 2026</p>
+            <h6 class="fs-modal-section-title">1. Información que Recopilamos</h6>
+            <p>En FakeStyle recopilamos únicamente la información necesaria para procesar tus pedidos: nombre completo, número de teléfono y dirección de entrega. No almacenamos datos de tarjetas de crédito ni información bancaria.</p>
+            <h6 class="fs-modal-section-title">2. Uso de la Información</h6>
+            <p>La información proporcionada se usa exclusivamente para coordinar entregas, confirmar pedidos vía WhatsApp y mejorar nuestro servicio al cliente. No vendemos ni compartimos tus datos con terceros.</p>
+            <h6 class="fs-modal-section-title">3. Protección de Datos</h6>
+            <p>Tu información se almacena en servidores seguros con acceso restringido únicamente al equipo de FakeStyle. Puedes solicitar la eliminación de tus datos en cualquier momento contactándonos.</p>
+            <h6 class="fs-modal-section-title">4. Cookies</h6>
+            <p>Nuestro sitio no utiliza cookies de seguimiento ni tecnologías de rastreo de terceros.</p>
+            <h6 class="fs-modal-section-title">5. Contacto</h6>
+            <p>Para consultas sobre tu privacidad, contáctanos vía WhatsApp o Instagram <strong>@fakestyle2026</strong>.</p>
+          </div>
+          <div class="modal-footer fs-modal-footer-dark">
+            <button type="button" class="btn fs-btn-secondary close-modal" data-bs-dismiss="modal">Cerrar</button>
+            <button type="button" class="btn fs-btn-primary close-modal" data-bs-dismiss="modal" onclick="FSFooter.confirm('privacidad')">
+              <i class="ph ph-check-circle me-1"></i>Confirmar Lectura
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Términos y Condiciones -->
+    <div class="modal fade fs-footer-modal" id="modalTerminos" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content fs-modal-dark">
+          <div class="modal-header fs-modal-header-dark">
+            <h5 class="modal-title"><i class="ph ph-file-text me-2"></i>Términos y Condiciones</h5>
+            <button type="button" class="btn-close btn-close-white close-modal" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body fs-modal-body-dark">
+            <p class="fs-modal-date">Vigentes desde: Enero 2026</p>
+            <h6 class="fs-modal-section-title">1. Aceptación</h6>
+            <p>Al realizar un pedido en FakeStyle, aceptas estos términos en su totalidad. Si no estás de acuerdo, abstente de hacer pedidos.</p>
+            <h6 class="fs-modal-section-title">2. Productos</h6>
+            <p>Todos nuestros productos son <strong>oversize premium</strong> de confección salvadoreña. Las imágenes son referenciales; los colores pueden variar ligeramente según pantalla y lote de producción.</p>
+            <h6 class="fs-modal-section-title">3. Pedidos y Pago</h6>
+            <p>Manejamos pago <strong>contra entrega</strong>. El pedido se confirma por WhatsApp. Nos reservamos el derecho de cancelar pedidos por stock agotado, dirección inaccesible o falta de respuesta del cliente.</p>
+            <h6 class="fs-modal-section-title">4. Envíos</h6>
+            <p>Envíos a nivel nacional. Envío GRATIS en La Palma, San Ignacio y Citalá. El costo de envío en otras zonas se coordina al confirmar el pedido.</p>
+            <h6 class="fs-modal-section-title">5. Devoluciones</h6>
+            <p>Aceptamos devoluciones en 48 horas si el producto llega defectuoso. No aceptamos cambios por talla equivocada elegida por el cliente.</p>
+            <h6 class="fs-modal-section-title">6. Códigos de Descuento</h6>
+            <p>Los descuentos son personales, intransferibles y tienen fecha de expiración. No son acumulables entre sí.</p>
+            <h6 class="fs-modal-section-title">7. Modificaciones</h6>
+            <p>FakeStyle puede modificar estos términos sin previo aviso. El uso continuado del catálogo implica aceptación de los cambios.</p>
+          </div>
+          <div class="modal-footer fs-modal-footer-dark">
+            <button type="button" class="btn fs-btn-secondary close-modal" data-bs-dismiss="modal">Cerrar</button>
+            <button type="button" class="btn fs-btn-primary close-modal" data-bs-dismiss="modal" onclick="FSFooter.confirm('terminos')">
+              <i class="ph ph-check-circle me-1"></i>Aceptar Términos
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Accesibilidad -->
+    <div class="modal fade fs-footer-modal" id="modalAccesibilidad" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content fs-modal-dark">
+          <div class="modal-header fs-modal-header-dark">
+            <h5 class="modal-title"><i class="ph ph-wheelchair me-2"></i>Accesibilidad</h5>
+            <button type="button" class="btn-close btn-close-white close-modal" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body fs-modal-body-dark">
+            <h6 class="fs-modal-section-title">Nuestro Compromiso</h6>
+            <p>FakeStyle se compromete a garantizar que nuestro catálogo sea accesible para todos los usuarios, independientemente de sus capacidades.</p>
+            <h6 class="fs-modal-section-title">Estándares Aplicados</h6>
+            <p>Seguimos las pautas WCAG 2.1 nivel AA. Nuestro sitio incluye:</p>
+            <ul class="fs-modal-list">
+              <li><i class="ph ph-check"></i>Textos alternativos en imágenes de productos</li>
+              <li><i class="ph ph-check"></i>Navegación por teclado habilitada</li>
+              <li><i class="ph ph-check"></i>Contraste de color adecuado</li>
+              <li><i class="ph ph-check"></i>Estructura semántica con roles ARIA</li>
+              <li><i class="ph ph-check"></i>Fuentes escalables y legibles</li>
+            </ul>
+            <h6 class="fs-modal-section-title">Reportar Problemas</h6>
+            <p>Si encuentras alguna barrera de accesibilidad, repórtala vía WhatsApp o Instagram <strong>@fakestyle2026</strong>. Nos comprometemos a resolver el problema en 72 horas.</p>
+            <h6 class="fs-modal-section-title">Compatibilidad</h6>
+            <p>El catálogo es compatible con los principales lectores de pantalla (NVDA, VoiceOver) y navegadores modernos.</p>
+          </div>
+          <div class="modal-footer fs-modal-footer-dark">
+            <button type="button" class="btn fs-btn-secondary close-modal" data-bs-dismiss="modal">Cerrar</button>
+            <button type="button" class="btn fs-btn-primary close-modal" data-bs-dismiss="modal" onclick="FSFooter.confirm('accesibilidad')">
+              <i class="ph ph-check-circle me-1"></i>Confirmar Lectura
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Propiedad Intelectual -->
+    <div class="modal fade fs-footer-modal" id="modalPropiedad" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content fs-modal-dark">
+          <div class="modal-header fs-modal-header-dark">
+            <h5 class="modal-title"><i class="ph ph-copyright me-2"></i>Protección de Propiedad Intelectual</h5>
+            <button type="button" class="btn-close btn-close-white close-modal" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body fs-modal-body-dark">
+            <h6 class="fs-modal-section-title">Derechos Reservados</h6>
+            <p>Todo el contenido de este catálogo — imágenes, diseños, logotipos, textos y la marca <strong>FakeStyle</strong> — está protegido por derechos de autor.</p>
+            <h6 class="fs-modal-section-title">Uso Permitido</h6>
+            <ul class="fs-modal-list">
+              <li><i class="ph ph-check"></i>Compartir en redes sociales con crédito a FakeStyle</li>
+              <li><i class="ph ph-check"></i>Uso personal sin fines comerciales</li>
+              <li><i class="ph ph-check"></i>Referenciar con enlace al catálogo oficial</li>
+            </ul>
+            <h6 class="fs-modal-section-title">Uso Prohibido</h6>
+            <ul class="fs-modal-list fs-modal-list-danger">
+              <li><i class="ph ph-x"></i>Reproducir diseños sin autorización escrita</li>
+              <li><i class="ph ph-x"></i>Usar imágenes o logotipos con fines comerciales</li>
+              <li><i class="ph ph-x"></i>Crear productos imitando la marca FakeStyle</li>
+              <li><i class="ph ph-x"></i>Distribuir contenido sin permiso</li>
+            </ul>
+            <h6 class="fs-modal-section-title">Contacto Legal</h6>
+            <p>Para licencias o reportar infracciones: Instagram <strong>@fakestyle2026</strong>.</p>
+          </div>
+          <div class="modal-footer fs-modal-footer-dark">
+            <button type="button" class="btn fs-btn-secondary close-modal" data-bs-dismiss="modal">Cerrar</button>
+            <button type="button" class="btn fs-btn-primary close-modal" data-bs-dismiss="modal" onclick="FSFooter.confirm('propiedad')">
+              <i class="ph ph-check-circle me-1"></i>Entendido
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CTA Sticky Mobile — se muestra solo en mobile via CSS -->
+    <div class="fs-mobile-sticky-cta" id="fs-sticky-cta" aria-hidden="true">
+      <button
+        class="btn-primary"
+        style="border-radius:var(--radius-md,8px);height:var(--btn-h,52px);font-size:var(--text-sm,0.75rem);letter-spacing:2px;gap:8px;"
+        onclick="document.getElementById('catalog-section')?.scrollIntoView({behavior:'smooth'}) || window.scrollTo({top:window.innerHeight*0.6,behavior:'smooth'})"
+      >
+        <i class="ph ph-storefront"></i> Ver Catálogo
+      </button>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/color-map.js" defer></script>
+    <script src="js/constants.js" defer></script>
+    <script src="app.js" defer></script>
+    <!-- Premium micro-interactions — visual-only, no logic changes -->
+    <script src="fs-premium-interactions.js" defer></script>
+    <!-- Patch fixes (merged into fs-premium-interactions.js) -->
+    <!-- ── PWA: Service Worker + Push ───────────────────────── -->
+    <script>
+    (function() {
+        // ── Register Service Worker ──
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js', { scope: '/' })
+                    .then(reg => {
+                        window._swReg = reg;
+                        reg.addEventListener('updatefound', () => {
+                            const newSW = reg.installing;
+                            newSW?.addEventListener('statechange', () => {
+                                if (newSW.state === 'installed' && navigator.serviceWorker.controller) {
+                                    const div = document.createElement('div');
+                                    div.id = 'sw-update-banner';
+                                    Object.assign(div.style, {
+                                        position:'fixed', top:'0', left:'0', right:'0', zIndex:'99999',
+                                        background:'#1a1a2e', color:'#fff', padding:'12px 20px',
+                                        display:'flex', alignItems:'center', justifyContent:'center', gap:'12px',
+                                        fontSize:'14px', fontFamily:'sans-serif'
+                                    });
+                                    div.innerHTML = 'Nueva versión disponible. <button onclick="location.reload()" style="background:#00CC66;color:#fff;border:none;padding:8px 16px;border-radius:6px;cursor:pointer;font-weight:700">Actualizar</button>';
+                                    document.body.prepend(div);
+                                }
+                            });
+                        });
+                        setInterval(() => reg.update(), 3600000);
+                    })
+                    .catch(err => console.warn('SW registration failed:', err));
+            });
+        }
+
+        // ── Push Notification Subscribe helper ──────────────
+        window.FakePush = {
+            async isSupported() {
+                return 'Notification' in window && 'serviceWorker' in navigator && 'PushManager' in window;
+            },
+            async getPermission() {
+                return Notification.permission;
+            },
+            async subscribe() {
+                if (!await this.isSupported()) return { success: false, reason: 'not_supported' };
+                if (Notification.permission === 'denied') return { success: false, reason: 'denied' };
+
+                // Solicitar permiso
+                const perm = await Notification.requestPermission();
+                if (perm !== 'granted') return { success: false, reason: 'dismissed' };
+
+                try {
+                    // Obtener clave pública VAPID
+                    const vapidRes = await fetch('/api/push.php?action=vapid-key');
+                    const vapidData = await vapidRes.json();
+                    if (!vapidData.publicKey) return { success: false, reason: 'no_vapid_key' };
+
+                    const sw = await navigator.serviceWorker.ready;
+                    const sub = await sw.pushManager.subscribe({
+                        userVisibleOnly: true,
+                        applicationServerKey: urlBase64ToUint8Array(vapidData.publicKey),
+                    });
+
+                    // Guardar suscripción en servidor
+                    const subJson = sub.toJSON();
+                    await fetch('/api/push.php?action=subscribe', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            endpoint: subJson.endpoint,
+                            keys: subJson.keys,
+                        }),
+                    });
+                    return { success: true, subscription: sub };
+                } catch (err) {
+                    console.warn('Push subscribe error:', err);
+                    return { success: false, reason: 'error', error: err.message };
+                }
+            },
+            async unsubscribe() {
+                try {
+                    const sw  = await navigator.serviceWorker.ready;
+                    const sub = await sw.pushManager.getSubscription();
+                    if (!sub) return { success: false, reason: 'no_subscription' };
+                    const endpoint = sub.endpoint;
+                    await sub.unsubscribe();
+                    await fetch('/api/push.php?action=unsubscribe', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ endpoint }),
+                    });
+                    return { success: true };
+                } catch (err) {
+                    return { success: false, error: err.message };
+                }
+            },
+            async getSubscription() {
+                if (!('serviceWorker' in navigator)) return null;
+                const sw = await navigator.serviceWorker.ready;
+                return sw.pushManager.getSubscription();
+            }
+        };
+
+        function urlBase64ToUint8Array(base64String) {
+            const padding = '='.repeat((4 - base64String.length % 4) % 4);
+            const base64  = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+            const raw     = window.atob(base64);
+            const output  = new Uint8Array(raw.length);
+            for (let i = 0; i < raw.length; i++) output[i] = raw.charCodeAt(i);
+            return output;
+        }
+    })();
+    </script>
+    <!-- INYECCIÓN DEL MOTOR PREMIUM DE INTERACCIONES NATIVAS Y CONTROL DE MODALES -->
+    <script src="js/app-core.js"></script>
+    <script>
+    // Performance Monitoring — Navigation Timing API
+    window.addEventListener('load', () => {
+        if (!window.performance?.timing) return;
+        setTimeout(() => {
+            const t = performance.timing;
+            const data = {
+                loadTime: t.loadEventEnd - t.navigationStart,
+                domTime: t.domContentLoadedEventEnd - t.navigationStart,
+                ttfb: t.responseStart - t.navigationStart,
+                pageUrl: window.location.pathname,
+            };
+            if (performance.getEntriesByType) {
+                const paints = performance.getEntriesByType('paint');
+                const fp = paints.find(p => p.name === 'first-paint');
+                if (fp) data.firstPaint = Math.round(fp.startTime);
+            }
+            if (data.loadTime > 0 && data.loadTime < 60000) {
+                navigator.sendBeacon('/api/analytics.php?action=perf',
+                    new Blob([JSON.stringify(data)], { type: 'application/json' })
+                );
+            }
+        }, 500);
+    });
+    </script>
+</body>
+</html>

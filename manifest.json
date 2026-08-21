@@ -1,0 +1,54 @@
+{
+  "name": "FakeStyle — Streetwear & Oversize",
+  "short_name": "FakeStyle",
+  "description": "Drops exclusivos de streetwear oversize. Envíos a nivel nacional.",
+  "start_url": "/index.html?utm_source=pwa",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#000000",
+  "theme_color": "#FF0000",
+  "lang": "es-SV",
+  "dir": "ltr",
+  "scope": "/",
+  "categories": ["shopping", "fashion"],
+  "icons": [
+    {
+      "src": "/uploads/icon_192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable any"
+    },
+    {
+      "src": "/uploads/icon_512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable any"
+    },
+    {
+      "src": "/uploads/badge_96.png",
+      "sizes": "96x96",
+      "type": "image/png",
+      "purpose": "monochrome"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/uploads/screenshot_mobile.png",
+      "sizes": "390x844",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Catálogo de Drops"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Ver Drops",
+      "short_name": "Drops",
+      "description": "Ir al catálogo de drops",
+      "url": "/index.html#catalog",
+      "icons": [{ "src": "/uploads/icon_192.png", "sizes": "192x192" }]
+    }
+  ],
+  "prefer_related_applications": false,
+  "related_applications": []
+}
