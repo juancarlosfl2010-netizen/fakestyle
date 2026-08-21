@@ -1,4 +1,4 @@
-// ═══════════════════════════════════════════════════════════════
+﻿// ═══════════════════════════════════════════════════════════════
 // FakeStyle | admin.js — v5 RESPONSIVE + BOOTSTRAP 5.3.3 — v3 AUDITADO + DESCUENTOS + MODALES
 // NUEVAS FUNCIONALIDADES:
 //   - Sistema completo de códigos de descuento (CRUD)
@@ -31,6 +31,10 @@ const AdminUI = {
                 if (link.getAttribute('data-target') === 'visuals') {
                     AdminController.applyOverlayUI();
                     AdminController._loadSplashConfig();
+                    AdminController._renderThemeManager();
+                }
+                if (link.getAttribute('data-target') === 'config') {
+                    AdminController.applySettings();
                 }
                 if (link.getAttribute('data-target') === 'analytics') {
                     AdminController.loadAnalytics();
@@ -134,7 +138,7 @@ const AdminController = {
 
     async init() {
         try {
-            const check   = await fetch('api/auth.php?action=check');
+            const check   = await fetch('api/auth.php?action=check', { credentials: 'include' });
             const session = await check.json();
             if (!session.logged_in) { window.location.href = 'login.html'; return; }
             // FIX #2: guardar token CSRF recibido en el check de sesión
@@ -152,7 +156,7 @@ const AdminController = {
 
     async logout() {
         AdminUI.showConfirm('¿Cerrar sesión?', '¿Deseas salir del panel de administración?', async () => {
-            try { await fetch('api/auth.php?action=logout'); } catch(e) { /* ignorar error de red */ }
+            try { await fetch('api/auth.php?action=logout', { credentials: 'include' }); } catch(e) { /* ignorar error de red */ }
             window.location.href = 'login.html';
         });
     },
@@ -171,14 +175,27 @@ const AdminController = {
     },
 
     async loadData() {
-        try {
-            const res    = await fetch('api/database.php');
+        const tryFetch = async (url) => {
+            const res = await fetch(url, { credentials: 'include' });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const result = await res.json();
-            if (result.success) this.data = Object.assign(this.data, result.data);
-            if (!this.data.system)         this.data.system         = { socials: {} };
-            if (!this.data.backups)        this.data.backups         = [];
-            if (!Array.isArray(this.data.discountCodes)) this.data.discountCodes = [];
-        } catch (e) { console.error('Error BD API:', e); }
+            if (!result.success) throw new Error(result.message || 'API error');
+            return result.data;
+        };
+        // 1st attempt: .php (Vercel rewrite → /api/database). 2nd: direct (local dev)
+        let data = null;
+        for (const url of ['api/database.php', 'api/database']) {
+            try { data = await tryFetch(url); break; } catch (_) {}
+        }
+        if (data) {
+            this.data = Object.assign(this.data, data);
+        } else {
+            console.error('Error BD API: no se pudo conectar');
+            AdminUI.showToast('Error al conectar con la base de datos. Revisa la consola.', 'error');
+        }
+        if (!this.data.system)         this.data.system         = { socials: {} };
+        if (!this.data.backups)        this.data.backups         = [];
+        if (!Array.isArray(this.data.discountCodes)) this.data.discountCodes = [];
     },
 
     async saveData(silent = false, loadingBtn = null) {
@@ -186,12 +203,14 @@ const AdminController = {
             if (loadingBtn) AdminUI.setLoading(loadingBtn, true, 'Guardando...');
             const res  = await fetch('api/database.php', {
                 method: 'POST',
+                credentials: 'include',
                 headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': this._csrfToken || '' },
                 body: JSON.stringify(this.data)
             });
             const data = await res.json();
             if (res.ok && data.success) {
                 if (!silent) AdminUI.showAlert('Guardado', 'Cambios sincronizados correctamente.', 'success');
+                return true;
             } else if (res.status === 403) {
                 AdminUI.showAlert('Sesión expirada', 'Vuelve a iniciar sesión.', 'error');
                 setTimeout(() => window.location.href = 'login.html', 2000);
@@ -200,12 +219,13 @@ const AdminController = {
             }
         } catch (e) { if (!silent) AdminUI.showAlert('Error', 'Fallo de servidor.', 'error'); }
         finally { if (loadingBtn) AdminUI.setLoading(loadingBtn, false); }
+        return false;
     },
 
     startOrderPolling() {
         setInterval(async () => {
             try {
-                const res    = await fetch('api/database.php');
+                const res    = await fetch('api/database.php', { credentials: 'include' });
                 const result = await res.json();
                 if (result.success && result.data.orders) {
                     const newCount = result.data.orders.length;
@@ -265,12 +285,12 @@ const AdminController = {
         }
     },
 
-    toggleSliderOverlay(enabled) {
+    async toggleSliderOverlay(enabled) {
         if (!this.data.system) this.data.system = {};
         this.data.system.sliderOverlay = enabled;
         this.applyOverlayUI();
-        this.saveData(true);
-        AdminUI.showToast(`Overlay del slider ${enabled ? 'activado' : 'desactivado'}.`, enabled ? 'success' : 'warning');
+        const ok = await this.saveData(false);
+        if (ok) AdminUI.showToast(`Overlay del slider ${enabled ? 'activado' : 'desactivado'}.`, enabled ? 'success' : 'warning');
     },
 
     async uploadImagePHP(file) {
@@ -279,6 +299,7 @@ const AdminController = {
             // FIX #2: incluir token CSRF — upload.php ahora requiere sesión admin
             const res    = await fetch('api/upload.php', {
                 method: 'POST',
+                credentials: 'include',
                 headers: { 'X-CSRF-Token': AdminController._csrfToken || '' },
                 body: fd
             });
@@ -313,18 +334,23 @@ const AdminController = {
         if (colorEl)   colorEl.value              = value;
         if (previewEl) previewEl.style.background = value;
     },
-    saveSplashConfig() {
+    async saveSplashConfig() {
         const hex = document.getElementById('splash-bg-hex')?.value || '#000000';
         if (!this.data.system) this.data.system = {};
         this.data.system.splashBg = hex;
+        // Sync localStorage immediately so storefront avoids FOUC on next load
+        try {
+            const cachedSplash = { bg: hex, accent: this.data.system.splashAccent || this.data.system.theme?.accentColor || '#FF0000' };
+            if (this.data.system.activeLogo) cachedSplash.logo = this.data.system.activeLogo;
+            localStorage.setItem('fs_splash_theme', JSON.stringify(cachedSplash));
+            document.documentElement.style.setProperty('--fs-splash-bg', hex);
+        } catch(e) {}
         // Find the save button via onclick attribute
         const btn = document.querySelector('button[onclick*="saveSplashConfig"]');
         AdminUI.setLoading(btn, true, 'Guardando...');
-        this.saveData().then(() => {
-            AdminUI.showToast('Color del splash guardado.', 'success');
-        }).finally(() => {
-            if (btn) AdminUI.setLoading(btn, false);
-        });
+        const ok = await this.saveData(false);
+        if (btn) AdminUI.setLoading(btn, false);
+        if (ok) AdminUI.showToast('Color del splash guardado.', 'success');
     },
 
     async updateSystemLogo() {
@@ -336,8 +362,8 @@ const AdminController = {
         if (!this.data.system) this.data.system = {};
         this.data.system.activeLogo = url;
         this.applySettings();
-        await this.saveData();
-        AdminUI.showToast('Logo actualizado correctamente.', 'success');
+        const ok = await this.saveData(false);
+        if (ok) AdminUI.showToast('Logo actualizado correctamente.', 'success');
         if (btn) AdminUI.setLoading(btn, false);
     },
 
@@ -412,7 +438,7 @@ const AdminController = {
             tbody.innerHTML = `<tr><td colspan="10" class="table-empty-state"><i class="ph ph-shopping-cart"></i> Sin pedidos registrados.</td></tr>`;
             return;
         }
-        const statusColor = { 'Pendiente':'#FFCC00', 'Preparando':'#FF8C00', 'Enviado':'#00AAFF', 'Entregado':'#00CC66', 'Cancelado':'#FF3333' };
+        const statusColor = window.FS_CONSTANTS?.STATUS_COLORS || { 'Pendiente':'#FFCC00', 'Preparando':'#FF8C00', 'Enviado':'#00AAFF', 'Entregado':'#00CC66', 'Cancelado':'#FF3333' };
         this.data.orders.slice().reverse().forEach(o => {
             const sc = statusColor[o.status] || '#888';
             const dcHtml = o.discountCode
@@ -437,8 +463,8 @@ const AdminController = {
                     <select class="status-select" onchange="AdminController.changeOrderStatus('${o.id}', this.value)"
                             style="border-color:${sc};color:${sc};">
                         <option value="Pendiente"  ${o.status==='Pendiente'?'selected':''}>⏳ Pendiente</option>
-                        <option value="Preparando" ${o.status==='Preparando'?'selected':''}>📦 Preparando</option>
-                        <option value="Enviado"    ${o.status==='Enviado'?'selected':''}>🚚 Enviado</option>
+                        <option value="Preparando" ${o.status==='Preparando'?'selected':''}>\u{1F4E6} Preparando</option>
+                        <option value="Enviado"    ${o.status==='Enviado'?'selected':''}>\u{1F69A} Enviado</option>
                         <option value="Entregado"  ${o.status==='Entregado'?'selected':''}>✅ Entregado</option>
                         <option value="Cancelado"  ${o.status==='Cancelado'?'selected':''}>❌ Cancelado</option>
                     </select>
@@ -535,6 +561,12 @@ const AdminController = {
         borderSubtle:  '#1a1a1a',
         linkColor:     '#FF0000',
         interactive:   '#FF0000',
+        // ── Admin panel custom colors ──
+        sidebarBg:     null,
+        dashboardBg:   null,
+        tableBg:       null,
+        formBg:        null,
+        formBorder:    null,
         // ── Tracker colors (configurables por temporada) ──
         trackerBg:         '#060606',
         trackerAccent:     '#FF0000',
@@ -546,8 +578,76 @@ const AdminController = {
     },
     _THEME_PRESETS: [
         {
-            id: 'default', name: 'Default', emoji: '⚫',
+            id: 'default', name: 'Default', emoji: 'âš«',
             theme: null
+        },
+        {
+            id: 'midnight_gold', name: 'Midnight Gold', emoji: 'ðŸŒ™',
+            theme: {
+                bgColor: '#0c0c0f', bgSecondary: '#111117',
+                textColor: '#F5ECD7', textSecondary: '#A08C6E',
+                accentColor: '#C9952A', accentHover: '#A37820',
+                surfaceColor: '#18181F', surfaceHover: '#222230',
+                cardBg: '#18181F', modalBg: '#12121A',
+                navbarBg: '#0c0c0f', footerBg: '#080810',
+                borderColor: '#2E2820', borderSubtle: '#1C1812',
+                linkColor: '#C9952A', interactive: '#C9952A',
+                trackerBg: '#0c0c0f', trackerAccent: '#C9952A',
+                trackerBtnBg: 'rgba(201,149,42,0.10)', trackerBtnText: '#C9952A',
+                trackerBtnBorder: 'rgba(201,149,42,0.28)',
+                trackerLabel: '#7A6D5C', trackerText: '#F5ECD7',
+            }
+        },
+        {
+            id: 'cyberpunk_neon', name: 'Cyberpunk Neon', emoji: 'âš¡',
+            theme: {
+                bgColor: '#080B14', bgSecondary: '#0D1020',
+                textColor: '#E0F4FF', textSecondary: '#7AB8E0',
+                accentColor: '#FF2D78', accentHover: '#D41F5F',
+                surfaceColor: '#111626', surfaceHover: '#182040',
+                cardBg: '#111626', modalBg: '#0C1020',
+                navbarBg: '#080B14', footerBg: '#040810',
+                borderColor: '#1E2A44', borderSubtle: '#131C30',
+                linkColor: '#FF2D78', interactive: '#FF2D78',
+                trackerBg: '#080B14', trackerAccent: '#00F0FF',
+                trackerBtnBg: 'rgba(0,240,255,0.08)', trackerBtnText: '#00D0E0',
+                trackerBtnBorder: 'rgba(0,240,255,0.25)',
+                trackerLabel: '#4A7090', trackerText: '#E0F4FF',
+            }
+        },
+        {
+            id: 'sage_forest', name: 'Sage Forest', emoji: 'ðŸŒ¿',
+            theme: {
+                bgColor: '#0B130E', bgSecondary: '#111A14',
+                textColor: '#E8F0E4', textSecondary: '#8AAD90',
+                accentColor: '#4CAF72', accentHover: '#3A9060',
+                surfaceColor: '#162019', surfaceHover: '#1F2E22',
+                cardBg: '#162019', modalBg: '#101A13',
+                navbarBg: '#0B130E', footerBg: '#070E09',
+                borderColor: '#1E3024', borderSubtle: '#141F17',
+                linkColor: '#4CAF72', interactive: '#4CAF72',
+                trackerBg: '#0B130E', trackerAccent: '#4CAF72',
+                trackerBtnBg: 'rgba(76,175,114,0.10)', trackerBtnText: '#4CAF72',
+                trackerBtnBorder: 'rgba(76,175,114,0.28)',
+                trackerLabel: '#5A7D62', trackerText: '#E8F0E4',
+            }
+        },
+        {
+            id: 'classic_light', name: 'Classic Light', emoji: 'â˜€️',
+            theme: {
+                bgColor: '#F8F8F8', bgSecondary: '#EFEFEF',
+                textColor: '#111111', textSecondary: '#555555',
+                accentColor: '#1A1AFF', accentHover: '#0000CC',
+                surfaceColor: '#FFFFFF', surfaceHover: '#EBEBEB',
+                cardBg: '#FFFFFF', modalBg: '#FFFFFF',
+                navbarBg: '#FFFFFF', footerBg: '#E8E8E8',
+                borderColor: '#D8D8D8', borderSubtle: '#E8E8E8',
+                linkColor: '#1A1AFF', interactive: '#1A1AFF',
+                trackerBg: '#F0F0F0', trackerAccent: '#1A1AFF',
+                trackerBtnBg: 'rgba(26,26,255,0.07)', trackerBtnText: '#1A1AFF',
+                trackerBtnBorder: 'rgba(26,26,255,0.22)',
+                trackerLabel: '#888888', trackerText: '#111111',
+            }
         },
     ],
 
@@ -683,15 +783,14 @@ const AdminController = {
         this._renderModeToggle();
         this._renderThemeManager();
         AdminUI.showToast(
-            mode === 'light' ? '☀️ Modo Claro aplicado. Guarda para publicar.' : '🌙 Modo Oscuro aplicado. Guarda para publicar.',
+            mode === 'light' ? 'â˜€️ Modo Claro aplicado. Guarda para publicar.' : 'ðŸŒ™ Modo Oscuro aplicado. Guarda para publicar.',
             'success'
         );
     },
 
     _renderThemeManager() {
         if (!this._currentThemeDraft) {
-            const currentTheme = Object.assign({}, this._THEME_DEFAULTS, this.data.system?.theme || {});
-            this._currentThemeDraft = { ...currentTheme };
+            this._currentThemeDraft = Object.assign({}, this._THEME_DEFAULTS, this.data.system?.theme || {});
         }
 
         // ── Toggle Modo Oscuro / Claro ──
@@ -724,7 +823,7 @@ const AdminController = {
                 <div class="preset-chip-group" title="Preset: ${cp.name}">
                     <button type="button" class="theme-preset-btn ${activePreset === cp.id ? 'active' : ''}"
                         onclick="AdminController._applyCustomPreset(${idx})">
-                        ${cp.emoji || '🎨'} ${cp.name}
+                        ${cp.emoji || 'ðŸŽ¨'} ${cp.name}
                     </button>
                     <button type="button" class="preset-chip-action dup"
                         title="Renombrar preset"
@@ -769,12 +868,12 @@ const AdminController = {
             { key: 'surfaceHover',  label: 'Hover de superficie',    icon: 'ph-hand-pointing',     desc: 'Color que toma una card o superficie al pasar el cursor encima. Crea retroalimentación visual al cliente al explorar el catálogo.' },
             { key: 'interactive',   label: 'Elementos interactivos', icon: 'ph-cursor',            desc: 'Color de íconos activos, indicadores de selección, tabs activos y cualquier elemento que cambia con la interacción del usuario.' },
             // ── SECCIÓN RASTREO — configurables por temporada ──
-            { key: 'trackerBg',        label: '🎯 Tracker — Fondo',       icon: 'ph-package',       desc: 'Color de fondo de la sección "¿Tienes un pedido?". Cámbialo por temporada (ej. dorado en Navidad, verde en verano).' },
-            { key: 'trackerAccent',    label: '🎯 Tracker — Acento',      icon: 'ph-sparkle',       desc: 'Color del borde de luz superior y del botón de rastreo al hacer hover. Normalmente igual al acento principal.' },
-            { key: 'trackerBtnBg',     label: '🎯 Tracker — Fondo botón', icon: 'ph-cursor-click',  desc: 'Fondo del botón "Rastrear" en estado normal (antes del hover). Usa rgba() para transparencia, ej. rgba(255,0,0,0.10).' },
-            { key: 'trackerBtnText',   label: '🎯 Tracker — Texto botón', icon: 'ph-text-aa',       desc: 'Color del texto e ícono dentro del botón de rastreo en estado normal.' },
-            { key: 'trackerLabel',     label: '🎯 Tracker — Etiqueta',    icon: 'ph-tag',           desc: 'Color del texto "¿Tienes un pedido?" que aparece junto al ícono. Suele ser un gris suave.' },
-            { key: 'trackerText',      label: '🎯 Tracker — Texto input', icon: 'ph-keyboard',      desc: 'Color del texto que escribe el cliente en el campo del código de pedido.' },
+            { key: 'trackerBg',        label: 'ðŸŽ¯ Tracker — Fondo',       icon: 'ph-package',       desc: 'Color de fondo de la sección "¿Tienes un pedido?". Cámbialo por temporada (ej. dorado en Navidad, verde en verano).' },
+            { key: 'trackerAccent',    label: 'ðŸŽ¯ Tracker — Acento',      icon: 'ph-sparkle',       desc: 'Color del borde de luz superior y del botón de rastreo al hacer hover. Normalmente igual al acento principal.' },
+            { key: 'trackerBtnBg',     label: 'ðŸŽ¯ Tracker — Fondo botón', icon: 'ph-cursor-click',  desc: 'Fondo del botón "Rastrear" en estado normal (antes del hover). Usa rgba() para transparencia, ej. rgba(255,0,0,0.10).' },
+            { key: 'trackerBtnText',   label: 'ðŸŽ¯ Tracker — Texto botón', icon: 'ph-text-aa',       desc: 'Color del texto e ícono dentro del botón de rastreo en estado normal.' },
+            { key: 'trackerLabel',     label: 'ðŸŽ¯ Tracker — Etiqueta',    icon: 'ph-tag',           desc: 'Color del texto "¿Tienes un pedido?" que aparece junto al ícono. Suele ser un gris suave.' },
+            { key: 'trackerText',      label: 'ðŸŽ¯ Tracker — Texto input', icon: 'ph-keyboard',      desc: 'Color del texto que escribe el cliente en el campo del código de pedido.' },
         ];
         // Campos que admiten rgba (no pueden usar input[type=color])
         const rgbaFields = new Set(['trackerBtnBg','trackerBtnBorder']);
@@ -782,7 +881,7 @@ const AdminController = {
         // Insertar separador antes del primer campo de tracker
         let trackerHeaderAdded = false;
         pickerGrid.innerHTML = fields.map(f => {
-            const savedVal = currentTheme[f.key];
+            const savedVal = this._currentThemeDraft[f.key];
             const isRgbaField = rgbaFields.has(f.key);
             // Valor mostrado: usar lo guardado, o default limpio
             const displayVal = savedVal != null ? savedVal
@@ -940,6 +1039,22 @@ const AdminController = {
         if (/^[0-9A-Fa-f]{6}$/.test(_hex)) {
             r.setProperty('--accent-rgb', `${parseInt(_hex.slice(0,2),16)},${parseInt(_hex.slice(2,4),16)},${parseInt(_hex.slice(4,6),16)}`);
         }
+        // ── Admin custom color overrides ──
+        if (t.sidebarBg)   r.setProperty('--sidebar-bg',   t.sidebarBg);
+        if (t.dashboardBg) r.setProperty('--dashboard-bg', t.dashboardBg);
+        if (t.tableBg)     r.setProperty('--table-bg',     t.tableBg);
+        if (t.formBg)      r.setProperty('--form-bg',      t.formBg);
+        if (t.formBorder)  r.setProperty('--form-border',  t.formBorder);
+        // ── Mode toggle on documentElement ──
+        const _hex2 = (t.bgColor || '#000000').replace('#','');
+        const _lum = /^[0-9A-Fa-f]{6}$/.test(_hex2)
+            ? (0.299*parseInt(_hex2.slice(0,2),16) + 0.587*parseInt(_hex2.slice(2,4),16) + 0.114*parseInt(_hex2.slice(4,6),16)) / 255
+            : 0;
+        document.documentElement.setAttribute('data-theme', _lum > 0.5 ? 'light' : 'dark');
+        // ── Sync localStorage cache so storefront gets the update next visit ──
+        try {
+            localStorage.setItem('fs_cached_theme', JSON.stringify(t));
+        } catch(e) {}
     },
 
     _renderThemePreview() {
@@ -975,6 +1090,11 @@ const AdminController = {
     saveTheme() {
         if (!this.data.system) this.data.system = {};
         this.data.system.theme = { ...this._currentThemeDraft };
+        // Sync to localStorage immediately so the storefront gets the update
+        // without needing to fetch the API on next visit
+        try {
+            localStorage.setItem('fs_cached_theme', JSON.stringify(this._currentThemeDraft));
+        } catch(e) {}
         const btn = document.querySelector('button[onclick*="saveTheme"]');
         AdminUI.setLoading(btn, true, 'Guardando...');
         this.saveData(true, btn);
@@ -985,14 +1105,14 @@ const AdminController = {
         AdminUI.showConfirm(
             'Restaurar Tema',
             '¿Restablecer todos los colores al diseño original de FakeStyle?',
-            () => {
+            async () => {
                 if (!this.data.system) this.data.system = {};
                 this.data.system.theme = { ...this._THEME_DEFAULTS, presetId: 'default' };
                 this._currentThemeDraft = { ...this._THEME_DEFAULTS, presetId: 'default' };
                 this._applyThemeDraftLive();
                 this._renderThemeManager();
-                this.saveData(true);
-                AdminUI.showToast('Tema restaurado al predeterminado.', 'success');
+                const ok = await this.saveData(false);
+                if (ok) AdminUI.showToast('Tema restaurado al predeterminado.', 'success');
             },
             'Restaurar',
             '#FF8C00'
@@ -1004,20 +1124,22 @@ const AdminController = {
         AdminUI.showPromptModal(
             'Nuevo Preset de Tema',
             'Ej: Campaña Verano, Drop Navidad, Rebajas...',
-            (name) => {
+            async (name) => {
                 if (!name || !name.trim()) return;
                 if (!this.data.system) this.data.system = {};
                 if (!this.data.system.customPresets) this.data.system.customPresets = [];
                 const preset = {
                     id: 'custom_' + Date.now(),
                     name: name.trim(),
-                    emoji: '🎨',
+                    emoji: 'ðŸŽ¨',
                     theme: { ...this._currentThemeDraft }
                 };
                 this.data.system.customPresets.push(preset);
-                this.saveData(true);
-                this._renderThemeManager();
-                AdminUI.showToast(`Preset "${name.trim()}" guardado.`, 'success');
+                const ok = await this.saveData(false);
+                if (ok) {
+                    this._renderThemeManager();
+                    AdminUI.showToast(`Preset "${name.trim()}" guardado.`, 'success');
+                }
             }
         );
     },
@@ -1034,23 +1156,27 @@ const AdminController = {
     _deleteCustomPreset(idx) {
         const cp = (this.data.system?.customPresets || [])[idx];
         if (!cp) return;
-        AdminUI.showConfirm(`¿Eliminar preset "${cp.name}"?`, 'Esta acción es permanente.', () => {
+        AdminUI.showConfirm(`¿Eliminar preset "${cp.name}"?`, 'Esta acción es permanente.', async () => {
             this.data.system.customPresets.splice(idx, 1);
-            this.saveData(true);
-            this._renderThemeManager();
-            AdminUI.showToast('Preset eliminado.', 'warning');
+            const ok = await this.saveData(false);
+            if (ok) {
+                this._renderThemeManager();
+                AdminUI.showToast('Preset eliminado.', 'warning');
+            }
         });
     },
 
     _renameCustomPreset(idx) {
         const cp = (this.data.system?.customPresets || [])[idx];
         if (!cp) return;
-        AdminUI.showPromptModal(`Renombrar preset "${cp.name}"`, 'Nuevo nombre...', (name) => {
+        AdminUI.showPromptModal(`Renombrar preset "${cp.name}"`, 'Nuevo nombre...', async (name) => {
             if (!name || !name.trim()) return;
             this.data.system.customPresets[idx].name = name.trim();
-            this.saveData(true);
-            this._renderThemeManager();
-            AdminUI.showToast(`Preset renombrado a "${name.trim()}".`, 'success');
+            const ok = await this.saveData(false);
+            if (ok) {
+                this._renderThemeManager();
+                AdminUI.showToast(`Preset renombrado a "${name.trim()}".`, 'success');
+            }
         });
     },
 
@@ -1058,14 +1184,16 @@ const AdminController = {
         const preset = this._THEME_PRESETS.find(p => p.id === presetId);
         if (!preset) return;
         const theme = preset.theme ? { ...preset.theme } : { ...this._THEME_DEFAULTS };
-        AdminUI.showPromptModal(`Duplicar "${preset.name}"`, 'Nombre para la copia...', (name) => {
+        AdminUI.showPromptModal(`Duplicar "${preset.name}"`, 'Nombre para la copia...', async (name) => {
             if (!name || !name.trim()) return;
             if (!this.data.system) this.data.system = {};
             if (!this.data.system.customPresets) this.data.system.customPresets = [];
-            this.data.system.customPresets.push({ id: 'custom_' + Date.now(), name: name.trim(), emoji: '🎨', theme });
-            this.saveData(true);
-            this._renderThemeManager();
-            AdminUI.showToast(`Preset "${name.trim()}" creado.`, 'success');
+            this.data.system.customPresets.push({ id: 'custom_' + Date.now(), name: name.trim(), emoji: 'ðŸŽ¨', theme });
+            const ok = await this.saveData(false);
+            if (ok) {
+                this._renderThemeManager();
+                AdminUI.showToast(`Preset "${name.trim()}" creado.`, 'success');
+            }
         });
     },
 
@@ -1079,6 +1207,7 @@ const AdminController = {
 
         try {
             const res  = await fetch('api/backup.php?action=list', {
+                credentials: 'include',
                 headers: { 'X-CSRF-Token': this._csrfToken || '' }
             });
             const data = await res.json();
@@ -1122,6 +1251,7 @@ const AdminController = {
                 try {
                     const res  = await fetch('api/backup.php?action=delete', {
                         method: 'POST',
+                        credentials: 'include',
                         headers: {
                             'Content-Type': 'application/json',
                             'X-CSRF-Token': this._csrfToken || ''
@@ -1206,55 +1336,61 @@ const AdminController = {
         const dc = this.data.discountCodes[i];
         if (!dc) return;
         const action = dc.active ? 'desactivar' : 'activar';
-        AdminUI.showConfirm(`¿${action.charAt(0).toUpperCase()+action.slice(1)} código?`, `¿Deseas ${action} el código "${dc.code}"?`, () => {
+        AdminUI.showConfirm(`¿${action.charAt(0).toUpperCase()+action.slice(1)} código?`, `¿Deseas ${action} el código "${dc.code}"?`, async () => {
             dc.active = !dc.active;
-            this.saveData(true); this.renderAll();
-            AdminUI.showToast(`Código "${dc.code}" ${dc.active ? 'activado' : 'desactivado'}.`, dc.active ? 'success' : 'warning');
+            this.renderAll();
+            const ok = await this.saveData(false);
+            if (ok) AdminUI.showToast(`Código "${dc.code}" ${dc.active ? 'activado' : 'desactivado'}.`, dc.active ? 'success' : 'warning');
         });
     },
 
     deleteDiscount(i) {
         const dc = this.data.discountCodes[i];
-        AdminUI.showConfirm(`¿Eliminar código "${dc?.code}"?`, 'Esta acción es permanente y no se puede deshacer.', () => {
+        AdminUI.showConfirm(`¿Eliminar código "${dc?.code}"?`, 'Esta acción es permanente y no se puede deshacer.', async () => {
             this.data.discountCodes.splice(i, 1);
-            this.saveData(true); this.renderAll();
-            AdminUI.showToast('Código de descuento eliminado.', 'warning');
+            this.renderAll();
+            const ok = await this.saveData(false);
+            if (ok) AdminUI.showToast('Código de descuento eliminado.', 'warning');
         });
     },
 
     // ── CRUD DROPS ────────────────────────────────────────────────
     deleteDrop(id) {
-        const p = this.data.products.find(x => x.id === id);
-        AdminUI.showConfirm(`¿Eliminar "${p?.name}"?`, 'Esta acción es permanente. El producto dejará de aparecer en la tienda.', () => {
+        const p = this.data.products.find(x => x.id == id);
+        AdminUI.showConfirm(`¿Eliminar "${p?.name}"?`, 'Esta acción es permanente. El producto dejará de aparecer en la tienda.', async () => {
             this.data.products = this.data.products.filter(p => p.id !== id);
-            this.saveData(true); this.renderAll();
-            AdminUI.showToast('Drop eliminado.', 'warning');
+            this.renderAll();
+            const ok = await this.saveData(false);
+            if (ok) AdminUI.showToast('Drop eliminado.', 'warning');
         }, 'Eliminar', '#FF3333');
     },
 
     deleteCategory(i) {
         const c = this.data.categories[i];
-        AdminUI.showConfirm(`¿Eliminar categoría "${c?.name}"?`, 'Los drops asociados quedarán sin categoría.', () => {
+        AdminUI.showConfirm(`¿Eliminar categoría "${c?.name}"?`, 'Los drops asociados quedarán sin categoría.', async () => {
             this.data.categories.splice(i, 1);
-            this.saveData(true); this.renderAll();
-            AdminUI.showToast('Categoría eliminada.', 'warning');
+            this.renderAll();
+            const ok = await this.saveData(false);
+            if (ok) AdminUI.showToast('Categoría eliminada.', 'warning');
         });
     },
 
     deleteSlider(i) {
-        AdminUI.showConfirm('¿Eliminar slider?', 'Este banner será removido del carrusel de la tienda.', () => {
+        AdminUI.showConfirm('¿Eliminar slider?', 'Este banner será removido del carrusel de la tienda.', async () => {
             this.data.sliders.splice(i, 1);
-            this.saveData(true); this.renderAll();
-            AdminUI.showToast('Slider eliminado.', 'warning');
+            this.renderAll();
+            const ok = await this.saveData(false);
+            if (ok) AdminUI.showToast('Slider eliminado.', 'warning');
         });
     },
 
     // BUG FIX: busca por o.id, no por índice del array
     deleteOrder(orderId) {
-        AdminUI.showConfirm(`¿Eliminar pedido #${orderId}?`, 'Se borrará el registro permanentemente.', () => {
+        AdminUI.showConfirm(`¿Eliminar pedido #${orderId}?`, 'Se borrará el registro permanentemente.', async () => {
             this.data.orders = this.data.orders.filter(o => String(o.id) !== String(orderId));
-            this.saveData(true); this.renderAll();
-            AdminUI.showToast('Pedido eliminado.', 'warning');
+            this.renderAll();
+            const ok = await this.saveData(false);
+            if (ok) AdminUI.showToast('Pedido eliminado.', 'warning');
         });
     },
 
@@ -1262,10 +1398,10 @@ const AdminController = {
         const o = this.data.orders.find(ord => String(ord.id) === String(orderId));
         if (!o) return;
         const p = (this.data.products || []).find(pr => String(pr.id) === String(o.productId));
-        const statusColors = { 'Pendiente':'#FFCC00', 'Preparando':'#FF8C00', 'Enviado':'#00AAFF', 'Entregado':'#00CC66', 'Cancelado':'#FF3333' };
-        const statusIcons  = { 'Pendiente':'⏳', 'Preparando':'📦', 'Enviado':'🚚', 'Entregado':'✅', 'Cancelado':'❌' };
+        const statusColors = window.FS_CONSTANTS?.STATUS_COLORS || { 'Pendiente':'#FFCC00', 'Preparando':'#FF8C00', 'Enviado':'#00AAFF', 'Entregado':'#00CC66', 'Cancelado':'#FF3333' };
+        const statusIcons  = window.FS_CONSTANTS?.STATUS_ICONS || { 'Pendiente':'\u23F3', 'Preparando':'\u{1F4E6}', 'Enviado':'\u{1F69A}', 'Entregado':'\u2705', 'Cancelado':'\u274C' };
         const sc = statusColors[o.status] || '#888';
-        const si = statusIcons[o.status]  || '📦';
+        const si = statusIcons[o.status]  || '\u{1F4E6}';
 
         const row = (label, value, accent = false) =>
             `<div class="odm-row">
@@ -1389,7 +1525,7 @@ const AdminController = {
                 ${row('Total a cobrar', '$' + parseFloat(o.total||0).toFixed(2), '#FF0000')}
                 ${(o.shippingCost > 0)
                     ? row('Costo de envío', '$' + parseFloat(o.shippingCost).toFixed(2) + (o.shippingZone ? ' (Zona ' + o.shippingZone + ')' : ''), '#FFCC00')
-                    : row('Costo de envío', 'GRATIS 🎁', '#00CC66')
+                    : row('Costo de envío', 'GRATIS ðŸŽ', '#00CC66')
                 }
                 ${row('Método de pago', 'Contra entrega', '#00CC66')}
                 ${row('Estado actual', si + ' ' + o.status, sc)}
@@ -1400,8 +1536,8 @@ const AdminController = {
                 <select class="status-select" onchange="AdminController.changeOrderStatus('${o.id}', this.value); AdminUI.showToast('Estado actualizado.','success');"
                         style="border-color:${sc};color:${sc};">
                     <option value="Pendiente"  ${o.status==='Pendiente'?'selected':''}>⏳ Pendiente</option>
-                    <option value="Preparando" ${o.status==='Preparando'?'selected':''}>📦 Preparando</option>
-                    <option value="Enviado"    ${o.status==='Enviado'?'selected':''}>🚚 Enviado</option>
+                    <option value="Preparando" ${o.status==='Preparando'?'selected':''}>\u{1F4E6} Preparando</option>
+                    <option value="Enviado"    ${o.status==='Enviado'?'selected':''}>\u{1F69A} Enviado</option>
                     <option value="Entregado"  ${o.status==='Entregado'?'selected':''}>✅ Entregado</option>
                     <option value="Cancelado"  ${o.status==='Cancelado'?'selected':''}>❌ Cancelado</option>
                 </select>
@@ -1411,9 +1547,9 @@ const AdminController = {
     },
 
     // BUG FIX: busca por o.id, no por índice
-    changeOrderStatus(orderId, status) {
+    async changeOrderStatus(orderId, status) {
         const order = this.data.orders.find(o => String(o.id) === String(orderId));
-        if (order) { order.status = status; this.saveData(true); AdminUI.showToast(`Pedido #${orderId} actualizado a "${status}".`, 'success'); }
+        if (order) { order.status = status; const ok = await this.saveData(false); if (ok) AdminUI.showToast(`Pedido #${orderId} actualizado a "${status}".`, 'success'); }
     },
 
     generateBackup() {
@@ -1467,7 +1603,7 @@ const AdminController = {
         if (!file) return;
 
         AdminUI.showConfirm(
-            '⚠️ Restaurar Base de Datos MySQL',
+            'âš ️ Restaurar Base de Datos MySQL',
             `Se restaurará la base de datos con:\n"${file.name}"\n\nEsta acción sobreescribe los datos actuales y NO se puede deshacer.`,
             async () => {
                 const btn = document.querySelector('#view-backup .btn-primary[onclick*="backup-file"]');
@@ -1479,6 +1615,7 @@ const AdminController = {
                 try {
                     const res  = await fetch('api/backup.php?action=restore', {
                         method: 'POST',
+                        credentials: 'include',
                         headers: { 'X-CSRF-Token': this._csrfToken || '' },
                         body: formData
                     });
@@ -1729,7 +1866,7 @@ const AdminController = {
         if (imgPWrap) imgPWrap.style.display = 'none';
 
         if (id) {
-            const p = this.data.products.find(x => x.id === id);
+            const p = this.data.products.find(x => x.id == id);
             if (p) {
                 document.getElementById('drop-id').value           = p.id;
                 document.getElementById('drop-name').value         = p.name;
@@ -1891,7 +2028,7 @@ const AdminController = {
     // ══════════════════════════════════════════════════════════════
     async loadAnalytics() {
         try {
-            const res  = await fetch('api/analytics.php?action=stats');
+            const res  = await fetch('api/analytics.php?action=stats', { credentials: 'include' });
             const json = await res.json();
             if (!json.success) return;
             const an = json.analytics || {};
@@ -2004,7 +2141,7 @@ const AdminController = {
     // ══════════════════════════════════════════════════════════════
     async loadPerfStats() {
         try {
-            const res = await fetch('api/analytics.php?action=perfStats');
+            const res = await fetch('api/analytics.php?action=perfStats', { credentials: 'include' });
             const json = await res.json();
             if (!json.success) return;
             const a = json.averages;
@@ -2154,9 +2291,9 @@ const AdminController = {
 
     applyPushPreset(type) {
         const presets = {
-            newdrop:   { title: '🔥 ¡Nuevo Drop disponible!', body: 'Acaba de llegar un nuevo drop al catálogo. ¡Entra antes que se agote!' },
-            discount:  { title: '🏷️ Descuento Especial', body: 'Tenemos un código de descuento exclusivo para ti. ¡Úsalo antes de que expire!' },
-            lastunits: { title: '⚠️ ¡Últimas Unidades!', body: 'Quedan muy pocas unidades de este drop. ¡Apúrate antes de que se acabe!' },
+            newdrop:   { title: 'ðŸ”¥ ¡Nuevo Drop disponible!', body: 'Acaba de llegar un nuevo drop al catálogo. ¡Entra antes que se agote!' },
+            discount:  { title: 'ðŸ·️ Descuento Especial', body: 'Tenemos un código de descuento exclusivo para ti. ¡Úsalo antes de que expire!' },
+            lastunits: { title: 'âš ️ ¡Últimas Unidades!', body: 'Quedan muy pocas unidades de este drop. ¡Apúrate antes de que se acabe!' },
             restock:   { title: '✅ ¡Volvió al stock!', body: 'El drop que te gustó está disponible nuevamente. ¡No te lo pierdas esta vez!' },
         };
         const p = presets[type];
@@ -2196,12 +2333,13 @@ const AdminController = {
         try {
             const res  = await fetch('api/push.php?action=notify', {
                 method: 'POST',
+                credentials: 'include',
                 headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': AdminController._csrfToken || '' },
                 body: JSON.stringify({ title, body, url }),
             });
             const json = await res.json();
             if (json.success) {
-                AdminUI.showToast(`✓ Enviado a ${json.sent} suscriptores.${json.failed?' '+json.failed+' fallidos.':''}`, 'success');
+                AdminUI.showToast(`✔ Enviado a ${json.sent} suscriptores.${json.failed?' '+json.failed+' fallidos.':''}`, 'success');
                 this.loadPushStats();
             } else {
                 AdminUI.showAlert('Error', json.message || 'No se pudo enviar.', 'error');
@@ -2256,18 +2394,22 @@ const AdminController = {
             if (isNaN(dropData.price) || dropData.price <= 0) { resetBtn(); AdminUI.showAlert('Precio inválido', 'Ingresa un precio válido mayor que 0.', 'warning'); return; }
             if (isNaN(dropData.stock) || dropData.stock < 0) { resetBtn(); AdminUI.showAlert('Stock inválido', 'Ingresa un stock válido (0 o más).', 'warning'); return; }
             if (idStr) {
-                const idx = this.data.products.findIndex(x => x.id === dropData.id);
+                const idx = this.data.products.findIndex(x => x.id == dropData.id);
                 if (idx !== -1) this.data.products[idx] = dropData;
                 else this.data.products.push(dropData);
             } else {
                 this.data.products.push(dropData);
             }
-            this.saveData(true, submitBtn); this.renderAll(); AdminUI.closeModal('drop-modal');
-            AdminUI.showToast(idStr ? 'Drop actualizado.' : 'Drop creado.', 'success');
+            const ok = await this.saveData(false, submitBtn);
+            if (ok) {
+                this.renderAll();
+                AdminUI.closeModal('drop-modal');
+                AdminUI.showToast(idStr ? 'Drop actualizado.' : 'Drop creado.', 'success');
+            }
         });
 
         // Category form
-        document.getElementById('category-form').addEventListener('submit', (e) => {
+        document.getElementById('category-form').addEventListener('submit', async (e) => {
             e.preventDefault();
             const submitBtn = e.target.querySelector('button[type="submit"]');
             AdminUI.setLoading(submitBtn, true, 'Guardando...');
@@ -2287,12 +2429,16 @@ const AdminController = {
                 }
                 this.data.categories.push({ name: newName, status });
             }
-            this.saveData(true, submitBtn); this.renderAll(); AdminUI.closeModal('category-modal');
-            AdminUI.showToast(oldName ? 'Categoría actualizada.' : 'Categoría creada.', 'success');
+            const ok = await this.saveData(false, submitBtn);
+            if (ok) {
+                this.renderAll();
+                AdminUI.closeModal('category-modal');
+                AdminUI.showToast(oldName ? 'Categoría actualizada.' : 'Categoría creada.', 'success');
+            }
         });
 
         // Discount form
-        document.getElementById('discount-form').addEventListener('submit', (e) => {
+        document.getElementById('discount-form').addEventListener('submit', async (e) => {
             e.preventDefault();
             const submitBtn = e.target.querySelector('button[type="submit"]');
             AdminUI.setLoading(submitBtn, true, 'Guardando...');
@@ -2304,24 +2450,22 @@ const AdminController = {
             const campaign = document.getElementById('discount-campaign').value.trim();
             const active   = document.getElementById('discount-active').checked;
 
-            if (!code || isNaN(pct) || pct < 1 || pct > 100) {
-                AdminUI.showAlert('Datos inválidos', 'Verifica el código y el porcentaje (1-100).', 'warning');
-                AdminUI.setLoading(submitBtn, false); return;
-            }
-
             if (idxStr !== '') {
                 const idx = parseInt(idxStr);
                 this.data.discountCodes[idx] = Object.assign(this.data.discountCodes[idx], { code, percentage: pct, expiresAt: expires, maxUses, campaign, active });
-                AdminUI.showToast(`Código "${code}" actualizado.`, 'success');
             } else {
                 if (this.data.discountCodes.find(c => c.code === code)) {
                     AdminUI.showAlert('Duplicado', `El código "${code}" ya existe.`, 'warning');
                     AdminUI.setLoading(submitBtn, false); return;
                 }
                 this.data.discountCodes.push({ code, percentage: pct, expiresAt: expires, maxUses, usedCount: 0, campaign, active });
-                AdminUI.showToast(`Código "${code}" creado.`, 'success');
             }
-            this.saveData(true, submitBtn); this.renderAll(); AdminUI.closeModal('discount-modal');
+            const ok = await this.saveData(false, submitBtn);
+            if (ok) {
+                this.renderAll();
+                AdminUI.closeModal('discount-modal');
+                AdminUI.showToast(idxStr ? `Código "${code}" actualizado.` : `Código "${code}" creado.`, 'success');
+            }
         });
 
         // Slider form — maneja tanto CREAR como EDITAR
@@ -2358,16 +2502,19 @@ const AdminController = {
 
             if (isEdit) {
                 this.data.sliders[idx] = sliderData;
-                AdminUI.showToast('Slider actualizado correctamente.', 'success');
             } else {
                 this.data.sliders.push(sliderData);
-                AdminUI.showToast('Slider creado. Usa "Estilo" para personalizarlo.', 'success');
             }
-            this.saveData(true, submitBtn); this.renderAll(); AdminUI.closeModal('slider-modal');
+            const ok = await this.saveData(false, submitBtn);
+            if (ok) {
+                this.renderAll();
+                AdminUI.closeModal('slider-modal');
+                AdminUI.showToast(isEdit ? 'Slider actualizado correctamente.' : 'Slider creado. Usa "Estilo" para personalizarlo.', 'success');
+            }
         });
 
         // Slider style form
-        document.getElementById('slider-style-form').addEventListener('submit', (e) => {
+        document.getElementById('slider-style-form').addEventListener('submit', async (e) => {
             e.preventDefault();
             const submitBtn = e.target.querySelector('button[type="submit"]');
             const idx = parseInt(document.getElementById('slider-style-index').value);
@@ -2386,8 +2533,12 @@ const AdminController = {
                 textShadow: document.getElementById('ss-shadow').checked ? '2px 2px 8px rgba(0,0,0,0.9)' : 'none',
                 lineHeight: document.getElementById('ss-line-height').value
             };
-            this.saveData(true, submitBtn); this.renderAll(); AdminUI.closeModal('slider-style-modal');
-            AdminUI.showToast('Estilo de slider guardado.', 'success');
+            const ok = await this.saveData(false, submitBtn);
+            if (ok) {
+                this.renderAll();
+                AdminUI.closeModal('slider-style-modal');
+                AdminUI.showToast('Estilo de slider guardado.', 'success');
+            }
         });
 
         // Preview en tiempo real

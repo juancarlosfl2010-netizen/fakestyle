@@ -8,8 +8,10 @@
 // negocio — el contenido del correo es idéntico al PHP original,
 // solo cambia el transporte porque Vercel no tiene sendmail local.
 // ═══════════════════════════════════════════════════════════════
-const SITE_NAME = process.env.SITE_NAME ?? 'FakeStyle Admin';
-const OWNER_EMAIL = process.env.OWNER_EMAIL ?? 'fakestyle2026@outlook.com';
+import { esc } from './render';
+import { DEFAULT_SITE_NAME, DEFAULT_OWNER_EMAIL } from './constants';
+const SITE_NAME = process.env.SITE_NAME ?? DEFAULT_SITE_NAME;
+const OWNER_EMAIL = process.env.OWNER_EMAIL ?? DEFAULT_OWNER_EMAIL;
 
 export async function sendRecoveryEmail(
   toEmail: string,
@@ -46,13 +48,13 @@ Si no solicitaste esto, ignora este correo.
 <h1 style='color:#fff;font-size:1.8rem;letter-spacing:2px;margin:0'>FakeStyle.</h1></div>
 <div style='padding:2rem'>
 <h2 style='color:#e8e8e8;font-size:1rem;margin-bottom:1rem'>Recuperación de contraseña</h2>
-<p style='color:#888;font-size:0.9rem;line-height:1.6;margin-bottom:1.5rem'>Hola <strong style='color:#e8e8e8'>${username}</strong>, se solicitó un token de recuperación para tu cuenta.</p>
+<p style='color:#888;font-size:0.9rem;line-height:1.6;margin-bottom:1.5rem'>Hola <strong style='color:#e8e8e8'>${esc(username)}</strong>, se solicitó un token de recuperación para tu cuenta.</p>
 <div style='background:#0a0a0a;border:1px dashed #2a2a2a;border-radius:8px;padding:1.5rem;text-align:center;margin-bottom:1.5rem'>
 <p style='color:#666;font-size:0.7rem;text-transform:uppercase;letter-spacing:2px;margin-bottom:0.5rem'>Tu token</p>
-<code style='font-family:monospace;font-size:1.1rem;color:#FF0000;letter-spacing:2px;word-break:break-all'>${token}</code>
+<code style='font-family:monospace;font-size:1.1rem;color:#FF0000;letter-spacing:2px;word-break:break-all'>${esc(token)}</code>
 </div>
 <p style='color:#666;font-size:0.8rem;margin-bottom:1.5rem'>Ingresa este token en el formulario de recuperación. <strong style='color:#888'>Expira en 1 hora.</strong></p>
-<a href='${resetUrl}' style='display:inline-block;background:#FF0000;color:#fff;padding:0.85rem 2rem;border-radius:6px;text-decoration:none;font-weight:700;font-size:0.85rem;text-transform:uppercase;letter-spacing:1px'>Ir al Login</a>
+<a href='${esc(resetUrl)}' style='display:inline-block;background:#FF0000;color:#fff;padding:0.85rem 2rem;border-radius:6px;text-decoration:none;font-weight:700;font-size:0.85rem;text-transform:uppercase;letter-spacing:1px'>Ir al Login</a>
 </div>
 <div style='padding:1rem 2rem;border-top:1px solid #1e1e1e;text-align:center'>
 <p style='color:#333;font-size:0.75rem'>Si no solicitaste esto, ignora este correo.</p>
@@ -61,7 +63,7 @@ Si no solicitaste esto, ignora este correo.
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
     console.warn(
-      `[FakeStyle Recovery] RESEND_API_KEY no configurada — token para '${username}' NO enviado por correo. Token: ${token}`
+      `[FakeStyle Recovery] RESEND_API_KEY no configurada — token para '${username}' NO enviado por correo.`
     );
     return false;
   }

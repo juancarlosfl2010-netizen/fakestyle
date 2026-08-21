@@ -151,6 +151,12 @@
   --glass-border: rgba(255,255,255,0.06);
   --glass-blur:   20px;
 
+  /* Gray scale (muted/dim values not covered by text-secondary) */
+  --text-muted:  #666666;
+  --text-dim:    #333333;
+  --text-soft:   #cccccc;
+  --text-bright: #eeeeee;
+
   /* Status colors */
   --status-pending:   #FFCC00;
   --status-confirmed: #00CC66;
@@ -170,7 +176,291 @@
   /* Splash (configurable via admin) */
   --fs-splash-bg:     #000000;
   --fs-splash-accent: #FF0000;
+
+  /* Component-specific Dark Mode overrides */
+  --search-bg:        transparent;
+  --search-border:    rgba(128,128,128,0.3);
+  --search-border-focus: var(--text-color);
+  --search-placeholder: rgba(128,128,128,0.5);
+  --search-icon:      var(--text-secondary);
+  --search-icon-focus: var(--text-color);
+
+  --cart-bg:          rgba(128,128,128,0.06);
+  --cart-border:      rgba(128,128,128,0.12);
+  --cart-hover-bg:    rgba(128,128,128,0.1);
+  --cart-hover-border: rgba(128,128,128,0.22);
+  --cart-text:        var(--text-color);
+  --cart-has-items-bg: rgba(220,0,0,0.12);
+  --cart-has-items-border: rgba(220,0,0,0.35);
+  --cart-has-items-text: var(--accent-color);
+
+  --slider-overlay:   rgba(0,0,0,0.6);
+
+  --hero-cta-ghost-bg:     rgba(255,255,255,0.07);
+  --hero-cta-ghost-border: rgba(255,255,255,0.18);
+  --hero-cta-ghost-color:  rgba(255,255,255,0.85);
+  --hero-cta-ghost-hover-bg: rgba(255,255,255,0.13);
+  --hero-cta-ghost-hover-border: rgba(255,255,255,0.32);
+  --hero-cta-ghost-hover-color: #fff;
+
+  --filter-btn-bg:        var(--surface-color);
+  --filter-btn-border:    var(--border-subtle);
+  --filter-btn-hover-border: rgba(var(--accent-rgb,255,0,0),0.25);
+  --filter-btn-active-bg: rgba(var(--accent-rgb,255,0,0),0.09);
+
+  --sort-bg:             var(--surface-color);
+  --sort-border:         var(--border-subtle);
+  --sort-arrow:          #444;
+
+  --catalog-header-border: var(--border-subtle);
+
+  --modal-overlay:       rgba(0,0,0,0.6);
+  --modal-close-bg:      rgba(0,0,0,0.6);
+  --modal-close-border:  var(--border-subtle);
+  --modal-close-color:   var(--text-secondary);
+
+  --card-badge-bg:       var(--surface-color);
+  --card-badge-color:    var(--text-color);
+  --card-badge-border:   var(--border-color);
+  --card-badge-sold-out-bg: var(--bg-color);
+  --card-badge-sold-out-color: var(--text-secondary);
+  --card-badge-sold-out-border: var(--border-color);
+
+  --pg-btn-bg:           var(--surface-color);
+  --pg-btn-border:       var(--border-subtle);
+  --pg-btn-color:        var(--text-secondary);
+  --pg-btn-hover-bg:     rgba(var(--accent-rgb,255,0,0),0.06);
+  --pg-btn-hover-border: rgba(var(--accent-rgb,255,0,0),0.25);
+
+  --qv-modal-bg:         var(--modal-bg);
+  --qv-modal-info-bg:    var(--modal-bg);
+  --qv-input-bg:         var(--surface-color);
+  --qv-input-border:     var(--border-color);
+  --qv-input-focus-bg:   rgba(var(--accent-rgb,255,0,0),0.05);
+  --qv-label-color:      #888;
+  --qv-label-focus-color: var(--accent-color);
+
+  --phone-input-bg:      var(--surface-color);
+  --phone-input-border:  var(--border-color);
+  --phone-flag-border:   var(--border-subtle);
+
+  --discount-block-bg:   var(--surface-color);
+  --discount-block-border: var(--border-subtle);
+  --discount-header-border: var(--border-subtle);
+
+  --color-chip-bg:       var(--surface-color);
+  --color-chip-border:   var(--border-subtle);
+  --color-chip-color:    var(--text-secondary);
+  --color-chip-hover-bg: var(--surface-hover);
+  --color-chip-hover-border: var(--border-color);
+  --color-chip-hover-color: var(--text-color);
+  --color-chip-active-border: var(--accent-color);
+
+  --footer-border:       rgba(255,255,255,0.04);
+  --footer-divider:      rgba(255,255,255,0.04);
+  --social-link-border:  var(--border-subtle);
+  --social-link-bg:      transparent;
+  --social-link-hover-bg: var(--surface-color);
+  --social-link-hover-border: var(--border-color);
+  --social-link-color:   var(--text-secondary);
+
+  --footer-link-border:  transparent;
+  --footer-link-hover-bg: var(--surface-color);
+  --footer-link-hover-border: var(--border-subtle);
+
+  --admin-link-color:    var(--border-color);
+  --admin-link-hover-color: var(--text-secondary);
+
+  --dev-brand-filter:    brightness(0.88);
+  --dev-brand-hover-filter: brightness(1);
+
+  --tooltip-bg:          #111111;
+  --tooltip-color:       #FFFFFF;
+  --tooltip-shadow:      0 2px 12px rgba(0,0,0,0.4);
+
+  --fs-modal-bg:         var(--modal-bg);
+  --fs-modal-header-bg:  var(--bg-secondary);
+  --fs-modal-header-border: var(--border-subtle);
+  --fs-modal-body-color: var(--text-secondary);
+  --fs-modal-footer-bg:  var(--footer-bg);
+  --fs-modal-footer-border: var(--border-subtle);
+  --fs-modal-date-color: var(--border-color);
+  --fs-modal-section-title-color: #777;
+  --fs-modal-list-color: var(--text-secondary);
+  --fs-modal-list-icon-color: #00CC66;
+  --fs-btn-primary-bg:   var(--accent-color);
+  --fs-btn-primary-hover: #CC0000;
+  --fs-btn-secondary-bg: var(--surface-color);
+  --fs-btn-secondary-color: var(--text-secondary);
+  --fs-btn-secondary-border: var(--border-subtle);
+  --fs-btn-secondary-hover-border: var(--border-color);
+  --fs-btn-secondary-hover-color: var(--text-color);
+
+  --bs-backdrop-bg:      rgba(0,0,0,0.75);
+
+  --skeleton-bg:         linear-gradient(90deg, rgba(255,255,255,0.04) 25%, rgba(255,255,255,0.09) 50%, rgba(255,255,255,0.04) 75%);
 }
+
+/* ── 1B. LIGHT MODE DESIGN TOKENS ───────────────────────────────── */
+[data-theme="light"] {
+  color-scheme: light;
+  --bg-color:       #FFFFFF;
+  --bg-secondary:   #F5F5F5;
+  --text-color:     #0A0A0A;
+  --text-secondary: #555555;
+  --surface-color:  #EFEFEF;
+  --surface-hover:  #E5E5E5;
+  --card-bg:        #F8F8F8;
+  --modal-bg:       #FFFFFF;
+  --navbar-bg:      rgba(255, 255, 255, 0.92);
+  --footer-bg:      #F0F0F0;
+  --surface-0:      #FFFFFF;
+  --surface-1:      #F8F8F8;
+  --surface-2:      #F0F0F0;
+  --surface-3:      #E8E8E8;
+  --surface-4:      #E0E0E0;
+  --border-color:   #DDDDDD;
+  --border-subtle:  #E8E8E8;
+  --glass-bg:     rgba(255, 255, 255, 0.85);
+  --glass-border: rgba(0, 0, 0, 0.08);
+  --shadow-xs:        0 1px 2px rgba(0,0,0,0.06);
+  --shadow-sm:        0 2px 8px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.05);
+  --shadow-md:        0 4px 16px rgba(0,0,0,0.1), 0 2px 4px rgba(0,0,0,0.06);
+  --shadow-lg:        0 8px 32px rgba(0,0,0,0.12), 0 4px 8px rgba(0,0,0,0.08);
+  --accent-dim:     rgba(255,0,0,0.06);
+  --accent-glow:    rgba(255,0,0,0.12);
+  --accent-border:  rgba(255,0,0,0.16);
+  --shadow-accent:  0 0 0 1px rgba(255,0,0,0.1), 0 4px 16px rgba(255,0,0,0.1);
+  --text-muted:  #888888;
+  --text-dim:    #555555;
+  --text-soft:   #bbbbbb;
+  --text-bright: #dddddd;
+  --fs-tracker-bg:         #F5F5F5;
+  --fs-tracker-label:      #666666;
+  --fs-tracker-text:       #0A0A0A;
+
+  /* Component-specific Light Mode overrides */
+  --search-bg:        transparent;
+  --search-border:    rgba(0, 0, 0, 0.15);
+  --search-border-focus: var(--text-color);
+  --search-placeholder: rgba(0, 0, 0, 0.35);
+  --search-icon:      var(--text-secondary);
+  --search-icon-focus: var(--text-color);
+
+  --cart-bg:          rgba(0, 0, 0, 0.04);
+  --cart-border:      rgba(0, 0, 0, 0.08);
+  --cart-hover-bg:    rgba(0, 0, 0, 0.06);
+  --cart-hover-border: rgba(0, 0, 0, 0.12);
+  --cart-text:        var(--text-color);
+  --cart-has-items-bg: rgba(255, 0, 0, 0.08);
+  --cart-has-items-border: rgba(255, 0, 0, 0.2);
+  --cart-has-items-text: var(--accent-color);
+
+  --slider-overlay:   rgba(0, 0, 0, 0.4);
+
+  --hero-cta-ghost-bg:     rgba(0, 0, 0, 0.04);
+  --hero-cta-ghost-border: rgba(0, 0, 0, 0.1);
+  --hero-cta-ghost-color:  rgba(0, 0, 0, 0.7);
+  --hero-cta-ghost-hover-bg: rgba(0, 0, 0, 0.06);
+  --hero-cta-ghost-hover-border: rgba(0, 0, 0, 0.15);
+  --hero-cta-ghost-hover-color: var(--text-color);
+
+  --filter-btn-bg:        var(--surface-color);
+  --filter-btn-border:    var(--border-subtle);
+  --filter-btn-hover-border: rgba(var(--accent-rgb, 255, 0, 0), 0.25);
+  --filter-btn-active-bg: rgba(var(--accent-rgb, 255, 0, 0), 0.09);
+
+  --sort-bg:             var(--surface-color);
+  --sort-border:         var(--border-subtle);
+  --sort-arrow:          rgba(0, 0, 0, 0.3);
+
+  --catalog-header-border: var(--border-subtle);
+
+  --modal-overlay:       rgba(0, 0, 0, 0.6);
+  --modal-close-bg:      rgba(0, 0, 0, 0.04);
+  --modal-close-border:  var(--border-subtle);
+  --modal-close-color:   var(--text-secondary);
+
+  --card-badge-bg:       var(--surface-color);
+  --card-badge-color:    var(--text-color);
+  --card-badge-border:   var(--border-color);
+  --card-badge-sold-out-bg: var(--bg-color);
+  --card-badge-sold-out-color: var(--text-secondary);
+  --card-badge-sold-out-border: var(--border-color);
+
+  --pg-btn-bg:           var(--surface-color);
+  --pg-btn-border:       var(--border-subtle);
+  --pg-btn-color:        var(--text-secondary);
+  --pg-btn-hover-bg:     rgba(var(--accent-rgb, 255, 0, 0), 0.06);
+  --pg-btn-hover-border: rgba(var(--accent-rgb, 255, 0, 0), 0.25);
+
+  --qv-modal-bg:         var(--modal-bg);
+  --qv-modal-info-bg:    var(--modal-bg);
+  --qv-input-bg:         var(--surface-color);
+  --qv-input-border:     var(--border-color);
+  --qv-input-focus-bg:   rgba(var(--accent-rgb, 255, 0, 0), 0.05);
+  --qv-label-color:      #888888;
+  --qv-label-focus-color: var(--accent-color);
+
+  --phone-input-bg:      var(--surface-color);
+  --phone-input-border:  var(--border-color);
+  --phone-flag-border:   var(--border-subtle);
+
+  --discount-block-bg:   var(--surface-color);
+  --discount-block-border: var(--border-subtle);
+  --discount-header-border: var(--border-subtle);
+
+  --color-chip-bg:       var(--surface-color);
+  --color-chip-border:   var(--border-subtle);
+  --color-chip-color:    var(--text-secondary);
+  --color-chip-hover-bg: var(--surface-hover);
+  --color-chip-hover-border: var(--border-color);
+  --color-chip-hover-color: var(--text-color);
+  --color-chip-active-border: var(--accent-color);
+
+  --footer-border:       rgba(0, 0, 0, 0.06);
+  --footer-divider:      rgba(0, 0, 0, 0.04);
+  --social-link-border:  var(--border-subtle);
+  --social-link-bg:      transparent;
+  --social-link-hover-bg: var(--surface-color);
+  --social-link-hover-border: var(--border-color);
+  --social-link-color:   var(--text-secondary);
+
+  --footer-link-border:  transparent;
+  --footer-link-hover-bg: var(--surface-color);
+  --footer-link-hover-border: var(--border-subtle);
+
+  --admin-link-color:    var(--border-color);
+  --admin-link-hover-color: var(--text-secondary);
+
+  --dev-brand-filter:    brightness(0.92);
+  --dev-brand-hover-filter: brightness(1);
+
+  --tooltip-bg:          #FFFFFF;
+  --tooltip-color:       #111111;
+  --tooltip-shadow:      0 2px 12px rgba(0,0,0,0.15);
+
+  --fs-modal-bg:         var(--modal-bg);
+  --fs-modal-header-bg:  var(--bg-secondary);
+  --fs-modal-header-border: var(--border-subtle);
+  --fs-modal-body-color: var(--text-secondary);
+  --fs-modal-footer-bg:  var(--footer-bg);
+  --fs-modal-footer-border: var(--border-subtle);
+  --fs-modal-date-color: var(--border-color);
+  --fs-modal-section-title-color: #777777;
+  --fs-modal-list-color: var(--text-secondary);
+  --fs-modal-list-icon-color: #00CC66;
+  --fs-btn-primary-bg:   var(--accent-color);
+  --fs-btn-primary-hover: #CC0000;
+  --fs-btn-secondary-bg: var(--surface-color);
+  --fs-btn-secondary-color: var(--text-secondary);
+  --fs-btn-secondary-border: var(--border-subtle);
+  --fs-btn-secondary-hover-border: var(--border-color);
+  --fs-btn-secondary-hover-color: var(--text-color);
+
+  --bs-backdrop-bg:      rgba(0, 0, 0, 0.55);
+
+  --skeleton-bg:         linear-gradient(90deg, rgba(0,0,0,0.04) 25%, rgba(0,0,0,0.09) 50%, rgba(0,0,0,0.04) 75%);
 
 /* ── 2. RESET ────────────────────────────────────────────────────── */
 *, *::before, *::after {
@@ -195,6 +485,8 @@ body {
   font-size: var(--fs-body);
   line-height: 1.65;
   overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: auto;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;

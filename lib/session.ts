@@ -16,6 +16,7 @@
 import { sealData, unsealData } from 'iron-session';
 import * as cookie from 'cookie';
 import type { IncomingMessage, ServerResponse } from 'http';
+import { SESSION_COOKIE_NAME, SESSION_TTL_SECONDS } from './constants';
 export { randomToken } from './security';
 
 export interface FsSessionData {
@@ -31,8 +32,8 @@ export interface FsSessionData {
   analytics?: Record<string, number>;
 }
 
-const COOKIE_NAME = 'fs_session';
-const TTL_SECONDS = 60 * 60 * 24 * 7; // 7 días, igual de holgado que la sesión PHP por defecto
+const COOKIE_NAME = SESSION_COOKIE_NAME;
+const TTL_SECONDS = SESSION_TTL_SECONDS; // 7 días, igual de holgado que la sesión PHP por defecto
 
 function getPassword(): string {
   const pwd = process.env.SESSION_PASSWORD;

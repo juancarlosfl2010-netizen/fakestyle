@@ -11,6 +11,7 @@ import { readSession, writeSession } from '../lib/session';
 import { setCorsHeaders, sendJson, readJsonBody } from '../lib/cors';
 import { stripTags } from '../lib/render';
 import { timingSafeEqual } from '../lib/security';
+import { DEFAULT_ORDER_STATUS, ORDER_MAX_PER_HOUR, ORDER_WINDOW_MS, SHIPPING_MAX_COST } from '../lib/constants';
 
 export default async function handler(req: IncomingMessage, res: ServerResponse) {
   setCorsHeaders(req, res);
@@ -43,8 +44,8 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
   const rateKey = crypto.createHash('md5').update(ip).digest('hex');
   const now = Date.now();
   const rateStore = session.rate_order ?? {};
-  const rateList = (rateStore[rateKey] ?? []).filter((t) => now - t < 3600_000);
-  if (rateList.length >= 15) {
+  const rateList = (rateStore[rateKey] ?? []).filter((t) => now - t < ORDER_WINDOW_MS);
+  if (rateList.length >= ORDER_MAX_PER_HOUR) {
     sendJson(res, 429, { success: false, message: 'Demasiados pedidos. Intenta más tarde.' });
     return;
   }
@@ -62,7 +63,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
   const discountCode = stripTags((input.discountCode ?? '').toString().trim());
   let discountPct = Math.max(0, Math.min(100, parseInt(input.discountPct ?? 0, 10) || 0));
   const discountSaved = Math.max(0, Number(input.discountSaved ?? 0));
-  const shippingCost = Math.max(0, Math.min(10.0, round2(Number(input.shippingCost ?? 0))));
+  const shippingCost = Math.max(0, Math.min(SHIPPING_MAX_COST, round2(Number(input.shippingCost ?? 0))));
   const shippingZone = stripTags((input.shippingZone ?? '').toString().trim());
 
   let itemsArray: Array<{ productId: number; name: string; size: string; color: string; qty: number; unitPrice: number }> | null = null;
@@ -190,7 +191,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
         newOrder.color,
         newOrder.quantity,
         newOrder.date,
-        'Pendiente',
+        DEFAULT_ORDER_STATUS,
         serverTotal,
         shippingCost,
         newOrder.shippingZone,

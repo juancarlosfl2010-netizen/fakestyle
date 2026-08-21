@@ -28,21 +28,24 @@
      Only manages CUSTOM drawers (cart panel, etc.)
      Bootstrap modals are handled by Bootstrap 5 itself.
   ───────────────────────────────────────── */
+  let _drawerLockCount = 0;
+
   const FakestyleUI = {
     openDrawer(drawerId) {
       const drawer = document.getElementById(drawerId);
       if (!drawer) return;
-      document.body.style.overflow = 'hidden';
+      _drawerLockCount++;
+      if (_drawerLockCount === 1) document.body.style.overflow = 'hidden';
       overlay.style.background = 'rgba(0,0,0,0.55)';
       overlay.style.pointerEvents = 'auto';
       drawer.classList.add('is-opened');
     },
 
     closeAllDrawers() {
+      _drawerLockCount = 0;
       document.body.style.overflow = '';
       overlay.style.background = 'rgba(0,0,0,0)';
       overlay.style.pointerEvents = 'none';
-      // Close only CUSTOM drawers — not Bootstrap modals
       document.querySelectorAll('.premium-drawer, .fs-custom-drawer').forEach(el => {
         el.classList.remove('is-opened');
       });

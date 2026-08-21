@@ -1,4 +1,4 @@
-// ═══════════════════════════════════════════════════════════════
+﻿// ═══════════════════════════════════════════════════════════════
 // FakeStyle | app.js — v4 AUDITADO + ENVÍOS + MODAL MEJORADO
 // NUEVAS FUNCIONALIDADES v4:
 //   - Sistema de envíos por departamento/municipio (SHIPPING_CONFIG)
@@ -203,7 +203,7 @@ const FSModal = {
     },
     alert(title, msg, type = 'info', onAccept = null) {
         this._init();
-        const icons = { success: '✅', error: '❌', warning: '⚠️', info: 'ℹ️' };
+        const icons = { success: '✅', error: '❌', warning: 'âš ️', info: 'ℹ️' };
         this._el.icon.innerHTML = icons[type] || icons.info;
         this._el.title.innerText = title;
         this._el.msg.innerText = msg;
@@ -216,7 +216,7 @@ const FSModal = {
     },
     confirm(title, msg, onConfirm, confirmLabel = 'Confirmar', confirmColor = '#FF3333') {
         this._init();
-        this._el.icon.innerHTML = '⚠️';
+        this._el.icon.innerHTML = 'âš ️';
         this._el.title.innerText = title;
         this._el.msg.innerText = msg;
         this._el.actions.innerHTML = `
@@ -251,7 +251,7 @@ const FSModal = {
             '<div style="font-size:1.3rem;flex-shrink:0;">' + (pushGranted ? '🔔' : '🔕') + '</div>' +
             '<div style="flex:1;text-align:left;">' +
             '<div style="font-size:0.8rem;font-weight:700;color:' + (pushGranted ? '#00CC66' : 'var(--text-secondary)') + ';margin-bottom:0.15rem;">' +
-            (pushGranted ? '¡Notificaciones activas! ✓' : 'Activa alertas de drops') +
+            (pushGranted ? '¡Notificaciones activas! ✔' : 'Activa alertas de drops') +
             '</div>' +
             '<div style="font-size:0.73rem;color:var(--text-secondary);line-height:1.4;">' +
             (pushGranted
@@ -356,7 +356,7 @@ const FSModal = {
                     banner.innerHTML =
                         '<div style="font-size:1.3rem;flex-shrink:0;">🔔</div>' +
                         '<div style="flex:1;text-align:left;">' +
-                        '<div style="font-size:0.8rem;font-weight:700;color:#00CC66;margin-bottom:0.15rem;">¡Notificaciones activadas! ✓</div>' +
+                        '<div style="font-size:0.8rem;font-weight:700;color:#00CC66;margin-bottom:0.15rem;">¡Notificaciones activadas! ✔</div>' +
                         '<div style="font-size:0.73rem;color:var(--text-secondary);">Te avisamos de nuevos drops, restocks y descuentos.</div>' +
                         '</div>';
                 }
@@ -505,6 +505,8 @@ const App = {
     _pageSize: 9,
     _cart: [],        // [{productId, name, img, size, color, qty, unitPrice}]
     _csrfToken: null, // FIX #2: token CSRF para pedidos — se obtiene en init()
+    _scrollLockCount: 0,
+    _closeCheckoutTimer: null,
 
     async init() {
         // ── Inicializar splash ANTES de todo ──────────────────────
@@ -617,8 +619,11 @@ const App = {
         const theme = this.data.system?.theme || {};
         const accent = theme.accentColor || '#FF0000';
         const bg = this.data.system?.splashBg || theme.bgColor || '#000000';
+        const logoUrl = this.data.system?.activeLogo || '';
         try {
-            localStorage.setItem('fs_splash_theme', JSON.stringify({ bg, accent }));
+            const splashCache = { bg, accent };
+            if (logoUrl) splashCache.logo = logoUrl;
+            localStorage.setItem('fs_splash_theme', JSON.stringify(splashCache));
         } catch (e) { }
 
         // Aplicar colores al splash actual
@@ -626,7 +631,6 @@ const App = {
         splash.style.setProperty('--fs-splash-accent', accent);
 
         // Mostrar logo correcto
-        const logoUrl = this.data.system?.activeLogo || '';
         const imgEl = document.getElementById('fs-splash-logo-img');
         const txtEl = document.getElementById('fs-splash-logo-txt');
         const accentEl = document.getElementById('fs-splash-accent');
@@ -647,9 +651,13 @@ const App = {
         setTimeout(() => {
             splash.classList.add('fs-splash--hidden');
             // Eliminar del DOM tras la transición para no bloquear eventos
-            splash.addEventListener('transitionend', () => {
+            // Fallback: si transitionend no dispara (prefers-reduced-motion, etc.)
+            // forzar eliminación después de 1.5s
+            const removeSplash = () => {
                 if (splash.parentNode) splash.parentNode.removeChild(splash);
-            }, { once: true });
+            };
+            splash.addEventListener('transitionend', removeSplash, { once: true });
+            setTimeout(removeSplash, 1500);
         }, delay);
     },
 
@@ -659,7 +667,7 @@ const App = {
         if (!openId) return;
         // Small delay so DOM is fully ready
         setTimeout(() => {
-            const product = this.data.products.find(p => p.id === openId && p.status !== 'Inactivo');
+            const product = this.data.products.find(p => p.id == openId && p.status !== 'Inactivo');
             if (product) {
                 this.openQuickView(openId);
                 // Scroll to catalog section
@@ -779,7 +787,7 @@ const App = {
                         <div style="display:flex;align-items:center;gap:0.8rem;">
                             <div style="font-size:1.5rem;">🔔</div>
                             <div>
-                                <div style="font-weight:700;font-size:0.85rem;color:#00CC66;">¡Notificaciones activadas! ✓</div>
+                                <div style="font-weight:700;font-size:0.85rem;color:#00CC66;">¡Notificaciones activadas! ✔</div>
                                 <div style="font-size:0.75rem;color:var(--text-secondary);">Te avisaremos cuando haya nuevos drops y descuentos.</div>
                             </div>
                         </div>`;
@@ -913,11 +921,72 @@ const App = {
             trackerText:      '#ffffff',
         };
         const t = Object.assign({}, defaults, theme || {});
-        // Compute accent-rgb
+        // Compute base theme luminosity to see if it is light or dark
+        const _hexBg = (t.bgColor || '#000000').replace('#','');
+        const _lum = /^[0-9A-Fa-f]{6}$/.test(_hexBg)
+            ? (0.299*parseInt(_hexBg.slice(0,2),16) + 0.587*parseInt(_hexBg.slice(2,4),16) + 0.114*parseInt(_hexBg.slice(4,6),16)) / 255
+            : 0;
+        
+        // Get user theme preference or default to base theme's mode
+        const userPref = localStorage.getItem('fs_user_theme') || (_lum > 0.5 ? 'light' : 'dark');
+
+        if (userPref === 'light' && _lum <= 0.5) {
+            // Base theme is dark, but user wants light mode: override structure colors
+            Object.assign(t, {
+                bgColor: '#FFFFFF',
+                bgSecondary: '#F5F5F5',
+                textColor: '#0A0A0A',
+                textSecondary: '#555555',
+                surfaceColor: '#EFEFEF',
+                surfaceHover: '#E5E5E5',
+                cardBg: '#F8F8F8',
+                modalBg: '#FFFFFF',
+                navbarBg: 'rgba(255, 255, 255, 0.85)',
+                footerBg: '#F0F0F0',
+                borderColor: '#DDDDDD',
+                borderSubtle: '#E8E8E8',
+                trackerBg: '#F5F5F5',
+                trackerLabel: '#777777',
+                trackerText: '#0A0A0A',
+            });
+        } else if (userPref === 'dark' && _lum > 0.5) {
+            // Base theme is light, but user wants dark mode: override structure colors
+            Object.assign(t, {
+                bgColor: '#000000',
+                bgSecondary: '#0a0a0a',
+                textColor: '#FFFFFF',
+                textSecondary: '#888888',
+                surfaceColor: '#111111',
+                surfaceHover: '#1A1A1A',
+                cardBg: '#111111',
+                modalBg: '#0d0d0d',
+                navbarBg: 'rgba(0, 0, 0, 0.85)',
+                footerBg: '#050505',
+                borderColor: '#222222',
+                borderSubtle: '#1a1a1a',
+                trackerBg: '#060606',
+                trackerLabel: '#999999',
+                trackerText: '#ffffff',
+            });
+        }
+
+        // Compute accent-rgb based on accent color
         const _hex = (t.accentColor || '#FF0000').replace('#','');
         const accentRgb = /^[0-9A-Fa-f]{6}$/.test(_hex)
             ? `${parseInt(_hex.slice(0,2),16)},${parseInt(_hex.slice(2,4),16)},${parseInt(_hex.slice(4,6),16)}`
             : '255,0,0';
+
+        // Adapt tracker button style based on new mode context
+        if (userPref === 'light' && _lum <= 0.5) {
+            t.trackerBtnBg = `rgba(${accentRgb}, 0.08)`;
+            t.trackerBtnText = t.accentColor;
+            t.trackerBtnBorder = `rgba(${accentRgb}, 0.25)`;
+        } else if (userPref === 'dark' && _lum > 0.5) {
+            t.trackerBtnBg = `rgba(${accentRgb}, 0.10)`;
+            t.trackerBtnText = t.accentColor;
+            t.trackerBtnBorder = `rgba(${accentRgb}, 0.28)`;
+        }
+
         // Inject into <style> tag for instant application (prevents FOUC)
         const styleEl = document.getElementById('fs-theme-vars');
         if (styleEl) {
@@ -974,15 +1043,37 @@ const App = {
         r.setProperty('--fs-tracker-btn-border', t.trackerBtnBorder);
         r.setProperty('--fs-tracker-label',      t.trackerLabel);
         r.setProperty('--fs-tracker-text',       t.trackerText);
-        // Marcar el modo en <html> para que los overrides CSS del modo claro funcionen
-        const _hex2 = (t.bgColor || '#000000').replace('#','');
-        const _lum = /^[0-9A-Fa-f]{6}$/.test(_hex2)
-            ? (0.299*parseInt(_hex2.slice(0,2),16) + 0.587*parseInt(_hex2.slice(2,4),16) + 0.114*parseInt(_hex2.slice(4,6),16)) / 255
-            : 0;
-        document.documentElement.setAttribute('data-theme', _lum > 0.5 ? 'light' : 'dark');
+        
+        // Mark current theme context on <html> element
+        document.documentElement.setAttribute('data-theme', userPref);
+        
+        // Persist to localStorage so the inline head script can apply it on next visit
+        // This eliminates FOUC for returning visitors without an API round-trip
+        try {
+            localStorage.setItem('fs_cached_theme', JSON.stringify(t));
+        } catch(e) {}
+    },
+
+    // ── User theme toggle (Light / Dark preference from storefront) ──
+    toggleUserTheme() {
+        const current = document.documentElement.getAttribute('data-theme') || 'dark';
+        const next = current === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try { localStorage.setItem('fs_user_theme', next); } catch(e) {}
+        this.applyTheme(this.data.system?.theme || null);
+        this.updateThemeToggleIcon(next);
+    },
+    updateThemeToggleIcon(theme) {
+        const icon = document.querySelector('.theme-toggle-btn i');
+        if (icon) {
+            icon.className = theme === 'light' ? 'ph ph-moon' : 'ph ph-sun-dim';
+        }
     },
 
     buildDOM() {
+        const currentMode = document.documentElement.getAttribute('data-theme') || 'dark';
+        const toggleIconClass = currentMode === 'light' ? 'ph ph-moon' : 'ph ph-sun-dim';
+        
         document.getElementById('app').innerHTML = `
             <header>
               <div class="nav-container">
@@ -994,6 +1085,9 @@ const App = {
                 <nav class="nav-links" id="nav-categories"></nav>
                 <div class="nav-right">
                   <div class="search-box" id="search-box-wrap"><input type="text" placeholder="Buscar drop..." id="search-input"><i class="ph ph-magnifying-glass"></i></div>
+                  <button class="theme-toggle-btn" onclick="App.toggleUserTheme()" title="Cambiar tema" style="background:transparent;border:none;color:var(--text-color);font-size:1.35rem;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0.5rem;transition:transform 0.15s ease;" onactive="transform:scale(0.95);">
+                    <i class="${toggleIconClass}"></i>
+                  </button>
                   <button class="cart-btn" id="cart-btn" onclick="App.openCart()" title="Ver mi pedido">
                     <i class="ph ph-shopping-cart-simple"></i>
                     <span class="cart-btn-label">Mi Pedido</span>
@@ -1566,7 +1660,6 @@ const App = {
         document.addEventListener('keydown', e => {
             if (e.key === 'Escape') {
                 this._closeQV();
-                document.body.style.overflow = '';
                 this.closeCart();
                 if (mobilePanel && mobilePanel.classList.contains('is-open')) this.closeMobileMenu();
             }
@@ -1685,7 +1778,7 @@ const App = {
             }
         }
         mobilePanel.classList.add('is-open');
-        document.body.style.overflow = 'hidden';
+        this._lockBodyScroll();
     },
 
     closeMobileMenu() {
@@ -1704,7 +1797,7 @@ const App = {
         const delay = parseFloat(getComputedStyle(mobilePanel).transitionDuration) * 1000 || 320;
         setTimeout(() => {
             if (!mobilePanel.classList.contains('is-open')) {
-                document.body.style.overflow = '';
+                this._releaseBodyScroll();
             }
         }, delay);
     },
@@ -1741,11 +1834,30 @@ const App = {
         });
     },
 
+    _lockBodyScroll() {
+        this._scrollLockCount++;
+        if (this._scrollLockCount === 1) {
+            document.body.style.overflow = 'hidden';
+        }
+    },
+
+    _releaseBodyScroll() {
+        this._scrollLockCount = Math.max(0, this._scrollLockCount - 1);
+        if (this._scrollLockCount === 0) {
+            document.body.style.overflow = '';
+        }
+    },
+
     _closeQV() {
         const checkoutPage = document.getElementById('fs-checkout-page');
         if (checkoutPage) {
             checkoutPage.classList.add('fs-checkout-hidden');
-            setTimeout(() => { document.body.style.overflow = ''; }, 350);
+            if (this._closeCheckoutTimer) clearTimeout(this._closeCheckoutTimer);
+            this._closeCheckoutTimer = setTimeout(() => {
+                checkoutPage.style.display = 'none';
+                this._releaseBodyScroll();
+                this._closeCheckoutTimer = null;
+            }, 350);
         }
         this._releaseFocus();
         this._activeDiscount = null;
@@ -1914,7 +2026,7 @@ const App = {
         // 3. Actualizar hint con checkmark y nombre del color
         const hint = document.getElementById('qv-color-hint');
         if (hint) {
-            hint.innerHTML = `<span style="font-size:0.8rem;">✓</span> ${c.name}`;
+            hint.innerHTML = `<span style="font-size:0.8rem;">✔</span> ${c.name}`;
             hint.style.color = dot.startsWith('hsl') ? '#00C86E' : dot;
             hint.style.fontWeight = '700';
             hint.style.fontStyle = 'normal';
@@ -2047,7 +2159,7 @@ const App = {
 
     // ── QUICK VIEW ────────────────────────────────────────────────
     openQuickView(id) {
-        const p = this.data.products.find(x => x.id === id);
+        const p = this.data.products.find(x => x.id == id);
         if (!p) return;
         this._activeDiscount = null;
         this._colorList = [];
@@ -2369,9 +2481,14 @@ const App = {
                 // Open the checkout page (full-screen, replaces catalog)
                 const checkoutPage = document.getElementById('fs-checkout-page');
                 if (checkoutPage) {
+                    if (this._closeCheckoutTimer) clearTimeout(this._closeCheckoutTimer);
+                    this._closeCheckoutTimer = null;
+                    checkoutPage.style.display = '';
+                    // Force reflow so display change takes effect before transition
+                    checkoutPage.offsetHeight;
                     checkoutPage.classList.remove('fs-checkout-hidden');
                     checkoutPage.scrollTop = 0;
-                    document.body.style.overflow = 'hidden';
+                    this._lockBodyScroll();
                     setTimeout(() => this._trapFocus(checkoutPage), 50);
                 }
 
@@ -2497,10 +2614,10 @@ const App = {
         el.dataset.basePrice = basePrice; // cache for re-render on muni change
 
         const dc = this._activeDiscount;
-        const discSaved = dc ? parseFloat((subtotal * dc.percentage / 100).toFixed(2)) : 0;
+        const discSaved = dc ? parseFloat((subtotal * (parseFloat(dc.percentage) || 0) / 100).toFixed(2)) : 0;
         const afterDisc = subtotal - discSaved;
         const shipping = this._getQVShippingCost();
-        const shipCost = shipping ? shipping.cost : 0;
+        const shipCost = shipping ? (shipping.cost || 0) : 0;
         const grandTotal = afterDisc + shipCost;
 
         const discPart = dc
@@ -2551,7 +2668,7 @@ const App = {
     nextWizardStep(currentStep) {
         // Revalidación temprana en tiempo real
         const pId = parseInt(document.getElementById('qv-submit-btn')?.dataset.pid);
-        const p = pId ? this.data.products.find(x => x.id === pId) : null;
+        const p = pId ? this.data.products.find(x => x.id == pId) : null;
         const stock = p ? (parseInt(p.stock) || 0) : 0;
 
         if (stock <= 0 && currentStep < 4) {
@@ -2719,7 +2836,7 @@ const App = {
 
         if (!dc) { this._activeDiscount = null; showMsg('<i class="ph ph-x-circle"></i> Código inválido o no existe.', 'error'); this.updatePriceDisplay(basePrice); return; }
         if (!dc.active) { this._activeDiscount = null; showMsg('<i class="ph ph-x-circle"></i> Este código está desactivado.', 'error'); this.updatePriceDisplay(basePrice); return; }
-        if (dc.expiresAt && new Date(dc.expiresAt) < new Date()) {
+        if (dc.expiresAt && new Date(dc.expiresAt + 'T23:59:59') < new Date()) {
             this._activeDiscount = null; showMsg('<i class="ph ph-clock"></i> Este código ha expirado.', 'error'); this.updatePriceDisplay(basePrice); return;
         }
         if (dc.maxUses > 0 && (dc.usedCount || 0) >= dc.maxUses) {
@@ -2819,7 +2936,7 @@ const App = {
         const valid = /^\d{8}$/.test(digits);
 
         if (check) {
-            check.textContent = digits.length === 0 ? '' : valid ? '✓' : '✗';
+            check.textContent = digits.length === 0 ? '' : valid ? '✔' : '✗';
             check.className = 'phone-check' + (valid ? ' valid' : (digits.length > 0 ? ' error' : ''));
         }
         if (wrap) {
@@ -2942,7 +3059,7 @@ const App = {
     async processOrderData(productId, buyer, qty, size, color, phone, address, notes, shipping = null) {
         if (this._isSubmitting) return false;   // Evitar doble envío
         this._isSubmitting = true;
-        const p = this.data.products.find(x => x.id === productId);
+        const p = this.data.products.find(x => x.id == productId);
         if (!p) { this._isSubmitting = false; return false; }
         const stock = parseInt(p.stock) || 0;
         if (stock < qty) { FSModal.error('Stock insuficiente', `Solo quedan ${stock} unidades disponibles.`); this._isSubmitting = false; return false; }
@@ -2994,7 +3111,7 @@ const App = {
     _isSubmitting: false,   // Guard anti doble-envío
 
     _STATUS_COLORS: { 'Pendiente': '#FFCC00', 'Preparando': '#FF8C00', 'Enviado': '#00AAFF', 'Entregado': '#00CC66', 'Cancelado': '#FF3333' },
-    _STATUS_ICONS: { 'Pendiente': '⏳', 'Preparando': '📦', 'Enviado': '🚚', 'Entregado': '✅', 'Cancelado': '❌' },
+    _STATUS_ICONS: { 'Pendiente': '\u23F3', 'Preparando': '\u{1F4E6}', 'Enviado': '\u{1F69A}', 'Entregado': '\u2705', 'Cancelado': '\u274C' },
     _STATUS_DESCS: {
         'Pendiente': 'Tu pedido fue recibido y está en espera.',
         'Preparando': 'Estamos preparando tu pedido.',
@@ -3176,7 +3293,7 @@ const App = {
     addToCart(productId) {
         const valid = this.validateOrderForm();
         if (!valid) return;
-        const p = this.data.products.find(x => x.id === productId);
+        const p = this.data.products.find(x => x.id == productId);
         if (!p) return;
 
         // Stock check
@@ -3300,7 +3417,7 @@ const App = {
         const modal = document.getElementById('cart-modal');
         if (!modal) return;
         modal.classList.remove('hidden');
-        document.body.style.overflow = 'hidden';
+        this._lockBodyScroll();
         this._renderCart();
         setTimeout(() => this._trapFocus(modal), 50);
     },
@@ -3308,7 +3425,7 @@ const App = {
     closeCart() {
         const modal = document.getElementById('cart-modal');
         if (modal) modal.classList.add('hidden');
-        document.body.style.overflow = '';
+        this._releaseBodyScroll();
         this._releaseFocus();
     },
 
@@ -3349,13 +3466,13 @@ const App = {
         // ── Subtotal, shipping & discount ──
         const subtotal = this._cart.reduce((s, i) => s + i.unitPrice * i.qty, 0);
         const dc = this._activeDiscount;
-        const discSaved = dc ? parseFloat((subtotal * dc.percentage / 100).toFixed(2)) : 0;
+        const discSaved = dc ? parseFloat((subtotal * (parseFloat(dc.percentage) || 0) / 100).toFixed(2)) : 0;
         const totalItems = this._cart.reduce((s, i) => s + i.qty, 0);
         const customer = this._cart[0]?.customer || '';
         const phone = this._cart[0]?.phone || '';
         const address = this._cart[0]?.address || '';
         const shipping = this._cart[0]?.shipping || null;
-        const shipCost = shipping ? shipping.cost : 0;
+        const shipCost = shipping ? (shipping.cost || 0) : 0;
         const finalTotal = parseFloat((subtotal - discSaved + shipCost).toFixed(2));
 
         const totalsHtml = ShippingCalc.breakdownHtml(
@@ -3422,10 +3539,10 @@ const App = {
 
         const subtotal = this._cart.reduce((s, i) => s + i.unitPrice * i.qty, 0);
         const dc = this._activeDiscount;
-        const discSaved = dc ? parseFloat((subtotal * dc.percentage / 100).toFixed(2)) : 0;
-        const shipCost = shipping ? shipping.cost : 0;
+        const discSaved = dc ? parseFloat((subtotal * (parseFloat(dc.percentage) || 0) / 100).toFixed(2)) : 0;
+        const shipCost = shipping ? (shipping.cost || 0) : 0;
         const finalTotal = parseFloat((subtotal - discSaved + shipCost).toFixed(2));
-        const dcLine = dc ? '\nDescuento: -' + dc.percentage + '% (código ' + dc.code + ')' : '';
+        const dcLine = dc ? '\nDescuento: -' + (dc.percentage || 0) + '% (código ' + dc.code + ')' : '';
         const shipLine = shipCost > 0 ? '\nEnvío (' + (shipping?.zone || '') + '): +$' + shipCost.toFixed(2) : '\nEnvío: GRATIS';
 
         const info = itemsSummary + '\n\nSubtotal: $' + subtotal.toFixed(2) + dcLine + shipLine + '\nTOTAL: $' + finalTotal.toFixed(2);
@@ -3508,7 +3625,7 @@ const App = {
 
     // ── Share a drop ──────────────────────────────
     shareProduct(productId) {
-        const p = this.data.products.find(x => x.id === productId);
+        const p = this.data.products.find(x => x.id == productId);
         if (!p) return;
         const url = window.location.origin + '/drop.php?id=' + productId;
         const title = p.name + ' — FakeStyle';
@@ -3628,15 +3745,15 @@ const App = {
         if (submitBtn) { submitBtn.disabled = true; submitBtn.innerHTML = '<i class="ph ph-spinner ph-spin"></i> Procesando...'; }
         const valid = this.validateOrderForm();
         if (!valid) { if (submitBtn) { submitBtn.disabled = false; submitBtn.innerHTML = '<i class="ph ph-lightning"></i> PAGAR AHORA'; } return; }
-        const p = this.data.products.find(x => x.id === productId);
+        const p = this.data.products.find(x => x.id == productId);
         if (!p) { FSModal.error('Producto no encontrado', 'Recarga la página e intenta de nuevo.'); if (submitBtn) { submitBtn.disabled = false; submitBtn.innerHTML = '<i class="ph ph-lightning"></i> PAGAR AHORA'; } return; }
         const base = (p.price || 0) * valid.qty;
         const dc = this._activeDiscount;
-        const afterDc = dc ? (base - base * dc.percentage / 100) : base;
+        const afterDc = dc ? (base - base * (parseFloat(dc.percentage) || 0) / 100) : base;
         const shipping = valid.shipping;
-        const shipCost = shipping ? shipping.cost : 0;
+        const shipCost = shipping ? (shipping.cost || 0) : 0;
         const finalStr = (afterDc + shipCost).toFixed(2);
-        const dcLine = dc ? '\nDescuento: -' + dc.percentage + '% (código ' + dc.code + ')' : '';
+        const dcLine = dc ? '\nDescuento: -' + (dc.percentage || 0) + '% (código ' + dc.code + ')' : '';
         const shipLine = shipCost > 0
             ? '\nEnvío (' + (shipping?.zone || '') + '): +$' + shipCost.toFixed(2)
             : '\nEnvío: GRATIS';
@@ -3656,7 +3773,7 @@ const App = {
 
     // ── PROFESSIONAL SOLD OUT UX ─────────────────────────────────
     handleCheckoutSubmit(productId) {
-        const p = this.data.products.find(x => x.id === productId);
+        const p = this.data.products.find(x => x.id == productId);
         if (!p) return;
         
         const stock = parseInt(p.stock) || 0;
@@ -3887,7 +4004,7 @@ const App = {
             const old = document.getElementById('fs-recently-section');
             if (old) old.remove();
             if (rv.length < 2) return;
-            const prods = rv.map(id => (this.data.products || []).find(p => p.id === id && p.status !== 'Inactivo')).filter(Boolean);
+            const prods = rv.map(id => (this.data.products || []).find(p => p.id == id && p.status !== 'Inactivo')).filter(Boolean);
             if (prods.length < 2) return;
             const section = document.createElement('div');
             section.id = 'fs-recently-section';
@@ -4073,24 +4190,10 @@ const App = {
     // FAB CARRITO MOBILE
     // ══════════════════════════════════════════════════════════
     _initFAB() {
-        const fab = document.createElement('button');
-        fab.id = 'fab-cart';
-        fab.className = 'fab-cart';
-        fab.setAttribute('aria-label', 'Ver carrito');
-        fab.innerHTML = `<i class="ph-fill ph-shopping-bag"></i><span class="fab-cart-badge" id="fab-badge"></span>`;
-        fab.addEventListener('click', () => {
-            if (navigator.vibrate) navigator.vibrate(8);
-            this.openCart();
-        });
-        document.body.appendChild(fab);
-        this._syncFAB();
+        /* FAB deshabilitado — bottom nav ya provee acceso al carrito en mobile */
     },
     _syncFAB() {
-        const badge = document.getElementById('fab-badge');
-        if (!badge) return;
-        const count = (this.cart || []).reduce((s, i) => s + (i.qty || 1), 0);
-        badge.textContent = count > 0 ? count : '';
-        badge.classList.toggle('visible', count > 0);
+        /* FAB deshabilitado */
     },
 
     // ══════════════════════════════════════════════════════════

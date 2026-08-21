@@ -1,0 +1,35 @@
+window.FS_CONSTANTS = {
+  API: {
+    DATABASE: 'api/database.php',
+    AUTH: 'api/auth.php',
+    ORDER: 'api/order.php',
+    ANALYTICS: 'api/analytics.php',
+    RECOVERY: 'api/recovery.php',
+    PUSH: 'api/push.php',
+    UPLOAD: 'api/upload.php',
+    BACKUP: 'api/backup.php',
+    DROP: 'api/order_pdf.php',
+  },
+  STATUS: {
+    PENDIENTE: 'Pendiente',
+    PREPARANDO: 'Preparando',
+    ENVIADO: 'Enviado',
+    ENTREGADO: 'Entregado',
+    CANCELADO: 'Cancelado',
+  },
+  STATUS_ORDERED: ['Pendiente', 'Preparando', 'Enviado', 'Entregado'],
+  STATUS_COLORS: {
+    Pendiente: '#FFCC00',
+    Preparando: '#FF8C00',
+    Enviado: '#00AAFF',
+    Entregado: '#00CC66',
+    Cancelado: '#FF3333',
+  },
+  STATUS_ICONS: {
+    Pendiente: '\u23F3',
+    Preparando: '\u{1F4E6}',
+    Enviado: '\u{1F69A}',
+    Entregado: '\u2705',
+    Cancelado: '\u274C',
+  },
+};

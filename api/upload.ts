@@ -15,24 +15,14 @@ import { createClient } from '@supabase/supabase-js';
 import { readSession } from '../lib/session';
 import { setCorsHeaders, sendJson } from '../lib/cors';
 import { timingSafeEqual } from '../lib/security';
+import { ROLE_OWNER, UPLOAD_MAX_FILE_SIZE, IMAGE_ALLOWED_MIME, IMAGE_EXT_MAP, WEBP_QUALITY, SUPABASE_STORAGE_BUCKET } from '../lib/constants';
 
 export const config = { api: { bodyParser: false } };
-
-const ALLOWED_MIME = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp', 'image/svg+xml', 'image/avif'];
-const EXT_MAP: Record<string, string> = {
-  'image/jpeg': 'jpg',
-  'image/jpg': 'jpg',
-  'image/png': 'png',
-  'image/gif': 'gif',
-  'image/webp': 'webp',
-  'image/svg+xml': 'svg',
-  'image/avif': 'avif',
-};
 
 export default async function handler(req: IncomingMessage, res: ServerResponse) {
   setCorsHeaders(req, res);
   const session = await readSession(req);
-  if (session.role !== 'propietario') {
+  if (session.role !== ROLE_OWNER) {
     sendJson(res, 403, { success: false, message: 'Acceso denegado. Debes iniciar sesión como administrador.' });
     return;
   }
@@ -47,7 +37,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
     return;
   }
 
-  const form = formidable({ maxFileSize: 15 * 1024 * 1024 });
+  const form = formidable({ maxFileSize: UPLOAD_MAX_FILE_SIZE });
   const [, files] = await form.parse(req as any);
   const fileArr = files.image;
   const file = Array.isArray(fileArr) ? fileArr[0] : fileArr;
@@ -58,12 +48,12 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
   }
 
   const mimeType = file.mimetype ?? '';
-  if (!ALLOWED_MIME.includes(mimeType)) {
+  if (!IMAGE_ALLOWED_MIME.includes(mimeType)) {
     sendJson(res, 200, { success: false, message: 'Tipo no permitido. Solo imágenes JPG, PNG, GIF, WEBP, SVG, AVIF.' });
     return;
   }
 
-  let ext = EXT_MAP[mimeType] ?? (file.originalFilename?.split('.').pop() ?? 'bin');
+  let ext = IMAGE_EXT_MAP[mimeType] ?? (file.originalFilename?.split('.').pop() ?? 'bin');
   let buffer = fs.readFileSync(file.filepath);
   let finalMime = mimeType;
   let converted = false;
@@ -72,7 +62,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
   const convertible = mimeType === 'image/jpeg' || mimeType === 'image/jpg' || mimeType === 'image/png';
   if (convertible) {
     try {
-      buffer = Buffer.from(await sharp(buffer).webp({ quality: 82 }).toBuffer());
+      buffer = Buffer.from(await sharp(buffer).webp({ quality: WEBP_QUALITY }).toBuffer());
       ext = 'webp';
       finalMime = 'image/webp';
       converted = true;
@@ -85,7 +75,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
 
   const supabaseUrl = process.env.SUPABASE_URL;
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  const bucket = process.env.SUPABASE_STORAGE_BUCKET ?? 'uploads';
+  const bucket = process.env.SUPABASE_STORAGE_BUCKET ?? SUPABASE_STORAGE_BUCKET;
   if (!supabaseUrl || !serviceKey) {
     sendJson(res, 500, {
       success: false,

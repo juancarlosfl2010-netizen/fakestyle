@@ -6,8 +6,64 @@
     <link rel="dns-prefetch" href="https://fonts.googleapis.com">
     <meta name="description" content="FakeStyle - Catálogo digital de streetwear oversize premium. Drops exclusivos, envíos a nivel nacional.">
 
-    <!-- Marca de tiempo del inicio de carga (para el splash timer) -->
-    <script>window._fsSplashStart = Date.now();</script>
+    <!-- Marca de tiempo del inicio de carga (para el splash timer) y carga de tema inmediata -->
+    <script>
+      window._fsSplashStart = Date.now();
+      (function() {
+        try {
+          const cachedTheme = JSON.parse(localStorage.getItem('fs_cached_theme') || 'null');
+          if (cachedTheme) {
+            const t = cachedTheme;
+            const _hex = (t.accentColor || '#FF0000').replace('#','');
+            const accentRgb = /^[0-9A-Fa-f]{6}$/.test(_hex)
+              ? `${parseInt(_hex.slice(0,2),16)},${parseInt(_hex.slice(2,4),16)},${parseInt(_hex.slice(4,6),16)}`
+              : '255,0,0';
+            const style = document.createElement('style');
+            style.id = 'fs-theme-vars-immediate';
+            style.textContent = `:root {
+              --bg-color:       ${t.bgColor || '#000000'};
+              --bg-secondary:   ${t.bgSecondary || '#0a0a0a'};
+              --text-color:     ${t.textColor || '#FFFFFF'};
+              --text-secondary: ${t.textSecondary || '#888888'};
+              --accent-color:   ${t.accentColor || '#FF0000'};
+              --accent-hover:   ${t.accentHover || '#CC0000'};
+              --surface-color:  ${t.surfaceColor || '#111111'};
+              --surface-hover:  ${t.surfaceHover || '#1A1A1A'};
+              --card-bg:        ${t.cardBg || '#111111'};
+              --modal-bg:       ${t.modalBg || '#0d0d0d'};
+              --navbar-bg:      ${t.navbarBg || 'rgba(0,0,0,0.85)'};
+              --footer-bg:      ${t.footerBg || '#050505'};
+              --border-color:   ${t.borderColor || '#222222'};
+              --border-subtle:  ${t.borderSubtle || '#1a1a1a'};
+              --link-color:     ${t.linkColor || '#FF0000'};
+              --interactive:    ${t.interactive || '#FF0000'};
+              --accent-rgb:     ${accentRgb};
+              --fs-tracker-bg:         ${t.trackerBg || '#060606'};
+              --fs-tracker-accent:     ${t.trackerAccent || t.accentColor || '#FF0000'};
+              --fs-tracker-btn-bg:     ${t.trackerBtnBg || 'rgba(255,0,0,0.10)'};
+              --fs-tracker-btn-text:   ${t.trackerBtnText || '#dd2222'};
+              --fs-tracker-btn-border: ${t.trackerBtnBorder || 'rgba(255,0,0,0.28)'};
+              --fs-tracker-label:      ${t.trackerLabel || '#999999'};
+              --fs-tracker-text:       ${t.trackerText || '#ffffff'};
+            }`;
+            document.head.appendChild(style);
+            const _hex2 = (t.bgColor || '#000000').replace('#','');
+            const _lum = /^[0-9A-Fa-f]{6}$/.test(_hex2)
+              ? (0.299*parseInt(_hex2.slice(0,2),16) + 0.587*parseInt(_hex2.slice(2,4),16) + 0.114*parseInt(_hex2.slice(4,6),16)) / 255
+              : 0;
+            const userPref = localStorage.getItem('fs_user_theme');
+            document.documentElement.setAttribute('data-theme', userPref || (_lum > 0.5 ? 'light' : 'dark'));
+          }
+          const cachedSplash = JSON.parse(localStorage.getItem('fs_splash_theme') || 'null');
+          if (cachedSplash) {
+            document.documentElement.style.setProperty('--fs-splash-bg', cachedSplash.bg || '#000000');
+            document.documentElement.style.setProperty('--fs-splash-accent', cachedSplash.accent || '#FF0000');
+            if (cachedSplash.logo) window._fsSplashCachedLogo = cachedSplash.logo;
+          }
+        } catch(e){}
+      })();
+    </script>
+
 
     <!-- ── PWA ──────────────────────────────────────────────── -->
     <link rel="manifest" href="/manifest.json">
@@ -62,6 +118,17 @@
                 <div id="fs-splash-logo-txt" class="fs-splash-wordmark">
                     Fake<span id="fs-splash-accent">Style</span>.
                 </div>
+                <script>
+                    if (window._fsSplashCachedLogo) {
+                        const img = document.getElementById('fs-splash-logo-img');
+                        const txt = document.getElementById('fs-splash-logo-txt');
+                        if (img) {
+                            img.src = window._fsSplashCachedLogo;
+                            img.style.display = 'block';
+                        }
+                        if (txt) txt.style.display = 'none';
+                    }
+                </script>
             </div>
             <!-- Barra de progreso animada -->
             <div id="fs-splash-bar-track">
@@ -177,7 +244,7 @@
     <!-- ═══════════════════════════════════════════════════════
          CHECKOUT PAGE — Full-screen, replaces catalog on open
          ═══════════════════════════════════════════════════════ -->
-    <div id="fs-checkout-page" class="fs-checkout-page fs-checkout-hidden">
+    <div id="fs-checkout-page" class="fs-checkout-page fs-checkout-hidden" style="display:none;">
         <div id="modal-body"></div>
     </div>
 
@@ -340,6 +407,7 @@
     <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="js/color-map.js" defer></script>
+    <script src="js/constants.js" defer></script>
     <script src="app.js" defer></script>
     <!-- Premium micro-interactions — visual-only, no logic changes -->
     <script src="fs-premium-interactions.js" defer></script>
@@ -465,8 +533,7 @@
             const data = {
                 loadTime: t.loadEventEnd - t.navigationStart,
                 domTime: t.domContentLoadedEventEnd - t.navigationStart,
-                firstPaint: 0,
-                ttfb: t.responseStart - t.requestStart,
+                ttfb: t.responseStart - t.navigationStart,
                 pageUrl: window.location.pathname,
             };
             if (performance.getEntriesByType) {
@@ -475,7 +542,9 @@
                 if (fp) data.firstPaint = Math.round(fp.startTime);
             }
             if (data.loadTime > 0 && data.loadTime < 60000) {
-                navigator.sendBeacon('/api/analytics.php?action=perf', JSON.stringify(data));
+                navigator.sendBeacon('/api/analytics.php?action=perf',
+                    new Blob([JSON.stringify(data)], { type: 'application/json' })
+                );
             }
         }, 500);
     });

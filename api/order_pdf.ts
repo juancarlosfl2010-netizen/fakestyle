@@ -10,6 +10,7 @@ import { readSession } from '../lib/session';
 import { safeJson } from '../lib/render';
 import { getSystemConfig } from '../lib/system';
 import { buildOrderPdf, type PdfItem } from '../lib/fakepdf';
+import { ROLE_OWNER } from '../lib/constants';
 
 export default async function handler(req: IncomingMessage, res: ServerResponse) {
   const url = new URL(req.url ?? '', `http://${req.headers.host}`);
@@ -23,7 +24,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
   }
 
   const session = await readSession(req);
-  const isAdmin = session.role === 'propietario';
+  const isAdmin = session.role === ROLE_OWNER;
   const isMyOrder = (session.my_orders ?? []).includes(orderId);
   if (!isAdmin && !isMyOrder) {
     res.statusCode = 403;
@@ -62,28 +63,32 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
     discountSaved: Number(row.discount_saved ?? 0),
     shippingCost: Number(row.shipping_cost ?? 0),
     total: Number(row.total ?? 0),
+    paymentMethod: row.payment_method || 'Contra entrega',
   };
 
-  const itemsArray = safeJson<any[] | null>(row.items_array, null);
+  let itemsArray = safeJson<any[] | null>(row.items_array, null);
+  // Por robustez: a veces items_array viene doble-codificado (string JSON dentro de string)
+  if (typeof itemsArray === 'string') {
+    try { itemsArray = JSON.parse(itemsArray); } catch { itemsArray = null; }
+  }
   let items: PdfItem[];
-  if (itemsArray && itemsArray.length) {
-    items = itemsArray;
+  if (Array.isArray(itemsArray) && itemsArray.length) {
+    items = itemsArray.map((it: any) => ({
+      ...it,
+      unitPrice: Number(it.unitPrice ?? it.price ?? 0),
+      qty: Number(it.qty ?? it.quantity ?? 1),
+    }));
   } else {
     items = [
       {
         name: row.items || '—',
         size: row.size || '—',
         color: row.color || '—',
-        qty: Number(row.quantity ?? 1),
+        qty: 1,
         unitPrice: Number(row.total ?? 0),
       },
     ];
   }
-  items = items.map((it) => ({
-    ...it,
-    unitPrice: Number(it.unitPrice ?? it.price ?? 0),
-    qty: Number(it.qty ?? it.quantity ?? 1),
-  }));
 
   const system = await getSystemConfig(db);
   const filename = `pedido_${orderId}_fakestyle.pdf`;

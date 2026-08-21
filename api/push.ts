@@ -17,8 +17,9 @@ import { getDB } from '../lib/db';
 import { readSession } from '../lib/session';
 import { setCorsHeaders, sendJson, readJsonBody } from '../lib/cors';
 import { stripTags } from '../lib/render';
+import { ROLE_OWNER, DEFAULT_OWNER_EMAIL } from '../lib/constants';
 
-const OWNER_EMAIL = process.env.OWNER_EMAIL ?? 'fakestyle2026@outlook.com';
+const OWNER_EMAIL = process.env.OWNER_EMAIL ?? DEFAULT_OWNER_EMAIL;
 
 async function getVapid(db: any): Promise<{ publicKey: string; privateKey: string } | null> {
   const { rows } = await db.query("SELECT config_value FROM fs_system WHERE config_key = 'push_vapid' LIMIT 1");
@@ -54,7 +55,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
   }
 
   if (req.method === 'GET' && action === 'stats') {
-    if (session.role !== 'propietario') {
+    if (session.role !== ROLE_OWNER) {
       sendJson(res, 403, { success: false, message: 'Acceso denegado.' });
       return;
     }
@@ -93,7 +94,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
   }
 
   if (req.method === 'POST' && action === 'notify') {
-    if (session.role !== 'propietario') {
+    if (session.role !== ROLE_OWNER) {
       sendJson(res, 403, { success: false, message: 'Acceso denegado.' });
       return;
     }

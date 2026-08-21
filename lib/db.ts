@@ -23,6 +23,9 @@ export function getDB(): Pool {
   pool = new Pool({
     connectionString,
     ssl: { rejectUnauthorized: false },
+    // Forzar UTF-8 en la conexión: evita cualquier doble codificación
+    // (mojibake tipo "â—†") si la base de datos negociara otro encoding.
+    client_encoding: 'UTF8',
     // Mantener el pool pequeño: cada instancia serverless de Vercel
     // es efímera y puede coexistir con muchas otras.
     max: 5,

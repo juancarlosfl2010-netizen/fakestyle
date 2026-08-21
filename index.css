@@ -20,7 +20,7 @@ header {
   gap:1.5rem; height:60px;
 }
 .logo { font-family:var(--font-heading); font-weight:900; font-size:1.4rem; letter-spacing:1px; color:var(--text-color); display:flex; align-items:center; white-space:nowrap; text-transform:uppercase; }
-.logo span { color:var(--text-color); }
+.logo span { color:var(--accent-color); }
 .navbar-logo { display:flex; align-items:center; padding:0.25rem 0; flex-shrink:0; }
 .navbar-logo img { width:auto; height:36px; max-width:130px; object-fit:contain; display:block; transition:transform 0.3s ease; }
 .navbar-logo img:hover { transform:scale(1.02); }
@@ -28,15 +28,15 @@ header {
 .nav-links a { font-family:var(--font-heading); font-weight:600; font-size:0.8rem; text-transform:uppercase; letter-spacing:1.5px; color:var(--text-secondary); transition:color 0.3s; white-space:nowrap; }
 .nav-links a:hover,.nav-links a.active { color:var(--text-color); }
 .nav-right { display:flex; align-items:center; gap:1rem; }
-/* ── SEARCH BOX — simplificado ─────────────────────────────────── */
+/* ── SEARCH BOX ─────────────────────────────────── */
 .search-box {
   display:flex; align-items:center; gap:0.5rem;
-  background:transparent;
-  border-bottom:1px solid rgba(128,128,128,0.3);
+  background:var(--search-bg);
+  border-bottom:1px solid var(--search-border);
   border-radius:0; padding:0.3rem 0;
   transition:border-color 0.3s;
 }
-.search-box:focus-within { border-color:var(--text-color); }
+.search-box:focus-within { border-color:var(--search-border-focus); }
 .search-box input {
   background:none; border:none; outline:none;
   color:var(--text-color);
@@ -44,16 +44,18 @@ header {
   width:90px; transition:width 0.3s;
 }
 .search-box input:focus { width:140px; }
-.search-box input::placeholder { color:rgba(128,128,128,0.5); font-size:0.8rem; text-transform:uppercase; letter-spacing:1px; }
+.search-box input::placeholder { color:var(--search-placeholder); font-size:0.8rem; text-transform:uppercase; letter-spacing:1px; }
 .search-box i {
-  color:var(--text-secondary); font-size:1.1rem; cursor:pointer;
+  color:var(--search-icon); font-size:1.1rem; cursor:pointer;
   transition:color 0.2s;
 }
-.search-box:focus-within i { color:var(--text-color); }
-.cart-btn { position:relative; display:flex; align-items:center; gap:0.5rem; background:rgba(128,128,128,0.06); border:1px solid rgba(128,128,128,0.12); border-radius:8px; color:var(--text-color); padding:0.45rem 0.8rem; cursor:pointer; font-family:var(--font-heading); font-size:0.72rem; font-weight:800; letter-spacing:0.5px; text-transform:uppercase; transition:background 0.2s, border-color 0.2s, color 0.2s; }
+.search-box:focus-within i { color:var(--search-icon-focus); }
+.cart-btn { position:relative; display:flex; align-items:center; gap:0.5rem; background:var(--cart-bg); border:1px solid var(--cart-border); border-radius:8px; color:var(--cart-text); padding:0.45rem 0.8rem; cursor:pointer; font-family:var(--font-heading); font-size:0.72rem; font-weight:800; letter-spacing:0.5px; text-transform:uppercase; transition:background 0.2s, border-color 0.2s, color 0.2s; }
 .cart-btn i { font-size:1.15rem; }
-.cart-btn:hover { background:rgba(128,128,128,0.1); border-color:rgba(128,128,128,0.22); color:var(--text-color); }
-.cart-btn.has-items { background:rgba(220,0,0,0.12); border-color:rgba(220,0,0,0.35); color:var(--accent-color,#e00); }
+.cart-btn:hover { background:var(--cart-hover-bg); border-color:var(--cart-hover-border); color:var(--cart-text); }
+.cart-btn.has-items { background:var(--cart-has-items-bg); border-color:var(--cart-has-items-border); color:var(--cart-has-items-text); }
+.cart-btn.has-items:hover { background:rgba(220,0,0,0.2); }
+.cart-badge { background:var(--accent-color,#e00); color:#fff; font-size:0.62rem; font-weight:900; min-width:18px; height:18px; border-radius:9px; padding:0 4px; display:none; align-items:center; justify-content:center; position:absolute; top:-7px; right:-7px; box-shadow:0 2px 6px rgba(220,0,0,0.5); transition:transform 0.2s; }
 .cart-btn.has-items:hover { background:rgba(220,0,0,0.2); }
 .cart-badge { background:var(--accent-color,#e00); color:#fff; font-size:0.62rem; font-weight:900; min-width:18px; height:18px; border-radius:9px; padding:0 4px; display:none; align-items:center; justify-content:center; position:absolute; top:-7px; right:-7px; box-shadow:0 2px 6px rgba(220,0,0,0.5); transition:transform 0.2s; }
 .cart-btn-label { font-size:0.72rem; font-weight:800; letter-spacing:0.5px; }
@@ -72,7 +74,7 @@ header {
 .slide.active { z-index:10; opacity:1; }
 .slide-bg { position:absolute; inset:0; background-size:cover; background-position:center; transform:scale(1); transition:transform 10s ease-out; }
 .slide.active .slide-bg { transform:scale(1.05); }
-.slider-overlay { position:absolute; inset:0; z-index:15; background:rgba(0,0,0,0.6); pointer-events:none; }
+.slider-overlay { position:absolute; inset:0; z-index:15; background:var(--slider-overlay); pointer-events:none; }
 .slider-overlay-toggle { display:none; }
 .slider-btn { display:none; }
 .slider-dots { display:none; }
@@ -117,22 +119,22 @@ header {
   flex: 1;
   min-width: 0;
   padding: 0.9rem 1.5rem;
-  background: rgba(255,255,255,0.07);
-  color: rgba(255,255,255,0.85);
+  background: var(--hero-cta-ghost-bg);
+  color: var(--hero-cta-ghost-color);
   font-family: var(--font-heading);
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 2px;
   font-size: 0.82rem;
   border-radius: 8px;
-  border: 1.5px solid rgba(255,255,255,0.18);
+  border: 1.5px solid var(--hero-cta-ghost-border);
   cursor: pointer;
   transition: background 0.22s ease, border-color 0.22s ease, transform 0.18s cubic-bezier(0.34,1.56,0.64,1), color 0.22s ease;
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   white-space: nowrap;
 }
-.hero-cta-ghost:hover { background: rgba(255,255,255,0.13); border-color: rgba(255,255,255,0.32); color: #fff; transform: translateY(-2px); }
+.hero-cta-ghost:hover { background: var(--hero-cta-ghost-hover-bg); border-color: var(--hero-cta-ghost-hover-border); color: var(--hero-cta-ghost-hover-color); transform: translateY(-2px); }
 .hero-cta-ghost:active { transform: scale(0.97); }
 
 /* ── Hero btn row — fila horizontal simétrica ── */
@@ -315,23 +317,23 @@ header {
 .card:hover .card-img img { transform:scale(1.04); }
 .card-body { padding:0; display:flex; flex-direction:column; align-items:flex-start; }
 .card-category { display:none; }
-.card-title { font-family:var(--font-heading); font-size:0.95rem; font-weight:600; text-transform:uppercase; letter-spacing:1px; margin-bottom:0.35rem; color:var(--text-secondary); white-space:normal; line-height:1.4; }
-.card-price { font-family:var(--font-base); font-size:1.05rem; font-weight:700; color:var(--text-color,#fff); }
+.card-title { font-family:var(--font-heading); font-size:0.95rem; font-weight:700; text-transform:uppercase; letter-spacing:1px; margin-bottom:0.35rem; color:var(--text-color); white-space:normal; line-height:1.4; }
+.card-price { font-family:var(--font-base); font-size:1.05rem; font-weight:800; color:var(--accent-color, #FF0000); }
 .card-share-btn { display:none; }
 .card-actions { display:flex; gap:0.5rem; margin-top:1rem; width:100%; opacity:0; transform:translateY(10px); transition:all 0.3s; position:absolute; bottom:1.2rem; left:0; padding:0 1rem; z-index:20; }
 .card:hover .card-actions { opacity:1; transform:translateY(0); }
 @media (max-width:991px) { .card-actions { opacity:1; transform:translateY(0); position:static; padding:0; margin-top:1rem; } }
 
 .badges-container { position:absolute; top:0.8rem; left:0.8rem; right:auto; display:flex; flex-direction:column; gap:0.4rem; z-index:5; }
-.card-badge { font-family:var(--font-heading); font-size:0.6rem; font-weight:900; padding:0.3rem 0.6rem; border-radius:0; text-transform:uppercase; letter-spacing:1.5px; background:#fff; color:#000; border:none; box-shadow:0 2px 10px rgba(0,0,0,0.1); }
-.card-badge.sold-out  { background:var(--bg-color); color:var(--text-color); border:1px solid var(--border-color); }
-.card-badge.low-stock { background:#FF3333; color:#fff; }
-.card-badge.trending  { background:var(--accent-color,#FF0000); color:#fff; display:inline-block; }
+.card-badge { font-family:var(--font-heading); font-size:0.6rem; font-weight:900; padding:0.3rem 0.6rem; border-radius:4px; text-transform:uppercase; letter-spacing:1.5px; background:var(--surface-color); color:var(--text-color); border:1px solid var(--border-color); box-shadow:var(--shadow-xs); }
+.card-badge.sold-out  { background:var(--bg-color); color:var(--text-secondary); border:1px solid var(--border-color); }
+.card-badge.low-stock { background:#FF3333; color:#fff; border:none; }
+.card-badge.trending  { background:var(--accent-color,#FF0000); color:#fff; border:none; display:inline-block; }
 .card-badge.drop      { background:var(--card-bg); color:var(--text-color); border:1px solid var(--border-color); display:inline-block; }
-.card-badge.new       { background:var(--text-color); color:var(--bg-color); display:inline-block; }
-.stock-counter { font-family:var(--font-base); font-size:0.75rem; font-weight:400; color:#777; margin-top:0.6rem; display:flex; align-items:center; gap:0.4rem; }
-.stock-counter.low { color:#FF3333; }
-.stock-counter.out { color:#555; text-decoration:line-through; }
+.card-badge.new       { background:var(--text-color); color:var(--bg-color); border:none; display:inline-block; }
+.stock-counter { font-family:var(--font-base); font-size:0.75rem; font-weight:500; color:var(--text-secondary); margin-top:0.6rem; display:flex; align-items:center; gap:0.4rem; }
+.stock-counter.low { color:#FF3333; font-weight:700; }
+.stock-counter.out { color:var(--text-secondary); opacity:0.75; text-decoration:line-through; }
 
 /* ═══════════ PAGINATION ══════════════════════════════════════ */
 .catalog-pagination { margin-top:3rem; display:flex; justify-content:center; }
@@ -540,8 +542,8 @@ header {
   right:0;
   transform:translateY(-4px);
   white-space:nowrap;
-  background:#ffffff;
-  color:#111111;
+  background:var(--tooltip-bg);
+  color:var(--tooltip-color);
   font-family:var(--font-heading);
   font-size:0.62rem;
   font-weight:700;
@@ -549,7 +551,7 @@ header {
   letter-spacing:1.5px;
   padding:0.4rem 0.75rem;
   border-radius:3px;
-  box-shadow:0 2px 12px rgba(0,0,0,0.4);
+  box-shadow:var(--tooltip-shadow);
   transition:opacity 0.2s ease, transform 0.2s ease, visibility 0s linear 0.2s;
   z-index:10;
 }
@@ -561,24 +563,24 @@ header {
 }
 
 /* Bootstrap modals dark */
-.fs-modal-dark { background:var(--modal-bg)!important; border:1px solid var(--border-subtle)!important; border-radius:6px!important; color:#fff; }
-.fs-modal-header-dark { background:var(--bg-secondary); border-bottom:1px solid var(--border-subtle)!important; padding:1.3rem 1.5rem; }
+.fs-modal-dark { background:var(--fs-modal-bg)!important; border:1px solid var(--border-subtle)!important; border-radius:6px!important; color:var(--text-color); }
+.fs-modal-header-dark { background:var(--fs-modal-header-bg); border-bottom:1px solid var(--fs-modal-header-border)!important; padding:1.3rem 1.5rem; }
 .fs-modal-header-dark .modal-title { font-family:var(--font-heading); text-transform:uppercase; font-weight:900; font-size:0.82rem; letter-spacing:1.5px; color:var(--text-color); display:flex; align-items:center; }
-.fs-modal-body-dark { padding:1.5rem; color:var(--text-secondary); line-height:1.75; font-size:0.87rem; }
-.fs-modal-footer-dark { background:var(--footer-bg); border-top:1px solid var(--border-subtle)!important; padding:0.9rem 1.4rem; display:flex; justify-content:flex-end; gap:0.5rem; flex-wrap:wrap; }
-.fs-modal-date { font-size:0.7rem; color:var(--border-color); margin-bottom:1.5rem; font-style:italic; }
-.fs-modal-section-title { font-family:var(--font-heading); text-transform:uppercase; color:#777; font-size:0.68rem; font-weight:900; letter-spacing:1.5px; margin-top:1.5rem; margin-bottom:0.5rem; border-left:2px solid var(--accent-color); padding-left:0.7rem; }
-.fs-modal-body-dark p { color:var(--text-secondary); font-size:0.87rem; }
+.fs-modal-body-dark { padding:1.5rem; color:var(--fs-modal-body-color); line-height:1.75; font-size:0.87rem; }
+.fs-modal-footer-dark { background:var(--fs-modal-footer-bg); border-top:1px solid var(--fs-modal-footer-border)!important; padding:0.9rem 1.4rem; display:flex; justify-content:flex-end; gap:0.5rem; flex-wrap:wrap; }
+.fs-modal-date { font-size:0.7rem; color:var(--fs-modal-date-color); margin-bottom:1.5rem; font-style:italic; }
+.fs-modal-section-title { font-family:var(--font-heading); text-transform:uppercase; color:var(--fs-modal-section-title-color); font-size:0.68rem; font-weight:900; letter-spacing:1.5px; margin-top:1.5rem; margin-bottom:0.5rem; border-left:2px solid var(--accent-color); padding-left:0.7rem; }
+.fs-modal-body-dark p { color:var(--fs-modal-body-color); font-size:0.87rem; }
 .fs-modal-body-dark strong { color:var(--text-color); }
 .fs-modal-list { list-style:none; padding:0; margin:0.5rem 0 0; display:flex; flex-direction:column; gap:0.38rem; }
-.fs-modal-list li { display:flex; align-items:center; gap:0.6rem; color:var(--text-secondary); font-size:0.83rem; }
-.fs-modal-list li i { color:#00CC66; font-size:0.83rem; flex-shrink:0; }
+.fs-modal-list li { display:flex; align-items:center; gap:0.6rem; color:var(--fs-modal-list-color); font-size:0.83rem; }
+.fs-modal-list li i { color:var(--fs-modal-list-icon-color); font-size:0.83rem; flex-shrink:0; }
 .fs-modal-list-danger li i { color:var(--accent-color); }
-.fs-btn-primary { background:var(--accent-color)!important; color:#fff!important; border:none!important; font-family:var(--font-heading)!important; font-weight:900!important; text-transform:uppercase!important; font-size:0.72rem!important; letter-spacing:1px!important; padding:0.55rem 1.25rem!important; border-radius:4px!important; display:inline-flex!important; align-items:center!important; gap:0.4rem!important; transition:background 0.2s!important; }
-.fs-btn-primary:hover { background:#CC0000!important; }
-.fs-btn-secondary { background:var(--surface-color)!important; color:var(--text-secondary)!important; border:1px solid var(--border-subtle)!important; font-family:var(--font-heading)!important; font-weight:700!important; text-transform:uppercase!important; font-size:0.72rem!important; letter-spacing:1px!important; padding:0.55rem 1.05rem!important; border-radius:4px!important; transition:all 0.2s!important; }
-.fs-btn-secondary:hover { border-color:var(--border-color)!important; color:var(--text-color)!important; }
-.modal-backdrop { --bs-backdrop-bg:rgba(0,0,0,0.75); }
+.fs-btn-primary { background:var(--fs-btn-primary-bg)!important; color:#fff!important; border:none!important; font-family:var(--font-heading)!important; font-weight:900!important; text-transform:uppercase!important; font-size:0.72rem!important; letter-spacing:1px!important; padding:0.55rem 1.25rem!important; border-radius:4px!important; display:inline-flex!important; align-items:center!important; gap:0.4rem!important; transition:background 0.2s!important; }
+.fs-btn-primary:hover { background:var(--fs-btn-primary-hover)!important; }
+.fs-btn-secondary { background:var(--fs-btn-secondary-bg)!important; color:var(--fs-btn-secondary-color)!important; border:1px solid var(--fs-btn-secondary-border)!important; font-family:var(--font-heading)!important; font-weight:700!important; text-transform:uppercase!important; font-size:0.72rem!important; letter-spacing:1px!important; padding:0.55rem 1.05rem!important; border-radius:4px!important; transition:all 0.2s!important; }
+.fs-btn-secondary:hover { border-color:var(--fs-btn-secondary-hover-border)!important; color:var(--fs-btn-secondary-hover-color)!important; }
+.modal-backdrop { --bs-backdrop-bg:var(--bs-backdrop-bg); }
 
 /* ═══════════════════════════════════════════════════════════════
    BREAKPOINTS — Bootstrap-aligned (xs<576 / sm>=576 / md>=768 / lg>=992 / xl>=1200)
@@ -758,18 +760,18 @@ header {
   width: 44px;
   height: 44px;
   border-radius: 10px;
-  background: rgba(255,255,255,0.06);
-  border: 1px solid rgba(255,255,255,0.1);
-  color: #fff;
+  background: var(--surface-color);
+  border: 1px solid var(--border-color);
+  color: var(--text-color);
   cursor: pointer;
   flex-shrink: 0;
-  transition: background 0.18s, border-color 0.18s;
+  transition: background 0.18s, border-color 0.18s, color 0.18s;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
   z-index: 1040;
 }
 .nav-mobile-toggle i { font-size: 1.3rem; pointer-events: none; }
-.nav-mobile-toggle:active { background: rgba(255,255,255,0.12); }
+.nav-mobile-toggle:active { background: var(--surface-hover); }
 
 /* Panel móvil desplegable */
 .nav-mobile-panel {
@@ -805,25 +807,25 @@ header {
   align-items: center;
   justify-content: space-between;
   padding: calc(1rem + env(safe-area-inset-top, 0px)) 1.25rem 1rem;
-  border-bottom: 1px solid rgba(255,255,255,0.06);
+  border-bottom: 1px solid var(--border-subtle);
   flex-shrink: 0;
 }
 .nav-mobile-panel-close {
   width: 44px; height: 44px;
   border-radius: 10px;
-  background: rgba(255,255,255,0.06);
-  border: 1px solid rgba(255,255,255,0.1);
-  color: #fff;
+  background: var(--surface-color);
+  border: 1px solid var(--border-color);
+  color: var(--text-color);
   cursor: pointer;
   display: flex; align-items: center; justify-content: center;
-  transition: background 0.18s, border-color 0.18s;
+  transition: background 0.18s, border-color 0.18s, color 0.18s;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
 }
 .nav-mobile-panel-close:hover,
 .nav-mobile-panel-close:active {
-  background: rgba(255,0,0,0.15);
-  border-color: rgba(255,0,0,0.35);
+  background: var(--accent-dim);
+  border-color: var(--accent-border);
 }
 .nav-mobile-panel-body {
   flex: 1;
@@ -840,9 +842,9 @@ header {
   gap: 0.85rem;
   padding: 1rem 1.1rem;
   border-radius: 12px;
-  background: rgba(255,255,255,0.03);
-  border: 1px solid rgba(255,255,255,0.07);
-  color: rgba(255,255,255,0.6);
+  background: var(--surface-color);
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
   font-family: var(--font-heading, 'Outfit', sans-serif);
   font-size: 0.82rem;
   font-weight: 800;
@@ -859,9 +861,9 @@ header {
 .nav-mobile-cat-btn:active { transform: scale(0.97); }
 .nav-mobile-cat-btn:hover,
 .nav-mobile-cat-btn.active {
-  background: rgba(255,0,0,0.08);
-  border-color: rgba(255,0,0,0.25);
-  color: #fff;
+  background: var(--accent-dim);
+  border-color: var(--accent-border);
+  color: var(--text-color);
 }
 .nav-mobile-cat-btn.active {
   color: var(--accent-color, #FF0000);
@@ -871,7 +873,7 @@ header {
 .nav-mobile-panel-footer {
   padding: 1.25rem;
   padding-bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
-  border-top: 1px solid rgba(255,255,255,0.06);
+  border-top: 1px solid var(--border-subtle);
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
@@ -881,25 +883,25 @@ header {
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  background: rgba(255,255,255,0.04);
-  border: 1px solid rgba(255,255,255,0.08);
+  background: var(--surface-color);
+  border: 1px solid var(--border-color);
   border-radius: 12px;
   padding: 0.8rem 1rem;
   min-height: 48px;
 }
 .nav-mobile-search:focus-within {
-  border-color: rgba(255,255,255,0.18);
+  border-color: var(--accent-color);
 }
 .nav-mobile-search input {
   flex: 1;
   background: none;
   border: none;
   outline: none;
-  color: #fff;
-  font-size: max(16px, 0.95rem); /* Evitar zoom en iOS */
+  color: var(--text-color);
+  font-size: max(16px, 0.95rem);
 }
-.nav-mobile-search input::placeholder { color: rgba(255,255,255,0.3); }
-.nav-mobile-search i { color: rgba(255,255,255,0.4); font-size: 1.1rem; }
+.nav-mobile-search input::placeholder { color: var(--text-secondary); }
+.nav-mobile-search i { color: var(--text-secondary); font-size: 1.1rem; }
 
 /* Ocultar toggle en pantallas grandes */
 @media (min-width:992px) {
@@ -1466,9 +1468,7 @@ textarea.pro-input { height: auto !important; min-height: 80px !important; paddi
   padding:0 4px;
 }
 .fab-cart-badge.visible { display:flex; }
-@media (max-width:768px) {
-  .fab-cart { display:flex; }
-}
+/* FAB oculto permanentemente — bottom nav ya tiene acceso al carrito */
 
 /* ═══════════════════════════════════════════════════════════
    BOTTOM SHEET (checkout en mobile)
@@ -2026,15 +2026,15 @@ textarea.pro-input { height: auto !important; min-height: 80px !important; paddi
 .btn-quickview:hover::after, .btn-drop-cta:hover::after { left: 130%; }
 
 .btn-quickview {
-  background: rgba(255,255,255,0.04);
-  border: 1.5px solid rgba(255,255,255,0.1);
-  color: rgba(255,255,255,0.7);
+  background: var(--surface-color);
+  border: 1.5px solid var(--border-color);
+  color: var(--text-color);
 }
 .btn-quickview i { font-size: 0.85rem; flex-shrink: 0; }
 .btn-quickview:hover {
-  background: rgba(255,255,255,0.09);
-  border-color: rgba(255,255,255,0.22);
-  color: #fff;
+  background: var(--surface-hover);
+  border-color: var(--text-secondary);
+  color: var(--text-color);
   transform: translateY(-1px);
 }
 .btn-quickview:active { transform: scale(0.95); }
@@ -2112,17 +2112,181 @@ textarea.pro-input { height: auto !important; min-height: 80px !important; paddi
   color-scheme: light;
 }
 
-/* Ajuste de sombras en modo claro para que no sean tan pesadas */
+/* ── NAVBAR — se mantiene oscuro incluso en modo claro ───────── */
+[data-theme="light"] .nav-links a {
+  color: rgba(255,255,255,0.7);
+}
+[data-theme="light"] .nav-links a:hover,
+[data-theme="light"] .nav-links a.active {
+  color: #fff;
+}
+[data-theme="light"] .logo,
+[data-theme="light"] .logo span {
+  color: #fff;
+}
+
+/* ── HERO ────────────────────────────────────────────────────── */
+[data-theme="light"] .slider-overlay {
+  background: rgba(255,255,255,0.3);
+}
+[data-theme="light"] .hero-cta-ghost {
+  background: rgba(0,0,0,0.04);
+  color: rgba(0,0,0,0.7);
+  border-color: rgba(0,0,0,0.12);
+}
+[data-theme="light"] .hero-cta-ghost:hover {
+  background: rgba(0,0,0,0.08);
+  border-color: rgba(0,0,0,0.22);
+  color: #000;
+}
+[data-theme="light"] .fs-hero-social-proof {
+  background: rgba(255,255,255,0.92);
+  border-color: var(--border-subtle);
+}
+[data-theme="light"] .fs-hero-social-text span {
+  color: rgba(0,0,0,0.55);
+}
+[data-theme="light"] .fs-hero-social-text span strong {
+  color: #000;
+}
+[data-theme="light"] .fs-hero-social-stars {
+  filter: none;
+}
+
+/* ── ORDER TRACKER ────────────────────────────────────────────── */
+[data-theme="light"] .order-tracker-section {
+  border-top-color: var(--border-subtle);
+  border-bottom-color: var(--border-subtle);
+}
+[data-theme="light"] .order-tracker-input {
+  background: rgba(0,0,0,0.03);
+  border-color: var(--border-color);
+  color: var(--text-color);
+}
+[data-theme="light"] .order-tracker-input::placeholder {
+  color: rgba(0,0,0,0.2);
+}
+[data-theme="light"] .order-tracker-input:focus {
+  background: rgba(0,0,0,0.05);
+}
+[data-theme="light"] .order-tracker-btn::before {
+  background: linear-gradient(135deg, rgba(0,0,0,0.03) 0%, transparent 55%);
+}
+
+/* ── FOOTER ──────────────────────────────────────────────────── */
+[data-theme="light"] .fs-footer {
+  border-top-color: var(--border-subtle);
+}
+[data-theme="light"] .fs-footer-inner {
+  border-bottom-color: var(--border-subtle);
+}
+[data-theme="light"] .fs-footer::before {
+  opacity: 0.3;
+}
+[data-theme="light"] .fs-social-link:hover {
+  background: var(--surface-hover);
+  border-color: var(--border-color);
+}
+
+/* ── SKELETONS ───────────────────────────────────────────────── */
+[data-theme="light"] .skeleton-img,
+[data-theme="light"] .skeleton-line {
+  background: #e8e8e8;
+  background-image: linear-gradient(to right, #e8e8e8 0%, #f2f2f2 20%, #e8e8e8 40%, #e8e8e8 100%);
+}
+
+/* ── MODAL / QUICK VIEW ──────────────────────────────────────── */
+[data-theme="light"] #close-modal {
+  background: var(--surface-color);
+  border-color: var(--border-subtle);
+  color: var(--text-secondary);
+}
+[data-theme="light"] #close-modal:hover {
+  background: var(--accent-color);
+  border-color: var(--accent-color);
+  color: #fff;
+}
 [data-theme="light"] #fs-modal-box {
-  box-shadow: 0 20px 50px rgba(0,0,0,0.15) !important;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.12) !important;
 }
-
-/* Overlay del modal: más suave en modo claro */
 [data-theme="light"] #fs-modal-overlay {
-  background: rgba(0,0,0,0.5) !important;
+  background: rgba(0,0,0,0.4) !important;
 }
 
-/* Scrollbar en modo claro */
+/* ── FORM ELEMENTS ───────────────────────────────────────────── */
+[data-theme="light"] .form-floating input:focus,
+[data-theme="light"] .form-floating select:focus,
+[data-theme="light"] .form-floating textarea:focus {
+  background: rgba(0,0,0,0.03);
+}
+[data-theme="light"] .form-floating > label,
+[data-theme="light"] .form-floating-phone > label {
+  color: var(--text-secondary);
+}
+[data-theme="light"] .color-selector-label {
+  color: var(--text-secondary);
+}
+[data-theme="light"] .color-pick-required {
+  color: var(--text-secondary);
+}
+
+/* ── SHIPPING INFO ───────────────────────────────────────────── */
+[data-theme="light"] .shipping-list li {
+  color: var(--text-secondary);
+}
+[data-theme="light"] .payment-method {
+  color: var(--text-secondary);
+}
+
+/* ── CART MODAL ──────────────────────────────────────────────── */
+[data-theme="light"] .cart-modal-overlay {
+  background: rgba(0,0,0,0.3);
+}
+
+/* ── PRODUCT CARDS (override !important premium layer) ──────── */
+[data-theme="light"] .card-title {
+  color: var(--text-color) !important;
+}
+[data-theme="light"] .card:hover .card-title {
+  color: var(--text-color) !important;
+}
+[data-theme="light"] .card-price {
+  color: var(--accent-color) !important;
+}
+
+/* ── FILTER BUTTONS (override !important premium layer) ─────── */
+[data-theme="light"] .filter-btn {
+  background: var(--surface-color) !important;
+  border-color: var(--border-subtle) !important;
+  color: var(--text-secondary) !important;
+}
+[data-theme="light"] .filter-btn:hover {
+  background: var(--surface-hover) !important;
+  border-color: var(--border-color) !important;
+  color: var(--text-color) !important;
+}
+[data-theme="light"] .filter-btn.active {
+  background: var(--accent-dim) !important;
+  border-color: var(--accent-border) !important;
+  color: var(--accent-color) !important;
+}
+
+/* ── CATALOG / SORT ─────────────────────────────────────────── */
+[data-theme="light"] .catalog-results-info {
+  color: var(--text-secondary);
+}
+[data-theme="light"] .modal-info h2 {
+  text-shadow: none;
+}
+
+/* ── SECTION DIVIDER ────────────────────────────────────────── */
+[data-theme="light"] .order-tracker-section::before {
+  opacity: 0.3;
+}
+[data-theme="light"] .order-tracker-section::after {
+  opacity: 0.3;
+}
+
 [data-theme="light"] ::-webkit-scrollbar-thumb {
   background: var(--border-color);
 }
@@ -2168,19 +2332,19 @@ img.img-error { object-fit: contain !important; padding: 2rem; background: var(-
 /* Scroll to Top Custom Button Style */
 #fs-scroll-top:active { transform: scale(0.9); }
 #fs-scroll-top i { pointer-events: none; }
-/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-   FakeStyle | premium-patch-fixed.css â€” v7 DESKTOP FULL-WIDTH FIX
-   Sistema calibrado: tipografÃ­a fluida Â· spacing 8px Â· proporciones
-   YoungLA-grade visual system Â· Mobile-first Â· No overflow horizontal
-   â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+/* ═══════════════════════════════════════════════════════════════════
+   FakeStyle | premium-patch-fixed.css — v7 DESKTOP FULL-WIDTH FIX
+   Sistema calibrado: tipografía fluida · spacing 8px · proporciones
+   YoungLA-grade visual system · Mobile-first · No overflow horizontal
+   ═══════════════════════════════════════════════════════════════════ */
 
-/* â”€â”€ 1. SISTEMA DE VARIABLES PREMIUM (Migrado a design-system.css) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── 1. SISTEMA DE VARIABLES PREMIUM (Migrado a design-system.css) ────────── */
 
-/* â”€â”€ 2. RESET GLOBAL â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── 2. RESET GLOBAL ─────────────────────────────────────────── */
 
 
 
-/* â”€â”€ 3. NAVBAR â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── 3. NAVBAR ───────────────────────────────────────────────── */
 header {
   padding: 0 var(--container-pad);
 }
@@ -2221,7 +2385,7 @@ header {
   font-size: var(--text-base);
 }
 
-/* â”€â”€ 4. HERO SLIDER â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── 4. HERO SLIDER ──────────────────────────────────────────── */
 .slider-container {
   height: clamp(320px, 68vh, 700px);
 }
@@ -2245,7 +2409,7 @@ header {
   justify-content: center;
 }
 
-/* â”€â”€ 5. BOTONES â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── 5. BOTONES ──────────────────────────────────────────────── */
 .btn-primary {
   height: var(--btn-h);
   padding: 0 var(--sp-3);
@@ -2274,7 +2438,7 @@ header {
 
 
 
-/* â”€â”€ 6. INPUTS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── 6. INPUTS ───────────────────────────────────────────────── */
 input, select, textarea {
   font-size: max(16px, var(--text-base));
 }
@@ -2353,7 +2517,7 @@ input, select, textarea {
   font-size: var(--text-base) !important;
 }
 
-/* â”€â”€ 7. PRODUCT CARD â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── 7. PRODUCT CARD ─────────────────────────────────────────── */
 .card-img {
   border-radius: var(--radius-md);
   margin-bottom: var(--sp-2);
@@ -2391,7 +2555,7 @@ input, select, textarea {
   overflow: hidden;
 }
 
-/* â”€â”€ 8. CATALOG â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── 8. CATALOG ──────────────────────────────────────────────── */
 .catalog {
   max-width: var(--container-max);
   margin: 0 auto var(--sp-8);
@@ -2433,7 +2597,7 @@ input, select, textarea {
   gap: 6px;
 }
 
-/* â”€â”€ 9. TRENDING â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── 9. TRENDING ─────────────────────────────────────────────── */
 .trending-section {
   max-width: var(--container-max);
   margin: var(--sp-5) auto var(--sp-2);
@@ -2446,7 +2610,7 @@ input, select, textarea {
   gap: var(--sp-1);
 }
 
-/* â”€â”€ 10. ORDER TRACKER â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── 10. ORDER TRACKER ───────────────────────────────────────── */
 .order-tracker-section {
   padding: var(--sp-4) var(--container-pad);
 }
@@ -2504,7 +2668,7 @@ input, select, textarea {
   letter-spacing: 2px;
 }
 
-/* â”€â”€ 11. QUICK-VIEW MODAL â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── 11. QUICK-VIEW MODAL ────────────────────────────────────── */
 .modal-info {
   padding: var(--sp-3) var(--sp-3) var(--sp-2);
 }
@@ -2562,7 +2726,7 @@ input, select, textarea {
   font-size: 1rem;
 }
 
-/* â”€â”€ 12. CHECKOUT BASE (mobile-first) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── 12. CHECKOUT BASE (mobile-first) ────────────────────────── */
 .checkout-wrapper {
   width: 100%;
 }
@@ -2574,7 +2738,7 @@ input, select, textarea {
 /* checkout-grid: base mobile (single column). Desktop overridden in @media min-width:1024px */
 .checkout-grid {
   display: grid;
-  grid-template-columns: 1fr; /* mobile default â€” desktop overrides below */
+  grid-template-columns: 1fr; /* mobile default — desktop overrides below */
   padding: var(--sp-3) var(--container-pad);
   gap: var(--sp-2);
   width: 100%;
@@ -2644,7 +2808,7 @@ input, select, textarea {
   display: block;
 }
 
-/* â”€â”€ 13. FOOTER â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── 13. FOOTER ──────────────────────────────────────────────── */
 .fs-footer {
   padding: clamp(48px, 8vh, 80px) var(--container-pad) var(--sp-4);
   margin-top: clamp(48px, 8vh, 80px);
@@ -2676,7 +2840,7 @@ input, select, textarea {
   padding: var(--sp-1) var(--sp-1);
 }
 
-/* â”€â”€ 14. BOOTSTRAP MODALS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── 14. BOOTSTRAP MODALS ────────────────────────────────────── */
 .fs-modal-header-dark {
   padding: var(--sp-2) var(--sp-3);
 }
@@ -2715,7 +2879,7 @@ input, select, textarea {
   letter-spacing: 1px;
 }
 
-/* â”€â”€ 15. CTA STICKY MOBILE â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── 15. CTA STICKY MOBILE ───────────────────────────────────── */
 .fs-mobile-sticky-cta {
   display: none;
   position: fixed;
@@ -2733,7 +2897,7 @@ input, select, textarea {
   pointer-events: auto;
 }
 
-/* â”€â”€ 16. MISC COMPONENTS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── 16. MISC COMPONENTS ─────────────────────────────────────── */
 .pg-btn {
   height: var(--btn-sm-h);
   min-width: var(--btn-sm-h);
@@ -2840,7 +3004,7 @@ input, select, textarea {
   padding: 0;
 }
 
-/* â”€â”€ 18. PUSH BANNER â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── 18. PUSH BANNER ─────────────────────────────────────────── */
 #fs-push-yes {
   height: var(--btn-sm-h);
   padding: 0 var(--sp-2);
@@ -2874,7 +3038,7 @@ input, select, textarea {
   letter-spacing: 1px;
 }
 
-/* â”€â”€ 19. VISUAL PREMIUM TOUCHES â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── 19. VISUAL PREMIUM TOUCHES ──────────────────────────────── */
 header::after {
   content: '';
   position: absolute;
@@ -2897,7 +3061,7 @@ header::after {
   border-radius: var(--radius-sm);
 }
 
-/* â”€â”€ 20. OVERFLOW HORIZONTAL GLOBAL â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── 20. OVERFLOW HORIZONTAL GLOBAL ─────────────────────────── */
 .nav-container,
 .catalog,
 .catalog-header-bar,
@@ -2908,11 +3072,11 @@ header::after {
   width: 100%;
 }
 
-/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-   BREAKPOINTS â€” Mobile First
-   â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+/* ══════════════════════════════════════════════════════════════
+   BREAKPOINTS — Mobile First
+   ══════════════════════════════════════════════════════════════ */
 
-/* 360px â€” telÃ©fonos pequeÃ±os */
+/* 360px — teléfonos pequeños */
 @media (max-width: 360px) {
 
   .logo { font-size: 1.2rem; }
@@ -2947,7 +3111,7 @@ header::after {
   }
 }
 
-/* 480px â€” mÃ¡ximo mobile centrado */
+/* 480px — máximo mobile centrado */
 @media (max-width: 480px) and (min-width: 361px) {
 
   .grid {
@@ -2985,7 +3149,7 @@ header::after {
   }
 }
 
-/* 640px â€” tablets pequeÃ±as */
+/* 640px — tablets pequeñas */
 @media (min-width: 481px) and (max-width: 640px) {
 
   .grid {
@@ -3016,7 +3180,7 @@ header::after {
   .order-tracker-btn { width: auto; flex-shrink: 0; }
 }
 
-/* 768px â€” tablets */
+/* 768px — tablets */
 @media (min-width: 641px) and (max-width: 767px) {
 
   .grid {
@@ -3163,7 +3327,7 @@ header::after {
   .ch-trust-divider { display: none; }
 }
 
-/* 769â€“1023px â€” tablet landscape */
+/* 769–1023px — tablet landscape */
 @media (min-width: 769px) and (max-width: 1023px) {
 
   .grid {
@@ -3182,7 +3346,7 @@ header::after {
   }
 }
 
-/* â”€â”€ Correcciones spacing en tablets â”€â”€â”€ */
+/* ── Correcciones spacing en tablets ─── */
 @media (min-width: 768px) {
   .catalog { margin-bottom: var(--sp-12) !important; }
 
@@ -3206,13 +3370,13 @@ header::after {
   }
 }
 
-/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-   DESKTOP â€” 1024px+
-   Checkout full-width, sin espacios vacÃ­os, e-commerce profesional
-   â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+/* ══════════════════════════════════════════════════════════════
+   DESKTOP — 1024px+
+   Checkout full-width, sin espacios vacíos, e-commerce profesional
+   ══════════════════════════════════════════════════════════════ */
 @media (min-width: 1024px) {
 
-  /* Grid catÃ¡logo */
+  /* Grid catálogo */
   .grid {
     grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
     gap: 28px;
@@ -3226,7 +3390,7 @@ header::after {
     gap: var(--sp-5);
   }
 
-  /* â”€â”€ CHECKOUT DESKTOP: CENTRADO COMPACTO â”€â”€ */
+  /* ── CHECKOUT DESKTOP: CENTRADO COMPACTO ── */
 
   #quick-view-modal .modal-content {
     width: 100% !important;
@@ -3299,7 +3463,7 @@ header::after {
   }
 }
 
-/* â”€â”€ SAFE AREA INSETS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── SAFE AREA INSETS ────────────────────────────────────────── */
 @supports (padding-bottom: env(safe-area-inset-bottom)) {
   .fs-mobile-sticky-cta {
     padding-bottom: calc(var(--sp-2) + env(safe-area-inset-bottom));
@@ -3310,9 +3474,9 @@ header::after {
   }
 }
 
-/* â”€â”€ EMIL KOWALSKI DESIGN ENGINEERING PATCH â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── EMIL KOWALSKI DESIGN ENGINEERING PATCH ──────────────────────────── */
 
-/* Botones: Feedback responsivo instantÃ¡neo */
+/* Botones: Feedback responsivo instantáneo */
 button, .btn, .btn-primary, .btn-outline, .btn-quickview, .btn-drop-cta, a.btn, .fs-btn-primary, .fs-btn-secondary, .cart-btn, .nav-mobile-toggle, .btn-hamburger, .btn-store, .btn-danger, .btn-success, .btn-ghost, .btn-icon, .filter-btn, .discount-apply-btn, .order-tracker-btn {
   transition: transform 160ms var(--emil-ease-out), opacity 160ms var(--emil-ease-out), background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease !important;
 }
@@ -3354,20 +3518,20 @@ button:active, .btn:active, .btn-primary:active, .btn-outline:active, .btn-quick
 @media (prefers-reduced-motion: reduce) {
 }
 
-/* â”€â”€ REFINAMIENTOS DE PROFUNDIDAD Y TIPOGRAFÃA â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── REFINAMIENTOS DE PROFUNDIDAD Y TIPOGRAFÍA ────────────────────────── */
 /* Profundidad: Sombras suaves para separar capas */
 .modal-content, .card-item, .fs-modal-body-dark, .dropdown-menu, .popover, .toast-item {
   box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.05) !important;
 }
 
-/* TipografÃ­a viva: Mejor contraste y legibilidad */
+/* Tipografía viva: Mejor contraste y legibilidad */
 h1, h2, h3, .modal-title, .section-header h3 {
   letter-spacing: -0.02em;
   text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
 }
 
-/* Mobile panel animation â€” managed by index.css + fs-ux-v3.css (translateX + opacity) */
-/* NOTE: clip-path removed â€” was overriding the slide-in transition */
+/* Mobile panel animation — managed by index.css + fs-ux-v3.css (translateX + opacity) */
+/* NOTE: clip-path removed — was overriding the slide-in transition */
 .dropdown-menu, .popover {
   transition: opacity 200ms var(--ease-out-expo) !important;
 }
@@ -3375,7 +3539,7 @@ h1, h2, h3, .modal-title, .section-header h3 {
   opacity: 1 !important;
 }
 
-/* Spinners hiper-rÃ¡pidos a nivel global (<= 200ms) */
+/* Spinners hiper-rápidos a nivel global (<= 200ms) */
 @keyframes spin-fast {
   to { transform: rotate(360deg); }
 }
@@ -3383,7 +3547,7 @@ h1, h2, h3, .modal-title, .section-header h3 {
   animation: spin-fast 200ms linear infinite !important;
 }
 
-/* Tooltips con retraso mÃ­nimo */
+/* Tooltips con retraso mínimo */
 .tooltip {
   transition-delay: 50ms;
 }
@@ -3391,23 +3555,23 @@ h1, h2, h3, .modal-title, .section-header h3 {
   transition-delay: 0ms !important;
 }
 
-/* â”€â”€ 12. APP-FIRST MOBILE EXPERIENCE (UX/UI Touch Optimization) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── 12. APP-FIRST MOBILE EXPERIENCE (UX/UI Touch Optimization) ────────────────────────── */
 @media (max-width: 768px) {
-  /* 1. PrevenciÃ³n de highlights molestos en dispositivos tÃ¡ctiles */
+  /* 1. Prevención de highlights molestos en dispositivos táctiles */
 
-  /* 2. Scroll elÃ¡stico (Momentum Scrolling) natural de iOS/Android */
+  /* 2. Scroll elástico (Momentum Scrolling) natural de iOS/Android */
   body, .horizontal-scroll, .nav-mobile-panel, .modal-content, .fs-recently-grid, #trending-grid {
     -webkit-overflow-scrolling: touch;
-    overscroll-behavior-y: none; /* Previene "pull-to-refresh" accidental en la pÃ¡gina entera */
+    overscroll-behavior-y: none; /* Previene "pull-to-refresh" accidental en la página entera */
   }
 
   /* 3. Fijar el alto exacto de la pantalla (evita que la barra de direcciones oculte contenido) */
   .slider-container, .modal-backdrop {
     min-height: -webkit-fill-available;
   }
-  /* nav-mobile-panel: height controlado por index.css (top:0 bottom:0) â€” no forzar 100dvh */
+  /* nav-mobile-panel: height controlado por index.css (top:0 bottom:0) — no forzar 100dvh */
 
-  /* 4. Esconder scrollbars para una estÃ©tica de "App Nativa" */
+  /* 4. Esconder scrollbars para una estética de "App Nativa" */
   ::-webkit-scrollbar {
     display: none !important;
     width: 0 !important;
@@ -3419,9 +3583,9 @@ h1, h2, h3, .modal-title, .section-header h3 {
     padding-bottom: env(safe-area-inset-bottom) !important;
   }
 
-  /* 6. Espaciado seguro para la navegaciÃ³n flotante inferior */
+  /* 6. Espaciado seguro para la navegación flotante inferior */
 
-  /* 7. Targets tÃ¡ctiles accesibles (min 44px) */
+  /* 7. Targets táctiles accesibles (min 44px) */
   .btn, .btn-primary, .btn-outline, .btn-icon, .nav-mobile-toggle, .cart-btn {
     min-height: 48px !important;
     min-width: 48px !important;
@@ -3500,22 +3664,22 @@ h1, h2, h3, .modal-title, .section-header h3 {
     border-radius: 24px 24px 0 0 !important;
   }
 }
-/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+/* ═══════════════════════════════════════════════════════════════════════
    FakeStyle | fs-mobile-first.css  v2 FIXED
-   Mobile-first Â· viewport Â· tipografÃ­a fluida Â· touch targets Â· breakpoints
+   Mobile-first · viewport · tipografía fluida · touch targets · breakpoints
    FIXES:
-   - Sin CSS nesting (&::) â€” no soportado Safari<17 / Android Chrome<112
-   - .cart-modal-overlay usa :not(.hidden) â€” no rompe toggle de app.js
-   - svh con fallback vh â€” Android<Chrome108 no soporta svh
-   â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+   - Sin CSS nesting (&::) — no soportado Safari<17 / Android Chrome<112
+   - .cart-modal-overlay usa :not(.hidden) — no rompe toggle de app.js
+   - svh con fallback vh — Android<Chrome108 no soporta svh
+   ═══════════════════════════════════════════════════════════════════════ */
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+/* ────────────────────────────────────────────────────────────────
    0. TOKENS FLUIDOS (Migrados a design-system.css)
-   â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+   ──────────────────────────────────────────────────────────────── */
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+/* ────────────────────────────────────────────────────────────────
    1. DOCUMENTO BASE
-   â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+   ──────────────────────────────────────────────────────────────── */
 
 
 
@@ -3532,9 +3696,9 @@ header {
   padding-bottom: env(safe-area-inset-bottom, 0px) !important;
 }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+/* ────────────────────────────────────────────────────────────────
    2. TIPOGRAFIA FLUIDA
-   â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+   ──────────────────────────────────────────────────────────────── */
 
 
 h1 { font-size: var(--fs-h1) !important; }
@@ -3557,7 +3721,7 @@ h4 { font-size: var(--fs-h4) !important; }
 .fs-splash-wordmark   { font-size: var(--fs-display) !important; }
 .slide p              { font-size: var(--fs-body-lg) !important; }
 
-/* Evitar auto-zoom iOS â€” requiere >= 16px en inputs */
+/* Evitar auto-zoom iOS — requiere >= 16px en inputs */
 input[type="text"],
 input[type="tel"],
 input[type="number"],
@@ -3570,9 +3734,9 @@ textarea,
 
 .phone-input-wrap.pro-input input { font-size: max(16px, var(--fs-body)) !important; }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-   3. TOUCH TARGETS â€” 44px minimo (WCAG 2.5.5)
-   â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ────────────────────────────────────────────────────────────────
+   3. TOUCH TARGETS — 44px minimo (WCAG 2.5.5)
+   ──────────────────────────────────────────────────────────────── */
 
 button,
 .btn,
@@ -3652,9 +3816,9 @@ textarea.pro-input { min-height: unset !important; }
 .cu-cta-wrap     { gap: 8px !important; }
 .card-actions    { gap: 6px !important; }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+/* ────────────────────────────────────────────────────────────────
    4. NAVBAR
-   â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+   ──────────────────────────────────────────────────────────────── */
 
 header {
   height: var(--nav-h-mobile) !important;
@@ -3664,9 +3828,9 @@ header {
 
 .nav-container { height: var(--nav-h-mobile) !important; }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-   5. CATALOG GRID â€” base 2 columnas
-   â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ────────────────────────────────────────────────────────────────
+   5. CATALOG GRID — base 2 columnas
+   ──────────────────────────────────────────────────────────────── */
 
 .grid {
   grid-template-columns: repeat(2, 1fr) !important;
@@ -3685,9 +3849,9 @@ header {
   padding-right: clamp(0.75rem, 4vw, 2rem) !important;
 }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-   6. HERO SLIDER â€” vh base + svh progresivo
-   â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ────────────────────────────────────────────────────────────────
+   6. HERO SLIDER — vh base + svh progresivo
+   ──────────────────────────────────────────────────────────────── */
 
 .slider-container {
   height: 70vh !important;
@@ -3717,7 +3881,7 @@ header {
   min-height: 48px !important;
 }
 
-/* En telÃ©fonos muy pequeÃ±os (< 380px): columna */
+/* En teléfonos muy pequeños (< 380px): columna */
 @media (max-width: 379px) {
   .fs-hero-btn-row {
     flex-direction: column !important;
@@ -3742,10 +3906,10 @@ header {
 .slider-dots { bottom: 1.2rem !important; gap: 8px !important; }
 .slider-dot  { width: 8px !important; height: 8px !important; }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-   7. CART PANEL â€” bottom sheet en mobile
-   FIX CRITICO: :not(.hidden) â€” no rompe el toggle de app.js
-   â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ────────────────────────────────────────────────────────────────
+   7. CART PANEL — bottom sheet en mobile
+   FIX CRITICO: :not(.hidden) — no rompe el toggle de app.js
+   ──────────────────────────────────────────────────────────────── */
 
 .cart-modal-overlay:not(.hidden) {
   align-items: flex-end !important;
@@ -3785,9 +3949,9 @@ header {
   padding-bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px)) !important;
 }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-   8. CHECKOUT WIZARD â€” mobile
-   â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ────────────────────────────────────────────────────────────────
+   8. CHECKOUT WIZARD — mobile
+   ──────────────────────────────────────────────────────────────── */
 
 .fs-co-topbar {
   height: 52px !important;
@@ -3829,10 +3993,10 @@ select.pro-input { width: 100% !important; }
 
 .phone-input-wrap.pro-input { min-height: var(--touch-min) !important; }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-   9. QUICK VIEW â€” mobile
+/* ────────────────────────────────────────────────────────────────
+   9. QUICK VIEW — mobile
    FIX: solo layout interno, NO tocar display del overlay
-   â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+   ──────────────────────────────────────────────────────────────── */
 
 .modal-grid { grid-template-columns: 1fr !important; }
 
@@ -3856,9 +4020,9 @@ select.pro-input { width: 100% !important; }
   padding-bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px)) !important;
 }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+/* ────────────────────────────────────────────────────────────────
    10. FOOTER
-   â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+   ──────────────────────────────────────────────────────────────── */
 
 .fs-footer {
   padding-left: clamp(1rem, 4vw, 1.5rem) !important;
@@ -3868,9 +4032,9 @@ select.pro-input { width: 100% !important; }
 
 .fs-footer-inner { grid-template-columns: 1fr !important; gap: 2rem !important; }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-   11. FILTER BAR â€” scroll horizontal touch
-   â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ────────────────────────────────────────────────────────────────
+   11. FILTER BAR — scroll horizontal touch
+   ──────────────────────────────────────────────────────────────── */
 
 #filter-container {
   display: flex !important;
@@ -3891,9 +4055,9 @@ select.pro-input { width: 100% !important; }
   white-space: nowrap !important;
 }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-   12. CARD ACTIONS â€” siempre visibles en mobile/tablet
-   â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ────────────────────────────────────────────────────────────────
+   12. CARD ACTIONS — siempre visibles en mobile/tablet
+   ──────────────────────────────────────────────────────────────── */
 
 @media (max-width: 991px) {
   .card-actions {
@@ -3914,9 +4078,9 @@ select.pro-input { width: 100% !important; }
   }
 }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-   13. HOVER â€” solo en dispositivos con mouse real
-   â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ────────────────────────────────────────────────────────────────
+   13. HOVER — solo en dispositivos con mouse real
+   ──────────────────────────────────────────────────────────────── */
 
 @media (hover: none) and (pointer: coarse) {
   .card:hover                       { transform: none !important; }
@@ -3947,9 +4111,9 @@ select.pro-input { width: 100% !important; }
   .card:hover { transform: translateY(-4px); }
 }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+/* ────────────────────────────────────────────────────────────────
    14. LANDSCAPE MOBILE
-   â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+   ──────────────────────────────────────────────────────────────── */
 
 @media (max-height: 500px) and (orientation: landscape) {
   .slider-container { height: 100vh !important; min-height: 280px !important; }
@@ -3963,9 +4127,9 @@ select.pro-input { width: 100% !important; }
   .fs-splash-wordmark { font-size: clamp(2rem, 10vw, 4rem) !important; }
 }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-   15. SM â€” 480px+
-   â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ────────────────────────────────────────────────────────────────
+   15. SM — 480px+
+   ──────────────────────────────────────────────────────────────── */
 
 @media (min-width: 480px) {
   header          { height: var(--nav-h-tablet) !important; }
@@ -3986,9 +4150,9 @@ select.pro-input { width: 100% !important; }
   .order-tracker-btn  { width: auto !important; }
 }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-   16. MD â€” 768px+
-   â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ────────────────────────────────────────────────────────────────
+   16. MD — 768px+
+   ──────────────────────────────────────────────────────────────── */
 
 @media (min-width: 768px) {
   header {
@@ -4052,9 +4216,9 @@ select.pro-input { width: 100% !important; }
   .ch-step > span  { display: block !important; }
 }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-   17. LG â€” 992px+
-   â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ────────────────────────────────────────────────────────────────
+   17. LG — 992px+
+   ──────────────────────────────────────────────────────────────── */
 
 @media (min-width: 992px) {
   header {
@@ -4084,9 +4248,9 @@ select.pro-input { width: 100% !important; }
   .fs-footer-inner { grid-template-columns: 1.5fr 1fr 1fr 1fr !important; gap: 3rem !important; }
 }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-   18. XL â€” 1200px+
-   â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ────────────────────────────────────────────────────────────────
+   18. XL — 1200px+
+   ──────────────────────────────────────────────────────────────── */
 
 @media (min-width: 1200px) {
   .grid {
@@ -4101,9 +4265,9 @@ select.pro-input { width: 100% !important; }
   .trending-section { padding-left: 2rem !important; padding-right: 2rem !important; }
 }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-   19. MODALES BOOTSTRAP â€” bottom sheet mobile
-   â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ────────────────────────────────────────────────────────────────
+   19. MODALES BOOTSTRAP — bottom sheet mobile
+   ──────────────────────────────────────────────────────────────── */
 
 @media (max-width: 575px) {
   .fs-footer-modal .modal-dialog {
@@ -4136,9 +4300,9 @@ select.pro-input { width: 100% !important; }
   .qv-form { grid-template-columns: 1fr !important; gap: 0.75rem !important; }
 }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-   20. UTILIDADES â€” safe area, recently viewed, order tracker
-   â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ────────────────────────────────────────────────────────────────
+   20. UTILIDADES — safe area, recently viewed, order tracker
+   ──────────────────────────────────────────────────────────────── */
 
 .fs-wa-float {
   bottom: calc(1.2rem + env(safe-area-inset-bottom, 0px)) !important;
@@ -4169,9 +4333,9 @@ select.pro-input { width: 100% !important; }
 .order-tracker-btn  { width: 100% !important; min-height: var(--touch-comfortable) !important; }
 .order-tracker-input { min-height: var(--touch-min) !important; }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+/* ────────────────────────────────────────────────────────────────
    21. PRINT
-   â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+   ──────────────────────────────────────────────────────────────── */
 
 @media print {
   header,
@@ -4180,19 +4344,19 @@ select.pro-input { width: 100% !important; }
   #fs-push-banner,
   .slider-container { display: none !important; }
 }
-/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+/* ═══════════════════════════════════════════════════════════════════════
    FakeStyle | fs-premium-v2.css
-   Premium UI Layer â€” Emil Kowalski Ã— shadcn/ui Ã— Tailwind philosophy
-   Regla de oro: sÃ³lo override visual â€” CERO cambios funcionales
-   â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+   Premium UI Layer — Emil Kowalski × shadcn/ui × Tailwind philosophy
+   Regla de oro: sólo override visual — CERO cambios funcionales
+   ═══════════════════════════════════════════════════════════════════════ */
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+/* ────────────────────────────────────────────────────────────────
    0. DESIGN TOKENS PREMIUM (Migrados a design-system.css)
-   â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+   ──────────────────────────────────────────────────────────────── */
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-   1. SISTEMA BASE â€” Reset refinado
-   â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ────────────────────────────────────────────────────────────────
+   1. SISTEMA BASE — Reset refinado
+   ──────────────────────────────────────────────────────────────── */
 
 /* Font smoothing premium */
 
@@ -4210,11 +4374,11 @@ select.pro-input { width: 100% !important; }
   border-radius: 4px;
 }
 
-/* Reduce motion â€” accesibilidad (Migrado a design-system.css) */
+/* Reduce motion — accesibilidad (Migrado a design-system.css) */
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-   2. NAVBAR â€” Glass premium con micro-interacciones
-   â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ────────────────────────────────────────────────────────────────
+   2. NAVBAR — Glass premium con micro-interacciones
+   ──────────────────────────────────────────────────────────────── */
 
 header {
   background: rgba(0,0,0,0.88) !important;
@@ -4236,7 +4400,7 @@ header {
   filter: brightness(1.08);
 }
 
-/* Nav links con lÃ­nea animada */
+/* Nav links con línea animada */
 .nav-links a {
   position: relative;
   transition: color var(--dur-fast) var(--ease-out-strong) !important;
@@ -4290,9 +4454,9 @@ header {
   letter-spacing: 0.3px;
 }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-   3. PRODUCT CARDS â€” DiseÃ±o editorial premium
-   â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ────────────────────────────────────────────────────────────────
+   3. PRODUCT CARDS — Diseño editorial premium
+   ──────────────────────────────────────────────────────────────── */
 
 .card {
   transition: transform var(--dur-normal) var(--ease-out-strong) !important;
@@ -4380,7 +4544,7 @@ header {
   box-shadow: var(--shadow-xs) !important;
 }
 
-/* TÃ­tulo de tarjeta */
+/* Título de tarjeta */
 .card-title {
   color: #ccc !important;
   font-size: 0.88rem !important;
@@ -4436,9 +4600,9 @@ header {
 .card-reveal:nth-child(8)  { animation-delay: 320ms; }
 .card-reveal:nth-child(n+9){ animation-delay: 360ms; }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-   4. FILTER BUTTONS â€” Pills interactivos
-   â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ────────────────────────────────────────────────────────────────
+   4. FILTER BUTTONS — Pills interactivos
+   ──────────────────────────────────────────────────────────────── */
 
 .filter-btn {
   border-radius: var(--r-pill) !important;
@@ -4477,9 +4641,9 @@ header {
   mask-image: linear-gradient(to right, black 88%, transparent 100%);
 }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-   5. CHECKOUT â€” Refinamientos premium del wizard
-   â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ────────────────────────────────────────────────────────────────
+   5. CHECKOUT — Refinamientos premium del wizard
+   ──────────────────────────────────────────────────────────────── */
 
 /* Topbar checkout mejorado */
 .fs-co-topbar {
@@ -4502,7 +4666,7 @@ header {
 }
 .fs-co-back-btn:active { transform: scale(0.95) !important; }
 
-/* â”€â”€ Progress steps mejorados â”€â”€â”€ */
+/* ── Progress steps mejorados ─── */
 .ch-step-num {
   width: 26px !important;
   height: 26px !important;
@@ -4535,7 +4699,7 @@ header {
   background: rgba(0,180,80,0.25) !important;
 }
 
-/* â”€â”€ Tarjeta de paso (col-unified) â”€â”€â”€ */
+/* ── Tarjeta de paso (col-unified) ─── */
 .col-unified {
   background: var(--surface-1) !important;
   border: 1px solid rgba(255,255,255,0.07) !important;
@@ -4572,7 +4736,7 @@ header {
   transform: scale(1.08);
 }
 
-/* â”€â”€ Inputs premium (floating label feel) â”€â”€â”€ */
+/* ── Inputs premium (floating label feel) ─── */
 .field-label {
   font-size: 0.68rem !important;
   letter-spacing: 1.4px !important;
@@ -4666,7 +4830,7 @@ textarea.pro-input {
   border-color: rgba(0,204,102,0.2) !important;
 }
 
-/* â”€â”€ BotÃ³n principal CTA checkout â”€â”€â”€ */
+/* ── Botón principal CTA checkout ─── */
 .btn-pro-checkout {
   border-radius: var(--r-md) !important;
   font-size: 0.8rem !important;
@@ -4693,7 +4857,7 @@ textarea.pro-input {
   box-shadow: none !important;
 }
 
-/* BotÃ³n outline wizard */
+/* Botón outline wizard */
 .btn-outline-wizard {
   border-radius: var(--r-md) !important;
   border: 1.5px solid rgba(255,255,255,0.09) !important;
@@ -4711,7 +4875,7 @@ textarea.pro-input {
 }
 .btn-outline-wizard:active { transform: scale(0.96) !important; }
 
-/* â”€â”€ Review box â”€â”€â”€ */
+/* ── Review box ─── */
 .wiz-review-box {
   background: rgba(255,255,255,0.02) !important;
   border: 1px solid rgba(255,255,255,0.06) !important;
@@ -4726,7 +4890,7 @@ textarea.pro-input {
 }
 .wiz-rev-item:hover { background: rgba(255,255,255,0.04) !important; }
 
-/* â”€â”€ Wizard transition slide â”€â”€â”€ */
+/* ── Wizard transition slide ─── */
 .wiz-stage {
   transition: transform 360ms var(--ease-out-strong) !important;
 }
@@ -4738,9 +4902,9 @@ textarea.pro-input {
   to   { opacity: 1; transform: translateY(0); }
 }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-   6. BOTONES GLOBALES â€” Sistema unificado
-   â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ────────────────────────────────────────────────────────────────
+   6. BOTONES GLOBALES — Sistema unificado
+   ──────────────────────────────────────────────────────────────── */
 
 .btn-primary {
   border-radius: var(--r-sm) !important;
@@ -4820,9 +4984,9 @@ textarea.pro-input {
 }
 .fs-btn-secondary:active { transform: scale(0.96) !important; }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-   7. SPLASH / LOADER â€” Mejorado
-   â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ────────────────────────────────────────────────────────────────
+   7. SPLASH / LOADER — Mejorado
+   ──────────────────────────────────────────────────────────────── */
 
 #fs-splash {
   background: #000 !important;
@@ -4851,9 +5015,9 @@ textarea.pro-input {
   box-shadow: 0 0 12px rgba(255,0,0,0.4) !important;
 }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-   8. MODALES â€” Glass premium
-   â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ────────────────────────────────────────────────────────────────
+   8. MODALES — Glass premium
+   ──────────────────────────────────────────────────────────────── */
 
 /* FSModal (sistema JS propio) */
 #fs-modal-box {
@@ -4912,9 +5076,9 @@ textarea.pro-input {
   transform: none !important;
 }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-   9. QUICK VIEW / PRODUCT DETAIL â€” Panel premium
-   â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ────────────────────────────────────────────────────────────────
+   9. QUICK VIEW / PRODUCT DETAIL — Panel premium
+   ──────────────────────────────────────────────────────────────── */
 
 /* Overlay del quickview */
 .quick-view-overlay,
@@ -4984,9 +5148,9 @@ textarea.pro-input {
   transform: scale(1.1) !important;
 }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-   10. TOASTS / NOTIFICACIONES â€” Micro-feedback
-   â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ────────────────────────────────────────────────────────────────
+   10. TOASTS / NOTIFICACIONES — Micro-feedback
+   ──────────────────────────────────────────────────────────────── */
 
 /* Toast del carrito / sistema */
 [id*="toast"],
@@ -5020,9 +5184,9 @@ textarea.pro-input {
   -webkit-backdrop-filter: blur(20px) !important;
 }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-   11. HERO / SLIDERS â€” Refinamientos
-   â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ────────────────────────────────────────────────────────────────
+   11. HERO / SLIDERS — Refinamientos
+   ──────────────────────────────────────────────────────────────── */
 
 /* Slider navigation dots */
 [class*="slider-dot"],
@@ -5044,9 +5208,9 @@ textarea.pro-input {
   opacity: 1 !important;
 }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-   12. CARRITO LATERAL â€” Premium drawer
-   â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ────────────────────────────────────────────────────────────────
+   12. CARRITO LATERAL — Premium drawer
+   ──────────────────────────────────────────────────────────────── */
 
 /* Cart drawer / panel */
 #cart-panel,
@@ -5081,9 +5245,9 @@ textarea.pro-input {
 [class*="qty-btn"]:active,
 .cart-qty-btn:active { transform: scale(0.88) !important; }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-   13. FOOTER â€” Refinado
-   â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ────────────────────────────────────────────────────────────────
+   13. FOOTER — Refinado
+   ──────────────────────────────────────────────────────────────── */
 
 footer,
 .fs-footer,
@@ -5103,9 +5267,9 @@ footer a:hover,
   opacity: 1 !important;
 }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-   14. ESTADOS DE LOADING â€” Skeletons y spinners
-   â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ────────────────────────────────────────────────────────────────
+   14. ESTADOS DE LOADING — Skeletons y spinners
+   ──────────────────────────────────────────────────────────────── */
 
 /* Skeleton shimmer */
 
@@ -5133,16 +5297,16 @@ footer a:hover,
   animation: spin-smooth 700ms linear infinite !important;
 }
 
-/* Loader de pÃ¡gina principal */
+/* Loader de página principal */
 #fs-loader,
 .fs-page-loader {
   background: rgba(0,0,0,0.94) !important;
   backdrop-filter: blur(8px) !important;
 }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-   15. BADGES / CHIPS / TAGS â€” Sistema unificado
-   â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ────────────────────────────────────────────────────────────────
+   15. BADGES / CHIPS / TAGS — Sistema unificado
+   ──────────────────────────────────────────────────────────────── */
 
 /* Stock / status badges */
 .badge,
@@ -5165,11 +5329,11 @@ footer a:hover,
   transition: border-color var(--dur-fast) !important;
 }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-   16. DISCOUNT CODE INPUT â€” Micro-interacciÃ³n especial
-   â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ────────────────────────────────────────────────────────────────
+   16. DISCOUNT CODE INPUT — Micro-interacción especial
+   ──────────────────────────────────────────────────────────────── */
 
-/* Input de descuento con botÃ³n inline */
+/* Input de descuento con botón inline */
 [class*="discount"] .pro-input,
 .discount-wrap .pro-input,
 #checkout-discount-wrap .pro-input {
@@ -5185,9 +5349,9 @@ footer a:hover,
 [class*="discount"] .btn-apply:active,
 .discount-wrap button:active { transform: scale(0.93) !important; }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-   17. RESUMEN DE PEDIDO â€” Order summary sidebar
-   â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ────────────────────────────────────────────────────────────────
+   17. RESUMEN DE PEDIDO — Order summary sidebar
+   ──────────────────────────────────────────────────────────────── */
 
 /* Summary card */
 [class*="summary-col"],
@@ -5215,11 +5379,11 @@ footer a:hover,
   padding: 0.5rem 0.75rem !important;
 }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-   18. SECTION HEADERS â€” Editorial style
-   â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ────────────────────────────────────────────────────────────────
+   18. SECTION HEADERS — Editorial style
+   ──────────────────────────────────────────────────────────────── */
 
-/* Encabezados de secciÃ³n del catÃ¡logo */
+/* Encabezados de sección del catálogo */
 .section-header,
 [class*="section-title"],
 .fs-section-title {
@@ -5230,7 +5394,7 @@ footer a:hover,
   display: inline-block !important;
 }
 
-/* LÃ­nea decorativa bajo tÃ­tulos */
+/* Línea decorativa bajo títulos */
 .section-header h2::after,
 .fs-section-title::after {
   content: '' !important;
@@ -5243,13 +5407,13 @@ footer a:hover,
   box-shadow: 0 0 8px rgba(255,0,0,0.4) !important;
 }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-   19. GRID RESPONSIVO â€” Mobile-first refinado
-   â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ────────────────────────────────────────────────────────────────
+   19. GRID RESPONSIVO — Mobile-first refinado
+   ──────────────────────────────────────────────────────────────── */
 
-/* Asegurar que el grid de productos sea mÃ¡s suave en mobile */
+/* Asegurar que el grid de productos sea más suave en mobile */
 @media (max-width: 640px) {
-  /* Cards mÃ¡s compactas en mobile */
+  /* Cards más compactas en mobile */
   .card-img { border-radius: var(--r-sm) !important; }
   .card-title { font-size: 0.82rem !important; }
   .card-price { font-size: 1rem !important; }
@@ -5280,15 +5444,15 @@ footer a:hover,
   }
 }
 
-/* Desktop â€” espaciado generoso */
+/* Desktop — espaciado generoso */
 @media (min-width: 992px) {
   .filter-btn { min-height: 38px !important; }
   .pro-input { padding: 0.82rem 1.1rem !important; }
 }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+/* ────────────────────────────────────────────────────────────────
    20. MICRO-ANIMACIONES DE ESTADO
-   â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+   ──────────────────────────────────────────────────────────────── */
 
 /* Pulse para elementos urgentes */
 @keyframes pulse-accent {
@@ -5297,7 +5461,7 @@ footer a:hover,
 }
 .pulse-accent { animation: pulse-accent 2s ease-in-out infinite; }
 
-/* Shake para errores de validaciÃ³n */
+/* Shake para errores de validación */
 @keyframes shake {
   0%, 100% { transform: translateX(0); }
   20%  { transform: translateX(-6px); }
@@ -5307,7 +5471,7 @@ footer a:hover,
 }
 .shake { animation: shake 400ms var(--ease-out-strong) both !important; }
 
-/* Bounce para confirmaciÃ³n exitosa */
+/* Bounce para confirmación exitosa */
 @keyframes success-bounce {
   0%, 100% { transform: scale(1); }
   30%  { transform: scale(1.08); }
@@ -5323,9 +5487,9 @@ footer a:hover,
 }
 .fade-in-up { animation: fade-in-up 300ms var(--ease-out-strong) both; }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-   21. TYPOGRAPHY POLISH â€” Refinamientos tipogrÃ¡ficos
-   â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ────────────────────────────────────────────────────────────────
+   21. TYPOGRAPHY POLISH — Refinamientos tipográficos
+   ──────────────────────────────────────────────────────────────── */
 
 /* Headings con tracking negativo para display grande */
 h1, h2 {
@@ -5338,7 +5502,7 @@ p, li {
   line-height: 1.7;
 }
 
-/* NÃºmeros monetarios */
+/* Números monetarios */
 .card-price,
 [class*="price"],
 [class*="total"] {
@@ -5355,9 +5519,9 @@ p, li {
   -webkit-font-smoothing: antialiased;
 }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-   22. SCROLLBAR â€” Refinada y discreta
-   â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ────────────────────────────────────────────────────────────────
+   22. SCROLLBAR — Refinada y discreta
+   ──────────────────────────────────────────────────────────────── */
 
 ::-webkit-scrollbar { width: 3px; height: 3px; }
 ::-webkit-scrollbar-track { background: transparent; }
@@ -5368,9 +5532,9 @@ p, li {
 }
 ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+/* ────────────────────────────────────────────────────────────────
    23. QUICK VIEW PANEL (el que genera app.js en #modal-body)
-   â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+   ──────────────────────────────────────────────────────────────── */
 
 /* Panel generado por JS */
 #modal-body .quick-view-content,
@@ -5389,9 +5553,9 @@ p, li {
   transform: scale(1.02) !important;
 }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-   24. CHECKOUT PAGE â€” TransiciÃ³n de entrada
-   â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ────────────────────────────────────────────────────────────────
+   24. CHECKOUT PAGE — Transición de entrada
+   ──────────────────────────────────────────────────────────────── */
 
 .fs-checkout-page:not(.fs-checkout-hidden) {
   animation: checkout-enter var(--dur-slow) var(--ease-out-strong) both;
@@ -5408,9 +5572,9 @@ p, li {
   top: 76px !important;
 }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-   25. ORDEN RASTREO â€” Estado visual
-   â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ────────────────────────────────────────────────────────────────
+   25. ORDEN RASTREO — Estado visual
+   ──────────────────────────────────────────────────────────────── */
 
 .order-tracker-form,
 [class*="tracker"] {

@@ -14,16 +14,17 @@ import type { IncomingMessage, ServerResponse } from 'http';
 import formidable from 'formidable';
 import fs from 'fs';
 import { getDB } from '../lib/db';
-import { readSession } from '../lib/session';
+import { readSession, writeSession } from '../lib/session';
 import { sendJson, readJsonBody } from '../lib/cors';
 import { timingSafeEqual } from '../lib/security';
 import { generatePostgresDump, executeSqlDump } from '../lib/sqldump';
+import { ROLE_OWNER } from '../lib/constants';
 
 export const config = { api: { bodyParser: false } };
 
 export default async function handler(req: IncomingMessage, res: ServerResponse) {
   const session = await readSession(req);
-  if (session.role !== 'propietario') {
+  if (session.role !== ROLE_OWNER) {
     sendJson(res, 403, { success: false, message: 'Acceso denegado.' });
     return;
   }
@@ -43,6 +44,21 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
   // ── download ─────────────────────────────────────────────────
   if (req.method === 'GET' && action === 'download') {
     try {
+      // Rate limiting: máx 3 backups por hora
+      const now = Date.now();
+      const oneHourAgo = now - 3600000;
+      const backupTimestamps = (session as any).rate_backups || [];
+      const recentBackups = backupTimestamps.filter((t: number) => t > oneHourAgo);
+
+      if (recentBackups.length >= 3) {
+        sendJson(res, 429, { success: false, message: 'Límite de copias de seguridad excedido. Por seguridad, máximo 3 descargas por hora.' });
+        return;
+      }
+
+      recentBackups.push(now);
+      (session as any).rate_backups = recentBackups;
+      await writeSession(res, session);
+
       const dateStr = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
       const filename = `fakestyle_backup_${dateStr}.sql`;
       const sql = await generatePostgresDump(db);
@@ -57,7 +73,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       res.end(sql);
     } catch (e: any) {
       console.error('[backup.ts] download error:', e);
-      sendJson(res, 500, { success: false, message: 'Error al generar el backup: ' + e.message });
+      sendJson(res, 500, { success: false, message: 'Error interno al generar la copia de seguridad.' });
     }
     return;
   }
@@ -76,7 +92,8 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       }));
       sendJson(res, 200, { success: true, backups: list });
     } catch (e: any) {
-      sendJson(res, 500, { success: false, message: e.message });
+      console.error('[backup.ts] list error:', e);
+      sendJson(res, 500, { success: false, message: 'Error interno del servidor al listar las copias de seguridad.' });
     }
     return;
   }
@@ -133,7 +150,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       }
     } catch (e: any) {
       console.error('[backup.ts] restore error:', e);
-      sendJson(res, 500, { success: false, message: 'Error durante la restauración: ' + e.message });
+      sendJson(res, 500, { success: false, message: 'Error interno del servidor durante la restauración de la base de datos.' });
     }
     return;
   }
@@ -150,7 +167,8 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       await db.query('DELETE FROM fs_backups WHERE id = $1', [id]);
       sendJson(res, 200, { success: true, message: 'Registro eliminado.' });
     } catch (e: any) {
-      sendJson(res, 200, { success: false, message: e.message });
+      console.error('[backup.ts] delete error:', e);
+      sendJson(res, 500, { success: false, message: 'Error interno al intentar eliminar el registro de copia de seguridad.' });
     }
     return;
   }

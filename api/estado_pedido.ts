@@ -11,6 +11,7 @@ import { getDB } from '../lib/db';
 import { getSystemConfig } from '../lib/system';
 import { readSession } from '../lib/session';
 import { esc, money, safeJson, jsonForScript, sendHtml } from '../lib/render';
+import { ROLE_OWNER, DEFAULT_SHIPPING_MSG } from '../lib/constants';
 
 const CSS_STATIC = fs.readFileSync(path.join(__dirname, '../templates/estado_pedido.css'), 'utf8');
 
@@ -55,7 +56,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
 
   const db = getDB();
   const session = await readSession(req);
-  const isAdmin = session.role === 'propietario';
+  const isAdmin = session.role === ROLE_OWNER;
   const isMyOrder = (session.my_orders ?? []).includes(orderId);
   const isAuthorized = isAdmin || isMyOrder;
 
@@ -128,7 +129,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
   const trackerBg = theme.trackerBg ?? '#060606';
   const trackerAccent = theme.trackerAccent ?? accentColor;
   let shippingMsg = (system.shippingMessage ?? '').trim();
-  if (!shippingMsg) shippingMsg = 'Los envíos con pago contra entrega dependen de la ubicación y se realizan en un plazo máximo de 4 a 5 días.';
+  if (!shippingMsg) shippingMsg = DEFAULT_SHIPPING_MSG;
 
   let html = `<!DOCTYPE html>
 <html lang="es">

@@ -29,6 +29,7 @@ export interface PdfOrder {
   discountSaved?: number;
   shippingCost?: number;
   total?: number;
+  paymentMethod?: string;
 }
 export interface PdfItem {
   name?: string;
@@ -64,15 +65,28 @@ function truncate(s: string, max: number): string {
   return [...s].length > max ? [...s].slice(0, max - 1).join('') + '…' : s;
 }
 
-/** Aproxima iconv('UTF-8','ISO-8859-1//TRANSLIT//IGNORE') + escapado PDF. */
+/** Aproxima iconv('UTF-8','CP1252//TRANSLIT//IGNORE') + escapado PDF.
+ *  Conserva acentos (á é í ó ú ñ ü) y signos comunes, ya que la fuente
+ *  usa /WinAnsiEncoding (CP1252). Los caracteres sin equivalente → '?'.
+ *  El valor es el BYTE CP1252 (0x80–0x9F) ya que el buffer se codifica
+ *  como latin1 (cada char <=0xFF se vuelca a ese byte). */
+const CP1252_MAP: Record<string, string> = {
+  '€': '\u0080', '‚': '\u0082', 'ƒ': '\u0083', '„': '\u0084', '…': '\u0085',
+  '†': '\u0086', '‡': '\u0087', 'ˆ': '\u0088', '‰': '\u0089', 'Š': '\u008A',
+  '‹': '\u008B', 'Œ': '\u008C', 'Ž': '\u008E', '‘': '\u0091', '’': '\u0092',
+  '“': '\u0093', '”': '\u0094', '•': '\u0095', '–': '\u0096', '—': '\u0097',
+  '˜': '\u0098', '™': '\u0099', 'š': '\u009A', '›': '\u009B', 'œ': '\u009C',
+  'ž': '\u009E', 'Ÿ': '\u009F',
+};
 function pdfStr(s: string): string {
-  const translit = s
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, ''); // quita acentos (á→a, etc.)
   let out = '';
-  for (const ch of translit) {
-    const code = ch.codePointAt(0)!;
-    out += code <= 0xff ? ch : '?';
+  for (const ch of s) {
+    const cp = ch.codePointAt(0)!;
+    if (cp <= 0xff) {
+      out += ch; // ya está en el rango Latin-1 (incluye acentos)
+    } else {
+      out += CP1252_MAP[ch] ?? '?'; // intenta mapear a CP1252, si no → '?'
+    }
   }
   return out.replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
 }
@@ -95,18 +109,28 @@ class PdfBuilder {
     this.buffer += `${this.objCount} 0 obj\n<<\n/Length ${len}\n>>\nstream\n${stream}\nendstream\nendobj\n`;
   }
 
-  build(pageContent: string): Buffer {
+  build(pageContents: string[]): Buffer {
     this.buffer = '%PDF-1.4\n';
     this.objCount = 0;
     this.offsets = [];
 
+    const N = pageContents.length;
     this.addObj('<<\n/Type /Catalog\n/Pages 2 0 R\n>>');
-    this.addObj('<<\n/Type /Pages\n/Kids [3 0 R]\n/Count 1\n>>');
-    this.addObj(
-      `<<\n/Type /Page\n/Parent 2 0 R\n/MediaBox [0 0 ${PAGE_W} ${PAGE_H}]\n/Contents 4 0 R\n` +
-        `/Resources <<\n  /Font <<\n    /F1 5 0 R\n    /F2 6 0 R\n  >>\n>>\n>>`
-    );
-    this.addStreamObj(pageContent);
+
+    const kids: string[] = [];
+    for (let i = 0; i < N; i++) kids.push(`${3 + 2 * i} 0 R`);
+    this.addObj(`<<\n/Type /Pages\n/Kids [${kids.join(' ')}]\n/Count ${N}\n>>`);
+
+    for (let i = 0; i < N; i++) {
+      const pageObj = 3 + 2 * i;
+      const contentObj = 4 + 2 * i;
+      this.addObj(
+        `<<\n/Type /Page\n/Parent 2 0 R\n/MediaBox [0 0 ${PAGE_W} ${PAGE_H}]\n/Contents ${contentObj} 0 R\n` +
+          `/Resources <<\n  /Font <<\n    /F1 ${2 * N + 3} 0 R\n    /F2 ${2 * N + 4} 0 R\n  >>\n>>\n>>`
+      );
+      this.addStreamObj(pageContents[i]);
+    }
+
     this.addObj('<<\n/Type /Font\n/Subtype /Type1\n/BaseFont /Helvetica\n/Encoding /WinAnsiEncoding\n>>');
     this.addObj('<<\n/Type /Font\n/Subtype /Type1\n/BaseFont /Helvetica-Bold\n/Encoding /WinAnsiEncoding\n>>');
 
@@ -129,32 +153,50 @@ export function buildOrderPdf(order: PdfOrder, items: PdfItem[], system: PdfSyst
   const W = PAGE_W;
   const H = PAGE_H;
   const CW = W - 2 * M;
+  const pages: string[] = [];
+  let pageOps: string[] = [];
   let y = H - M;
-  let ops = '';
+  const paymentLabel = order.paymentMethod || 'Contra entrega';
+
+  const flushPage = () => { pages.push(pageOps.join('\n')); pageOps = []; y = H - M; };
 
   const text = (x: number, yy: number, t: string, size = 10, bold = false, color: [number, number, number] = [0, 0, 0]) => {
     const font = bold ? '/F2' : '/F1';
     const [r, g, b] = color;
-    ops += `BT ${font} ${size} Tf ${r} ${g} ${b} rg ${x} ${yy} Td (${pdfStr(t)}) Tj ET\n`;
+    pageOps.push(`BT ${font} ${size} Tf ${r} ${g} ${b} rg ${x} ${yy} Td (${pdfStr(t)}) Tj ET`);
   };
   const line = (x1: number, y1: number, x2: number, y2: number, w = 0.5, color: [number, number, number] = [0.2, 0.2, 0.2]) => {
     const [r, g, b] = color;
-    ops += `${r} ${g} ${b} RG ${w} w ${x1} ${y1} m ${x2} ${y2} l S\n`;
+    pageOps.push(`${r} ${g} ${b} RG ${w} w ${x1} ${y1} m ${x2} ${y2} l S`);
   };
   const rect = (x: number, yy: number, w: number, h: number, fill: [number, number, number] = [0.95, 0.95, 0.95]) => {
     const [r, g, b] = fill;
-    ops += `${r} ${g} ${b} rg ${x} ${yy} ${w} ${h} re f\n`;
+    pageOps.push(`${r} ${g} ${b} rg ${x} ${yy} ${w} ${h} re f`);
+  };
+
+  const drawWatermark = () => {
+    pageOps.push(`BT /F2 52 Tf 0.95 0.95 0.95 rg 0.97 0.00 -0.00 0.97 ${M + 60} ${H / 2 - 20} Tm (FAKESTYLE) Tj ET`);
+  };
+  const drawFooter = () => {
+    const footerY = 28;
+    line(M, footerY + 14, W - M, footerY + 14, 0.3, [0.8, 0.8, 0.8]);
+    text(M, footerY + 6, 'Guarda este comprobante para seguimiento y posibles reclamos.', 7, false, [0.6, 0.6, 0.6]);
+    text(W - M - 80, footerY + 6, `© ${new Date().getFullYear()} FakeStyle`, 7, false, [0.6, 0.6, 0.6]);
   };
 
   // ── ENCABEZADO ─────────────────────────────────────────────
-  ops += `0.80 0.00 0.00 rg ${M} ${y - 28} ${CW} 28 re f\n`;
-  const siteName = (system.siteName ?? 'FAKESTYLE').toUpperCase();
-  text(M + 8, y - 20, siteName, 20, true, [1, 1, 1]);
-  text(M + 8, y - 32, 'Streetwear & Oversize', 8, false, [1, 0.7, 0.7]);
-  const ordId = `#${order.id ?? '—'}`;
-  text(W - M - 90, y - 16, 'PEDIDO', 7, true, [1, 1, 1]);
-  text(W - M - 90, y - 28, ordId, 14, true, [1, 1, 1]);
-  y -= 38;
+  const drawHeader = () => {
+    rect(M, y - 28, CW, 28, ACCENT);
+    const siteName = (system.siteName ?? 'FAKESTYLE').toUpperCase();
+    text(M + 8, y - 20, siteName, 20, true, [1, 1, 1]);
+    text(M + 8, y - 32, 'Streetwear & Oversize', 8, false, [1, 0.7, 0.7]);
+    const ordId = `#${order.id ?? '—'}`;
+    const pageInfo = pages.length > 0 ? `  (pág. ${pages.length + 1})` : '';
+    text(W - M - 90, y - 16, 'PEDIDO' + pageInfo, 7, true, [1, 1, 1]);
+    text(W - M - 90, y - 28, ordId, 14, true, [1, 1, 1]);
+    y -= 38;
+  };
+  drawHeader();
 
   // ── SUBTÍTULO / FECHA ────────────────────────────────────────
   const fecha = order.date ?? new Date().toISOString().slice(0, 10);
@@ -195,7 +237,7 @@ export function buildOrderPdf(order: PdfOrder, items: PdfItem[], system: PdfSyst
   text(M + 42, y, order.phone || '—', 8);
 
   text(col2, y + lh, 'Pago:', 8, true, [0.4, 0.4, 0.4]);
-  text(col2 + 30, y + lh, 'Contra entrega', 8, false, [0.05, 0.5, 0.2]);
+  text(col2 + 30, y + lh, paymentLabel, 8, false, [0.05, 0.5, 0.2]);
 
   text(col2, y, 'Zona envío:', 8, true, [0.4, 0.4, 0.4]);
   text(col2 + 55, y, order.shippingZone || '—', 8);
@@ -219,23 +261,33 @@ export function buildOrderPdf(order: PdfOrder, items: PdfItem[], system: PdfSyst
   y -= 8;
 
   // ── TABLA DE PRODUCTOS ────────────────────────────────────────
-  text(M, y, 'PRODUCTOS DEL PEDIDO', 8, true, ACCENT);
-  y -= 4;
-  line(M, y, W - M, y, 0.3, [0.8, 0.2, 0.2]);
-  y -= 2;
-
   const colW = [CW * 0.42, CW * 0.13, CW * 0.15, CW * 0.15, CW * 0.15];
   const colX = [M];
   for (let i = 1; i < colW.length; i++) colX.push(colX[i - 1] + colW[i - 1]);
   const hdrH = 16;
-  rect(M, y - hdrH + 2, CW, hdrH, [0.15, 0.15, 0.15]);
-  const headers = ['PRODUCTO', 'TALLA', 'COLOR', 'CANT.', 'SUBTOTAL'];
-  headers.forEach((hdr, i) => text(colX[i] + 4, y - 11, hdr, 7, true, [1, 1, 1]));
-  y -= hdrH;
+  const drawTableHeader = () => {
+    text(M, y, 'PRODUCTOS DEL PEDIDO', 8, true, ACCENT);
+    y -= 4;
+    line(M, y, W - M, y, 0.3, [0.8, 0.2, 0.2]);
+    y -= 2;
+    rect(M, y - hdrH + 2, CW, hdrH, [0.15, 0.15, 0.15]);
+    const headers = ['PRODUCTO', 'TALLA', 'COLOR', 'CANT.', 'SUBTOTAL'];
+    headers.forEach((hdr, i) => text(colX[i] + 4, y - 11, hdr, 7, true, [1, 1, 1]));
+    y -= hdrH;
+  };
+  drawTableHeader();
 
   let rowNum = 0;
   for (const item of items) {
-    if (y < 120) break;
+    if (y < 90) {
+      // salta a nueva página para no cortar la tabla
+      drawWatermark();
+      drawFooter();
+      flushPage();
+      drawHeader();
+      y -= 6;
+      drawTableHeader();
+    }
     rowNum++;
     const bg: [number, number, number] = rowNum % 2 === 0 ? [0.97, 0.97, 0.97] : [1, 1, 1];
     const rowH = 15;
@@ -257,6 +309,13 @@ export function buildOrderPdf(order: PdfOrder, items: PdfItem[], system: PdfSyst
   }
 
   // ── TOTALES ───────────────────────────────────────────────────
+  if (y < 200) {
+    drawWatermark();
+    drawFooter();
+    flushPage();
+    drawHeader();
+    y -= 10;
+  }
   y -= 6;
   line(M, y, W - M, y, 0.3, [0.8, 0.8, 0.8]);
   y -= 14;
@@ -286,22 +345,24 @@ export function buildOrderPdf(order: PdfOrder, items: PdfItem[], system: PdfSyst
   text(W - M - 2, y + 8, `$${total.toFixed(2)}`, 12, true, ACCENT);
   y -= 28;
 
-  // ── AVISO PAGO CONTRA ENTREGA ──────────────────────────────────
+  // ── AVISO PAGO ────────────────────────────────────────────────
+  if (y < 80) {
+    drawWatermark();
+    drawFooter();
+    flushPage();
+    drawHeader();
+    y -= 10;
+  }
   rect(M, y - 22, CW, 26, [0.99, 0.97, 0.88]);
-  ops += `0.85 0.65 0.00 RG 0.3 w ${M} ${y - 22} ${CW} 26 re S\n`;
-  text(M + 6, y - 6, 'Pago: Contra entrega al recibir tu pedido.', 8, true, [0.5, 0.38, 0.0]);
+  pageOps.push(`0.85 0.65 0.00 RG 0.3 w ${M} ${y - 22} ${CW} 26 re S`);
+  text(M + 6, y - 6, `Pago: ${paymentLabel} al recibir tu pedido.`, 8, true, [0.5, 0.38, 0.0]);
   const shipMsg = system.shippingMessage ?? 'Entrega en 4-5 días hábiles según tu ubicación.';
   text(M + 6, y - 16, truncate(shipMsg, 90), 7, false, [0.5, 0.38, 0.0]);
   y -= 38;
 
-  // ── PIE DE PÁGINA ───────────────────────────────────────────
-  const footerY = 28;
-  line(M, footerY + 14, W - M, footerY + 14, 0.3, [0.8, 0.8, 0.8]);
-  text(M, footerY + 6, 'Guarda este comprobante para seguimiento y posibles reclamos.', 7, false, [0.6, 0.6, 0.6]);
-  text(W - M - 80, footerY + 6, `© ${new Date().getFullYear()} FakeStyle`, 7, false, [0.6, 0.6, 0.6]);
+  drawWatermark();
+  drawFooter();
+  flushPage();
 
-  // ── Marca de agua ─────────────────────────────────────────────
-  ops += `BT /F2 52 Tf 0.95 0.95 0.95 rg 0.97 0.00 -0.00 0.97 ${M + 60} ${H / 2 - 20} Tm (FAKESTYLE) Tj ET\n`;
-
-  return new PdfBuilder().build(ops);
+  return new PdfBuilder().build(pages);
 }

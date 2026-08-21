@@ -5,6 +5,7 @@ import type { IncomingMessage, ServerResponse } from 'http';
 import { getDB } from '../lib/db';
 import { readSession, writeSession } from '../lib/session';
 import { setCorsHeaders, sendJson, readJsonBody } from '../lib/cors';
+import { ROLE_OWNER, ANALYTICS_CLEANUP_DAYS } from '../lib/constants';
 
 export default async function handler(req: IncomingMessage, res: ServerResponse) {
   setCorsHeaders(req, res);
@@ -15,7 +16,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
   if (req.method === 'GET') {
     if (action === 'stats') {
       const session = await readSession(req);
-      if (session.role !== 'propietario') {
+      if (session.role !== ROLE_OWNER) {
         sendJson(res, 403, { success: false, message: 'Acceso denegado' });
         return;
       }
@@ -56,7 +57,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
 
     if (action === 'perfStats') {
       const session = await readSession(req);
-      if (session.role !== 'propietario') {
+      if (session.role !== ROLE_OWNER) {
         sendJson(res, 403, { success: false, message: 'Acceso denegado' });
         return;
       }
@@ -113,7 +114,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
     }
 
     // Limpiar analytics con más de 90 días
-    await db.query(`DELETE FROM fs_analytics WHERE event_date < CURRENT_DATE - INTERVAL '90 days'`);
+    await db.query(`DELETE FROM fs_analytics WHERE event_date < CURRENT_DATE - INTERVAL '${ANALYTICS_CLEANUP_DAYS} days'`);
 
     sendJson(res, 200, { success: true });
     return;

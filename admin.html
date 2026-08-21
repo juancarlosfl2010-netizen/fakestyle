@@ -19,11 +19,62 @@
     
     <!-- Estilos Personalizados del Sistema -->
     <link rel="stylesheet" href="admin.css">
+    
+    <!-- Inyección dinámica de variables de tema (previene FOUC en el panel admin) -->
+    <style id="fs-theme-vars"></style>
+    <script>
+      (function() {
+        try {
+          const cachedTheme = JSON.parse(localStorage.getItem('fs_cached_theme') || 'null');
+          if (cachedTheme) {
+            const t = cachedTheme;
+            const r = document.documentElement.style;
+            r.setProperty('--accent',         t.accentColor  || '#FF0000');
+            r.setProperty('--accent-color',   t.accentColor  || '#FF0000');
+            r.setProperty('--bg',             t.bgColor      || '#050505');
+            r.setProperty('--bg-2',           t.bgSecondary  || '#0a0a0a');
+            r.setProperty('--surface',        t.surfaceColor || '#111111');
+            r.setProperty('--surface-2',      t.surfaceHover || '#161616');
+            r.setProperty('--surface-3',      t.cardBg       || '#1c1c1c');
+            r.setProperty('--text',           t.textColor    || '#e8e8e8');
+            r.setProperty('--text-2',         t.textSecondary|| '#888888');
+            
+            // Helper lightness adjuster function inline
+            function _adj(hex, delta) {
+              const h = hex.replace('#','');
+              if (!/^[0-9a-f]{6}$/i.test(h)) return hex;
+              let r = Math.max(0, Math.min(1, parseInt(h.slice(0,2),16)/255 + delta));
+              let g = Math.max(0, Math.min(1, parseInt(h.slice(2,4),16)/255 + delta));
+              let b = Math.max(0, Math.min(1, parseInt(h.slice(4,6),16)/255 + delta));
+              return '#'+[r,g,b].map(v=>Math.round(v*255).toString(16).padStart(2,'0')).join('');
+            }
+            r.setProperty('--text-3',         t.textSecondary ? _adj(t.textSecondary, -0.15) : '#444444');
+            r.setProperty('--border-2',       t.borderColor  || '#2a2a2a');
+            r.setProperty('--border-3',       t.borderColor  ? _adj(t.borderColor, 0.1) : '#383838');
+            r.setProperty('--bs-body-bg',     t.bgColor      || '#050505');
+            r.setProperty('--bs-body-color',  t.textColor    || '#e8e8e8');
+            r.setProperty('--bs-border-color',t.borderSubtle || '#1e1e1e');
+            
+            const _hex = (t.accentColor || '#FF0000').replace('#','');
+            if (/^[0-9A-Fa-f]{6}$/.test(_hex)) {
+              r.setProperty('--accent-rgb', `${parseInt(_hex.slice(0,2),16)},${parseInt(_hex.slice(2,4),16)},${parseInt(_hex.slice(4,6),16)}`);
+            }
+            const _hex2 = (t.bgColor || '#000000').replace('#','');
+            const _lum = /^[0-9A-Fa-f]{6}$/.test(_hex2)
+              ? (0.299*parseInt(_hex2.slice(0,2),16) + 0.587*parseInt(_hex2.slice(2,4),16) + 0.114*parseInt(_hex2.slice(4,6),16)) / 255
+              : 0;
+            document.documentElement.setAttribute('data-theme', _lum > 0.5 ? 'light' : 'dark');
+          }
+        } catch(e){}
+      })();
+    </script>
+
 
     <!-- Scripts con 'defer' para no bloquear el renderizado del HTML -->
     <script src="https://unpkg.com/@phosphor-icons/web@2.1.1" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous" defer></script>
     <script src="js/color-map.js" defer></script>
+    <script src="js/constants.js" defer></script>
     <script src="admin.js" defer></script>
     <script src="js/app-core.js" defer></script>
 </head>

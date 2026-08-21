@@ -17,6 +17,7 @@ import bcrypt from 'bcryptjs';
 import { getDB } from '../lib/db';
 import { readSession, writeSession, destroySession, randomToken } from '../lib/session';
 import { sendJson, readJsonBody } from '../lib/cors';
+import { LOGIN_MAX_ATTEMPTS, LOGIN_WINDOW_SEC, ROLE_OWNER, ACCESS_LOG_DEFAULT_LIMIT, ACCESS_LOG_MAX_LIMIT } from '../lib/constants';
 
 interface FsUserRow {
   id: number;
@@ -42,7 +43,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
   // ── CHECK: ¿sesión activa? ───────────────────────────────────
   if (action === 'check') {
     const session = await readSession(req);
-    const loggedIn = session.role === 'propietario';
+    const loggedIn = session.role === ROLE_OWNER;
 
     if (loggedIn && !session.csrf_token) {
       session.csrf_token = randomToken(32);
@@ -70,7 +71,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
     // htmlspecialchars(trim(...), ENT_QUOTES, 'UTF-8') — en JS no hace falta
     // escapar para uso en consultas parametrizadas; se conserva el trim()
     // y se sanean los mismos caracteres para no cambiar el valor guardado.
-    const user = escapeHtml((input.username ?? '').trim());
+    const user = (input.username ?? '').trim();
     const pass = (input.password ?? '').trim();
     const ip =
       (req.headers['x-forwarded-for'] as string | undefined)?.split(',')[0]?.trim() ??
@@ -86,14 +87,14 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
 
     if (row) {
       const elapsed = Date.now() / 1000 - Number(row.last_try);
-      if (row.attempts >= 5 && elapsed < 900) {
+      if (row.attempts >= LOGIN_MAX_ATTEMPTS && elapsed < LOGIN_WINDOW_SEC) {
         sendJson(res, 200, {
           success: false,
           message: 'Bloqueado por seguridad. Espera 15 minutos.',
         });
         return;
       }
-      if (elapsed >= 900) {
+      if (elapsed >= LOGIN_WINDOW_SEC) {
         await db.query('DELETE FROM fs_login_attempts WHERE ip = $1', [ip]);
         row = null;
       }
@@ -157,7 +158,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
   // ══════════════════════════════════════════════════════════════
   if (action === 'access_log_stats') {
     const session = await readSession(req);
-    if (session.role !== 'propietario') { sendJson(res, 403, { success: false }); return; }
+    if (session.role !== ROLE_OWNER) { sendJson(res, 403, { success: false }); return; }
     const db = getDB();
     const { rows: countRow } = await db.query('SELECT COUNT(*)::int AS c FROM fs_admin_access_log');
     const { rows: lastRow } = await db.query(
@@ -173,9 +174,9 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
 
   if (action === 'access_log_list') {
     const session = await readSession(req);
-    if (session.role !== 'propietario') { sendJson(res, 403, { success: false }); return; }
+    if (session.role !== ROLE_OWNER) { sendJson(res, 403, { success: false }); return; }
     const url = new URL(req.url ?? '', `http://${req.headers.host}`);
-    const limit = Math.min(parseInt(url.searchParams.get('limit') ?? '50', 10), 200);
+    const limit = Math.min(parseInt(url.searchParams.get('limit') ?? String(ACCESS_LOG_DEFAULT_LIMIT), 10), ACCESS_LOG_MAX_LIMIT);
     const offset = Math.max(parseInt(url.searchParams.get('offset') ?? '0', 10), 0);
     const db = getDB();
     const { rows: countRow } = await db.query('SELECT COUNT(*)::int AS c FROM fs_admin_access_log');

@@ -10,6 +10,7 @@ import { readSession } from '../lib/session';
 import { setCorsHeaders, sendJson, readJsonBody } from '../lib/cors';
 import { safeJson } from '../lib/render';
 import { timingSafeEqual } from '../lib/security';
+import { ROLE_OWNER } from '../lib/constants';
 
 function mapOrder(row: any) {
   return {
@@ -38,149 +39,161 @@ function mapOrder(row: any) {
 export default async function handler(req: IncomingMessage, res: ServerResponse) {
   setCorsHeaders(req, res);
   const session = await readSession(req);
-  const isAdmin = session.role === 'propietario';
+  const isAdmin = session.role === ROLE_OWNER;
   const db = getDB();
 
   // ══════════════════════════ GET ══════════════════════════════
   if (req.method === 'GET') {
-    const system = await getSystemConfig(db);
+    try {
+      const system = await getSystemConfig(db);
 
-    const { rows: productRows } = await db.query('SELECT * FROM fs_products ORDER BY created_at DESC, id DESC');
-    const products = productRows.map((row) => ({
-      ...row,
-      id: Number(row.id),
-      sizes: safeJson(row.sizes, []),
-      colors: safeJson(row.colors, []),
-      isLimited: !!row.is_limited,
-      startDate: row.start_date,
-      endDate: row.end_date,
-      specNotas: row.spec_notas,
-      createdAt: Number(row.created_at),
-      is_limited: undefined,
-      start_date: undefined,
-      end_date: undefined,
-      spec_notas: undefined,
-      created_at: undefined,
-    }));
-
-    const { rows: categories } = await db.query('SELECT id, name, status FROM fs_categories ORDER BY id');
-    const categoriesData = categories.map((row: any) => ({
-      id: row.id,
-      name: row.name,
-      status: row.status,
-    }));
-
-    const { rows: sliderRows } = await db.query('SELECT * FROM fs_sliders ORDER BY sort_order');
-    const sliders = sliderRows.map((row) => {
-      const styleObj = safeJson(row.style, {} as any);
-      return {
-        tag: row.tag,
-        title: row.title,
-        desc: row.descr,
-        img: row.img,
-        style: styleObj,
-        showTag: styleObj.showTag ?? true,
-        showTitle: styleObj.showTitle ?? true,
-        showDesc: styleObj.showDesc ?? true,
-        showCta: styleObj.showCta ?? true,
-      };
-    });
-
-    let discountCodes: any[] = [];
-    if (isAdmin) {
-      const { rows } = await db.query('SELECT * FROM fs_discount_codes ORDER BY id');
-      discountCodes = rows.map((row) => ({
-        code: row.code,
-        campaign: row.campaign,
-        expiresAt: row.expires_at,
-        maxUses: Number(row.max_uses),
-        usedCount: Number(row.used_count),
-        active: !!row.active,
-        percentage: Number(row.percentage),
+      const { rows: productRows } = await db.query('SELECT * FROM fs_products ORDER BY created_at DESC, id DESC');
+      const products = productRows.map((row) => ({
+        ...row,
+        id: Number(row.id),
+        sizes: safeJson(row.sizes, []),
+        colors: safeJson(row.colors, []),
+        isLimited: !!row.is_limited,
+        startDate: row.start_date,
+        endDate: row.end_date,
+        specNotas: row.spec_notas,
+        createdAt: Number(row.created_at),
+        is_limited: undefined,
+        start_date: undefined,
+        end_date: undefined,
+        spec_notas: undefined,
+        created_at: undefined,
       }));
-    } else {
-      const { rows } = await db.query(
-        'SELECT code, percentage, active, expires_at, max_uses, used_count FROM fs_discount_codes WHERE active = TRUE ORDER BY id'
-      );
-      discountCodes = rows.map((row) => ({
-        code: row.code,
-        percentage: Number(row.percentage),
-        active: true,
-        expiresAt: row.expires_at,
-        maxUses: Number(row.max_uses),
-        usedCount: Number(row.used_count),
+
+      const { rows: categories } = await db.query('SELECT id, name, status FROM fs_categories ORDER BY id');
+      const categoriesData = categories.map((row: any) => ({
+        id: row.id,
+        name: row.name,
+        status: row.status,
       }));
-    }
 
-    const { rows: seasonRows } = await db.query('SELECT name, data FROM fs_seasons ORDER BY id');
-    const seasons = seasonRows.map((row) => safeJson(row.data, { name: row.name }));
+      const { rows: sliderRows } = await db.query('SELECT * FROM fs_sliders ORDER BY sort_order');
+      const sliders = sliderRows.map((row) => {
+        const styleObj = safeJson(row.style, {} as any);
+        return {
+          tag: row.tag,
+          title: row.title,
+          desc: row.descr,
+          img: row.img,
+          style: styleObj,
+          showTag: styleObj.showTag ?? true,
+          showTitle: styleObj.showTitle ?? true,
+          showDesc: styleObj.showDesc ?? true,
+          showCta: styleObj.showCta ?? true,
+        };
+      });
 
-    let backups: any[] = [];
-    if (isAdmin) {
-      const { rows } = await db.query('SELECT filename, created_at FROM fs_backups ORDER BY id DESC');
-      backups = rows.map((row) => ({
-        date: formatBackupDate(row.created_at),
-        filename: row.filename,
-      }));
-    }
-
-    const { rows: pushRows } = await db.query(
-      "SELECT config_value FROM fs_system WHERE config_key = 'push_vapid' LIMIT 1"
-    );
-    const vapid = pushRows[0] ? safeJson(pushRows[0].config_value, {}) : {};
-    const { rows: countRows } = await db.query('SELECT COUNT(*)::int AS c FROM fs_push_subscriptions');
-    const pushSubs = countRows[0]?.c ?? 0;
-
-    let data: Record<string, any> = {
-      system,
-      products,
-      categories: categoriesData,
-      sliders,
-      seasons,
-      discountCodes,
-      push: { vapid, subscriptions: [], sentHistory: [], _count: pushSubs },
-    };
-
-    if (isAdmin) {
-      const { rows: orderRows } = await db.query('SELECT * FROM fs_orders ORDER BY order_date DESC, id DESC');
-      data.backups = backups;
-      data.orders = orderRows.map(mapOrder);
-      const { rows: users } = await db.query('SELECT username, email, role FROM fs_users ORDER BY username');
-      data.users = users;
-    } else {
-      const url = new URL(req.url ?? '', `http://${req.headers.host}`);
-      const fieldsParam = (url.searchParams.get('fields') ?? '').trim();
-      const publicAllowed = ['system', 'products', 'categories', 'sliders', 'seasons', 'discountCodes'];
-      if (fieldsParam !== '') {
-        const requested = fieldsParam
-          .split(',')
-          .map((s) => s.trim())
-          .filter(Boolean);
-        const filtered: Record<string, any> = {};
-        for (const key of requested) {
-          if (publicAllowed.includes(key) && key in data) filtered[key] = data[key];
-        }
-        if (requested.includes('orders')) {
-          const { rows } = await db.query(
-            'SELECT id, items, items_array, size, color, quantity, order_date, status, total FROM fs_orders ORDER BY order_date DESC, id DESC'
-          );
-          filtered.orders = rows.map((row) => ({
-            id: Number(row.id),
-            items: row.items,
-            itemsArray: safeJson(row.items_array, null),
-            size: row.size,
-            color: row.color,
-            quantity: Number(row.quantity),
-            date: row.order_date,
-            status: row.status,
-            total: Number(row.total),
-          }));
-        }
-        data = filtered;
+      let discountCodes: any[] = [];
+      if (isAdmin) {
+        const { rows } = await db.query('SELECT * FROM fs_discount_codes ORDER BY id');
+        discountCodes = rows.map((row) => ({
+          code: row.code,
+          campaign: row.campaign,
+          expiresAt: row.expires_at,
+          maxUses: Number(row.max_uses),
+          usedCount: Number(row.used_count),
+          active: !!row.active,
+          percentage: Number(row.percentage),
+        }));
+      } else {
+        const { rows } = await db.query(
+          'SELECT code, percentage, active, expires_at, max_uses, used_count FROM fs_discount_codes WHERE active = TRUE ORDER BY id'
+        );
+        discountCodes = rows.map((row) => ({
+          code: row.code,
+          percentage: Number(row.percentage),
+          active: true,
+          expiresAt: row.expires_at,
+          maxUses: Number(row.max_uses),
+          usedCount: Number(row.used_count),
+        }));
       }
-    }
 
-    sendJson(res, 200, { success: true, data });
+      const { rows: seasonRows } = await db.query('SELECT name, data FROM fs_seasons ORDER BY id');
+      const seasons = seasonRows.map((row) => safeJson(row.data, { name: row.name }));
+
+      let backups: any[] = [];
+      if (isAdmin) {
+        const { rows } = await db.query('SELECT filename, created_at FROM fs_backups ORDER BY id DESC');
+        backups = rows.map((row) => ({
+          date: formatBackupDate(row.created_at),
+          filename: row.filename,
+        }));
+      }
+
+      const { rows: pushRows } = await db.query(
+        "SELECT config_value FROM fs_system WHERE config_key = 'push_vapid' LIMIT 1"
+      );
+      const vapid = pushRows[0] ? safeJson(pushRows[0].config_value, {}) : {};
+      const { rows: countRows } = await db.query('SELECT COUNT(*)::int AS c FROM fs_push_subscriptions');
+      const pushSubs = countRows[0]?.c ?? 0;
+
+      let data: Record<string, any> = {
+        system,
+        products,
+        categories: categoriesData,
+        sliders,
+        seasons,
+        discountCodes,
+        push: { vapid, subscriptions: [], sentHistory: [], _count: pushSubs },
+      };
+
+      if (isAdmin) {
+        const { rows: orderRows } = await db.query('SELECT * FROM fs_orders ORDER BY order_date DESC, id DESC');
+        data.backups = backups;
+        data.orders = orderRows.map(mapOrder);
+        const { rows: users } = await db.query('SELECT username, email, role FROM fs_users ORDER BY username');
+        data.users = users;
+      } else {
+        const url = new URL(req.url ?? '', `http://${req.headers.host}`);
+        const fieldsParam = (url.searchParams.get('fields') ?? '').trim();
+        const publicAllowed = ['system', 'products', 'categories', 'sliders', 'seasons', 'discountCodes'];
+        if (fieldsParam !== '') {
+          const requested = fieldsParam
+            .split(',')
+            .map((s) => s.trim())
+            .filter(Boolean);
+          const filtered: Record<string, any> = {};
+          for (const key of requested) {
+            if (publicAllowed.includes(key) && key in data) filtered[key] = data[key];
+          }
+          if (requested.includes('orders')) {
+            const { rows } = await db.query(
+              'SELECT id, items, items_array, size, color, quantity, order_date, status, total FROM fs_orders ORDER BY order_date DESC, id DESC'
+            );
+            filtered.orders = rows.map((row) => {
+              let itemsArray = safeJson(row.items_array, null);
+              // Por robustez: items_array a veces viene doble-codificado
+              if (typeof itemsArray === 'string') {
+                try { itemsArray = JSON.parse(itemsArray); } catch { itemsArray = null; }
+              }
+              return {
+                id: Number(row.id),
+                items: row.items,
+                itemsArray,
+                size: row.size,
+                color: row.color,
+                quantity: Number(row.quantity),
+                date: row.order_date,
+                status: row.status,
+                total: Number(row.total),
+              };
+            });
+          }
+          data = filtered;
+        }
+      }
+
+      sendJson(res, 200, { success: true, data });
+    } catch (e: any) {
+      console.error('database.ts GET error:', e);
+      sendJson(res, 500, { success: false, message: 'Error interno del servidor al consultar la base de datos.' });
+    }
     return;
   }
 
@@ -323,7 +336,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
     } catch (e: any) {
       await client.query('ROLLBACK');
       console.error('database.ts POST error:', e);
-      sendJson(res, 500, { success: false, message: 'Error al guardar: ' + e.message });
+      sendJson(res, 500, { success: false, message: 'Error interno del servidor al intentar guardar los cambios.' });
     } finally {
       client.release();
     }
