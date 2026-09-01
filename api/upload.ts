@@ -64,23 +64,28 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
   let converted = false;
 
   // ── Convertir JPG/PNG a WebP (equivalente a imagewebp() de GD) ──
-  const convertible = mimeType === 'image/jpeg' || mimeType === 'image/jpg' || mimeType === 'image/png';
+  const convertible = mimeType === 'image/jpeg' || mimeType === 'image/jpg' || mimeType === 'image/png' || mimeType === 'image/svg+xml';
+  let convertedToWebP = false;
   if (convertible) {
     try {
       buffer = Buffer.from(await sharp(buffer).webp({ quality: WEBP_QUALITY }).toBuffer());
       ext = 'webp';
       finalMime = 'image/webp';
       converted = true;
+      convertedToWebP = true;
     } catch (e) {
       console.error('upload.ts webp conversion error:', e);
     }
   }
 
+  // ── Generate Light Mode variant (black silhouette with preserved alpha) ──
   let lightBuffer: Buffer | null = null;
+  // Generate for all image types (after conversion, everything is webp/png/jpeg)
   if (isLogo && (finalMime === 'image/webp' || finalMime === 'image/png' || finalMime === 'image/jpeg')) {
     try {
+      // Create black silhouette preserving alpha channel
       lightBuffer = await sharp(buffer)
-        .linear([0, 0, 0, 1], [0, 0, 0, 0])
+        .linear([0, 0, 0, 1], [0, 0, 0, 0])  // RGB=0, preserve Alpha
         .webp({ quality: WEBP_QUALITY })
         .toBuffer();
     } catch (e) {
@@ -116,9 +121,10 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
 
   let lightUrl: string | undefined = undefined;
   if (lightBuffer) {
-    const lightName = newName.replace(`.${ext}`, `_light.${ext}`);
+    // Light version always saved as .webp
+    const lightName = newName.replace(`.${ext}`, `_light.webp`);
     const { error: lightError } = await supabase.storage.from(bucket).upload(lightName, lightBuffer, {
-      contentType: finalMime,
+      contentType: 'image/webp',
       upsert: false,
     });
     if (!lightError) {

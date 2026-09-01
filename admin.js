@@ -405,23 +405,33 @@ const AdminController = {
         if (!file) return AdminUI.showAlert('Atención', 'Selecciona una imagen.', 'warning');
         const btn = document.querySelector('button[onclick*="updateSystemLogo"]');
         AdminUI.setLoading(btn, true, 'Subiendo...');
-        const result = await this.uploadImagePHP(file, { isLogo: 'true', returnFull: true });
-        if (!this.data.system) this.data.system = {};
-        
-        if (result && typeof result === 'object' && result.success) {
-            this.data.system.activeLogo = result.url;
-            this.data.system.activeLogoLight = result.lightUrl || result.url;
-        } else if (typeof result === 'string') {
-            // Fallback (FileReader de base64 u otro error)
-            this.data.system.activeLogo = result;
-            // FIX: Generar variante negra físicamente usando Canvas cuando se usa el fallback local
-            this.data.system.activeLogoLight = await this.generateLightLogoBase64(result);
+        try {
+            const result = await this.uploadImagePHP(file, { isLogo: 'true', returnFull: true });
+            if (!this.data.system) this.data.system = {};
+            
+            if (result && typeof result === 'object' && result.success) {
+                this.data.system.activeLogo = result.url;
+                this.data.system.activeLogoLight = result.lightUrl || result.url;
+                AdminUI.showToast('Logo actualizado correctamente.', 'success');
+            } else if (typeof result === 'string') {
+                // Fallback (FileReader de base64 u otro error)
+                this.data.system.activeLogo = result;
+                // FIX: Generar variante negra físicamente usando Canvas cuando se usa el fallback local
+                this.data.system.activeLogoLight = await this.generateLightLogoBase64(result);
+                AdminUI.showToast('Logo actualizado (modo local).', 'success');
+            } else {
+                // Error del servidor
+                const msg = (result && result.message) ? result.message : 'Error al subir el logo';
+                AdminUI.showAlert('Error', msg, 'error');
+            }
+        } catch (err) {
+            console.error('updateSystemLogo error:', err);
+            AdminUI.showAlert('Error', 'Error de conexión al subir el logo.', 'error');
+        } finally {
+            this.applySettings();
+            await this.saveData(false);
+            if (btn) AdminUI.setLoading(btn, false);
         }
-        
-        this.applySettings();
-        const ok = await this.saveData(false);
-        if (ok) AdminUI.showToast('Logo actualizado correctamente.', 'success');
-        if (btn) AdminUI.setLoading(btn, false);
     },
 
     // ── RENDER ALL ────────────────────────────────────────────────
