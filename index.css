@@ -230,15 +230,15 @@ header {
 .order-tracker-label i { color:var(--fs-tracker-accent, var(--accent-color)); font-size:1.1rem; }
 .order-tracker-form { display:flex; flex-direction:column; gap:0.5rem; flex:1; min-width:0; }
 .order-tracker-input {
-  flex:1; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.09);
-  color:var(--fs-tracker-text, #fff); padding:0.78rem 1.1rem; border-radius:8px;
+  flex:1; background:var(--input-bg); border:1px solid var(--input-border);
+  color:var(--input-text); padding:0.78rem 1.1rem; border-radius:8px;
   font-family:var(--font-display); font-size:1.1rem; letter-spacing:4px;
   outline:none; transition:border-color 0.25s, box-shadow 0.25s, background 0.25s; width:100%;
 }
-.order-tracker-input::placeholder { color:rgba(255,255,255,0.18); font-family:var(--font-heading); font-size:0.72rem; letter-spacing:1.5px; }
+.order-tracker-input::placeholder { color:var(--input-placeholder); font-family:var(--font-heading); font-size:0.72rem; letter-spacing:1.5px; }
 .order-tracker-input:focus {
-  border-color:var(--fs-tracker-accent, var(--accent-color));
-  background:rgba(255,255,255,0.05);
+  border-color:var(--input-focus-border);
+  background:var(--input-focus-bg);
   box-shadow:0 0 0 3px rgba(var(--accent-rgb,255,0,0),0.1);
 }
 .order-tracker-input.tracker-input-error { border-color:var(--accent-color); animation:tracker-shake 0.35s ease; }
@@ -357,13 +357,13 @@ header {
 .modal-info > p { color:var(--text-secondary); line-height:1.75; margin-bottom:1.5rem; font-size:0.88rem; font-weight:300; }
 .order-proof { display:inline-flex; align-items:center; gap:0.4rem; font-family:var(--font-heading); font-size:0.65rem; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:#FF8C00; margin-bottom:1rem; padding:0.38rem 0.75rem; background:rgba(255,140,0,0.06); border:1px solid rgba(255,140,0,0.12); border-radius:4px; }
 /* QV form */
-.qv-form { display:flex; flex-direction:column; gap:1rem; margin-top:1rem; }
+.qv-form { display:grid; grid-template-columns:1fr; gap:0.75rem; margin-top:1rem; }
 .qv-form .qv-section-divider { grid-column:1/-1; margin: 0.5rem 0 0.5rem; }
 .form-floating { position:relative; display:flex; flex-direction:column; width:100%; }
 .form-floating > label { position:absolute; top:50%; left:1rem; transform:translateY(-50%); font-family:var(--font-heading); font-size:0.75rem; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:#888; pointer-events:none; transition:all 0.2s ease; margin:0; }
-.form-floating input,.form-floating select,.form-floating textarea { background:var(--surface-color); border:1px solid var(--border-color); border-radius:6px; color:var(--text-color); font-family:var(--font-base); font-size:0.9rem; padding:1.4rem 1rem 0.5rem; outline:none; transition:border-color 0.25s, box-shadow 0.25s; width:100%; -webkit-appearance:none; appearance:none; }
+.form-floating input,.form-floating select,.form-floating textarea { background:var(--input-bg); border:1px solid var(--input-border); border-radius:6px; color:var(--input-text); font-family:var(--font-base); font-size:0.9rem; padding:1.4rem 1rem 0.5rem; outline:none; transition:border-color 0.25s, box-shadow 0.25s; width:100%; -webkit-appearance:none; appearance:none; }
 .form-floating select { padding:1.4rem 2rem 0.5rem 1rem; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='%23666'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 1rem center; }
-.form-floating input:focus,.form-floating select:focus,.form-floating textarea:focus { border-color:var(--accent-color); background:rgba(255,255,255,0.05); }
+.form-floating input:focus,.form-floating select:focus,.form-floating textarea:focus { border-color:var(--input-focus-border); background:var(--input-focus-bg); }
 .form-floating input:focus ~ label, .form-floating input:not(:placeholder-shown) ~ label,
 .form-floating textarea:focus ~ label, .form-floating textarea:not(:placeholder-shown) ~ label,
 .form-floating select ~ label { top:0.65rem; font-size:0.55rem; color:var(--accent-color); transform:none; left:1rem; }
@@ -371,13 +371,13 @@ header {
 .form-floating-phone { display:flex; flex-direction:column; gap:0.4rem; }
 .form-floating-phone > label { font-family:var(--font-heading); font-size:0.65rem; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:#888; }
 /* Phone input */
-.phone-input-wrap { display:flex; align-items:center; background:var(--surface-color); border:1px solid var(--border-color); border-radius:6px; overflow:hidden; transition:border-color 0.25s; padding:0.2rem 0; }
-.phone-input-wrap:focus-within { border-color:var(--accent-color); box-shadow:0 0 0 1px rgba(var(--accent-rgb, 255,0,0),0.2); }
+.phone-input-wrap { display:flex; align-items:center; background:var(--input-bg); border:1px solid var(--input-border); border-radius:6px; overflow:hidden; transition:border-color 0.25s; padding:0.2rem 0; }
+.phone-input-wrap:focus-within { border-color:var(--input-focus-border); box-shadow:0 0 0 1px rgba(var(--accent-rgb, 255,0,0),0.2); background:var(--input-focus-bg); }
 .phone-input-wrap.phone-valid { border-color:rgba(0,200,110,0.45); }
 .phone-input-wrap.phone-error-state { border-color:rgba(255,60,60,0.45); }
 .phone-flag { padding:0 0.6rem 0 0.75rem; font-size:1.05rem; flex-shrink:0; border-right:1px solid var(--border-subtle); display:flex; align-items:center; }
-.phone-input-wrap input[type="tel"] { flex:1; background:transparent!important; border:none!important; outline:none; color:var(--text-color); font-family:var(--font-heading); font-size:1rem; font-weight:700; letter-spacing:2px; padding:0.6rem; min-width:0; }
-.phone-input-wrap input[type="tel"]::placeholder { color:var(--text-secondary); font-size:0.8rem; letter-spacing:1.5px; font-weight:400; }
+.phone-input-wrap input[type="tel"] { flex:1; background:transparent!important; border:none!important; outline:none; color:var(--input-text); font-family:var(--font-heading); font-size:1rem; font-weight:700; letter-spacing:2px; padding:0.6rem; min-width:0; }
+.phone-input-wrap input[type="tel"]::placeholder { color:var(--input-placeholder); font-size:0.8rem; letter-spacing:1.5px; font-weight:400; }
 .phone-check { padding:0 0.75rem; font-size:0.85rem; flex-shrink:0; color:transparent; transition:color 0.2s; }
 .phone-check.valid { color:#00C86E; }
 .phone-check.error { color:#FF5555; font-size:0.75rem; }
@@ -386,8 +386,8 @@ header {
 .discount-block-header { display:flex; align-items:center; padding:0.65rem 0.9rem; border-bottom:1px solid var(--border-subtle); }
 .discount-block-title { font-family:var(--font-heading); font-size:0.6rem; font-weight:700; text-transform:uppercase; letter-spacing:2px; color:var(--text-secondary); display:flex; align-items:center; gap:0.45rem; }
 .discount-input-wrap { display:flex; align-items:stretch; }
-.discount-code-input { flex:1; background:transparent; border:none; outline:none; color:var(--text-color); font-family:var(--font-heading); font-size:0.82rem; font-weight:700; letter-spacing:3px; text-transform:uppercase; padding:0.72rem 0.9rem; }
-.discount-code-input::placeholder { color:var(--border-color); font-size:0.7rem; letter-spacing:2px; font-weight:400; }
+.discount-code-input { flex:1; background:transparent; border:none; outline:none; color:var(--input-text); font-family:var(--font-heading); font-size:0.82rem; font-weight:700; letter-spacing:3px; text-transform:uppercase; padding:0.72rem 0.9rem; }
+.discount-code-input::placeholder { color:var(--input-placeholder); font-size:0.7rem; letter-spacing:2px; font-weight:400; }
 .discount-code-input.discount-input--success { color:#00C86E; }
 .discount-code-input.discount-input--error { color:#FF5555; }
 .discount-apply-btn { background:var(--surface-color); border:none; border-left:1px solid var(--border-subtle); color:var(--text-secondary); padding:0 1rem; cursor:pointer; transition:all 0.2s; display:flex; align-items:center; font-size:1rem; flex-shrink:0; }
@@ -1138,17 +1138,17 @@ header {
 }
 
 .pro-input {
-  background: var(--card-bg) !important; border: 1px solid var(--border-color) !important;
-  border-radius: 8px !important; color: var(--text-color) !important; 
+  background: var(--input-bg) !important; border: 1px solid var(--input-border) !important;
+  border-radius: 8px !important; color: var(--input-text) !important; 
   height: 48px !important; padding: 0 16px !important; 
   font-size: clamp(0.875rem, 1.5vw, 1rem) !important; 
   transition: all 0.3s ease !important; width: 100%; box-sizing: border-box;
 }
 textarea.pro-input { height: auto !important; min-height: 80px !important; padding: 12px 16px !important; }
 .pro-input:focus, .phone-input-wrap.pro-input:focus-within {
-  border-color: var(--accent-color) !important; background: var(--surface-hover) !important; box-shadow: 0 0 0 4px rgba(255,0,0,0.1) !important;
+  border-color: var(--input-focus-border) !important; background: var(--input-focus-bg) !important; box-shadow: 0 0 0 4px rgba(var(--accent-rgb),0.1) !important;
 }
-.pro-input.input-error { border-color: var(--accent-color) !important; box-shadow: 0 0 0 4px rgba(255,0,0,0.15) !important; }
+.pro-input.input-error { border-color: var(--accent-color) !important; box-shadow: 0 0 0 4px rgba(var(--accent-rgb),0.15) !important; }
 
 /* Phone input tweak to allow inner layout to fit 48px */
 .phone-input-wrap {
@@ -2160,17 +2160,7 @@ textarea.pro-input { height: auto !important; min-height: 80px !important; paddi
   border-top-color: var(--border-subtle);
   border-bottom-color: var(--border-subtle);
 }
-[data-theme="light"] .order-tracker-input {
-  background: rgba(0,0,0,0.03);
-  border-color: var(--border-color);
-  color: var(--text-color);
-}
-[data-theme="light"] .order-tracker-input::placeholder {
-  color: rgba(0,0,0,0.2);
-}
-[data-theme="light"] .order-tracker-input:focus {
-  background: rgba(0,0,0,0.05);
-}
+/* Removed Light mode overrides for .order-tracker-input as it now uses semantic variables */
 [data-theme="light"] .order-tracker-btn::before {
   background: linear-gradient(135deg, rgba(0,0,0,0.03) 0%, transparent 55%);
 }
@@ -2216,11 +2206,6 @@ textarea.pro-input { height: auto !important; min-height: 80px !important; paddi
 }
 
 /* ── FORM ELEMENTS ───────────────────────────────────────────── */
-[data-theme="light"] .form-floating input:focus,
-[data-theme="light"] .form-floating select:focus,
-[data-theme="light"] .form-floating textarea:focus {
-  background: rgba(0,0,0,0.03);
-}
 [data-theme="light"] .form-floating > label,
 [data-theme="light"] .form-floating-phone > label {
   color: var(--text-secondary);
@@ -4905,29 +4890,29 @@ header {
 }
 
 .pro-input {
-  background: var(--surface-2) !important;
-  border: 1.5px solid rgba(255,255,255,0.07) !important;
+  background: var(--input-bg) !important;
+  border: 1.5px solid var(--input-border) !important;
   border-radius: var(--r-md) !important;
   font-size: 0.9rem !important;
   padding: 0.78rem 1rem !important;
-  color: #f0f0f0 !important;
+  color: var(--input-text) !important;
   transition: border-color var(--dur-fast) var(--ease-out-strong),
               background var(--dur-fast),
               box-shadow var(--dur-fast) !important;
   line-height: 1.5 !important;
 }
 .pro-input:hover {
-  border-color: rgba(255,255,255,0.12) !important;
-  background: var(--surface-3) !important;
+  border-color: var(--input-focus-border) !important;
+  background: var(--input-focus-bg) !important;
 }
 .pro-input:focus,
 .phone-input-wrap.pro-input:focus-within {
-  border-color: var(--accent-color, #e00) !important;
-  box-shadow: 0 0 0 3px rgba(220,0,0,0.12), 0 1px 4px rgba(0,0,0,0.4) !important;
-  background: var(--surface-3) !important;
+  border-color: var(--input-focus-border) !important;
+  box-shadow: 0 0 0 3px rgba(var(--accent-rgb),0.12), 0 1px 4px rgba(0,0,0,0.4) !important;
+  background: var(--input-focus-bg) !important;
 }
 .pro-input::placeholder {
-  color: #333 !important;
+  color: var(--input-placeholder) !important;
   font-style: italic;
 }
 

@@ -293,10 +293,10 @@
 .pro-input {
   display: block;
   width: 100%;
-  background: #161616;
-  border: 1px solid rgba(255,255,255,0.08);
+  background: var(--input-bg);
+  border: 1px solid var(--input-border);
   border-radius: 10px;
-  color: #eee;
+  color: var(--input-text);
   font-family: inherit;
   font-size: 0.92rem;
   padding: 0.7rem 0.9rem;
@@ -307,11 +307,11 @@
 }
 .pro-input:focus,
 .phone-input-wrap.pro-input:focus-within {
-  border-color: var(--accent-color,#e00) !important;
+  border-color: var(--input-focus-border) !important;
   box-shadow: 0 0 0 3px rgba(220,0,0,0.1), 0 1px 0 rgba(255,255,255,0.03) !important;
-  background: #1c1c1c !important;
+  background: var(--input-focus-bg) !important;
 }
-.pro-input::placeholder { color: #3a3a3a; }
+.pro-input::placeholder { color: var(--input-placeholder); }
 
 select.pro-input {
   cursor: pointer;
@@ -329,7 +329,10 @@ textarea.pro-input { resize:vertical; min-height:90px; line-height:1.6; }
   display: flex; align-items: center; gap: 8px; padding: 0 12px;
 }
 .phone-input-wrap.pro-input input {
-  background: none; border: none; outline: none; color: inherit;
+  background: transparent !important;
+  border: none !important;
+  outline: none;
+  color: var(--input-text);
   flex: 1; font-size: inherit; font-family: inherit; padding: 0.7rem 0;
 }
 

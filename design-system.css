@@ -39,6 +39,14 @@
   --border-color:   #2A2A2A;
   --border-subtle:  #1F1F1F;
 
+  /* Inputs */
+  --input-bg:           var(--surface-color);
+  --input-text:         var(--text-color);
+  --input-placeholder:  var(--text-muted);
+  --input-border:       var(--border-color);
+  --input-focus-border: var(--accent-color);
+  --input-focus-bg:     rgba(255, 0, 0, 0.05);
+
   /* Typography */
   --font-base:    'DM Sans', 'Inter', sans-serif;
   --font-heading: 'Outfit', sans-serif;
@@ -347,6 +355,15 @@
   --border-subtle:  #EDF0F2;
   --glass-bg:     rgba(255, 255, 255, 0.85);
   --glass-border: rgba(0, 0, 0, 0.08);
+
+  /* Inputs */
+  --input-bg:           #FFFFFF;
+  --input-text:         #111111;
+  --input-placeholder:  #888888;
+  --input-border:       #E5E7EB;
+  --input-focus-border: var(--accent-color);
+  --input-focus-bg:     rgba(255, 26, 26, 0.04);
+
   --shadow-xs:        0 1px 2px rgba(0,0,0,0.06);
   --shadow-sm:        0 2px 8px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.05);
   --shadow-md:        0 4px 16px rgba(0,0,0,0.1), 0 2px 4px rgba(0,0,0,0.06);
