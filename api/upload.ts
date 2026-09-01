@@ -38,9 +38,13 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
   }
 
   const form = formidable({ maxFileSize: UPLOAD_MAX_FILE_SIZE });
-  const [, files] = await form.parse(req as any);
+  const [fields, files] = await form.parse(req as any);
+  
   const fileArr = files.image;
   const file = Array.isArray(fileArr) ? fileArr[0] : fileArr;
+  
+  const isLogoRaw = fields.isLogo;
+  const isLogo = isLogoRaw === 'true' || (Array.isArray(isLogoRaw) && isLogoRaw[0] === 'true');
 
   if (!file) {
     sendJson(res, 200, { success: false, message: 'No se recibió ninguna imagen.' });
@@ -71,6 +75,18 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
     }
   }
 
+  let lightBuffer: Buffer | null = null;
+  if (isLogo && (finalMime === 'image/webp' || finalMime === 'image/png' || finalMime === 'image/jpeg')) {
+    try {
+      lightBuffer = await sharp(buffer)
+        .linear([0, 0, 0, 1], [0, 0, 0, 0])
+        .webp({ quality: WEBP_QUALITY })
+        .toBuffer();
+    } catch (e) {
+      console.error('upload.ts light version generation error:', e);
+    }
+  }
+
   const newName = `fs_${Date.now()}_${Math.random().toString(36).slice(2, 10)}.${ext}`;
 
   const supabaseUrl = process.env.SUPABASE_URL;
@@ -97,9 +113,23 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
 
   const { data: pub } = supabase.storage.from(bucket).getPublicUrl(newName);
 
+  let lightUrl: string | undefined = undefined;
+  if (lightBuffer) {
+    const lightName = newName.replace(`.${ext}`, `_light.${ext}`);
+    const { error: lightError } = await supabase.storage.from(bucket).upload(lightName, lightBuffer, {
+      contentType: finalMime,
+      upsert: false,
+    });
+    if (!lightError) {
+      const { data: pubLight } = supabase.storage.from(bucket).getPublicUrl(lightName);
+      lightUrl = pubLight.publicUrl;
+    }
+  }
+
   sendJson(res, 200, {
     success: true,
     url: pub.publicUrl,
+    lightUrl,
     filename: newName,
     sizeMB: Math.round((buffer.length / 1024 / 1024) * 100) / 100,
     mime: finalMime,

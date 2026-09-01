@@ -1,4 +1,4 @@
-﻿// ═══════════════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════════════════
 // FakeStyle | admin.js — v5 RESPONSIVE + BOOTSTRAP 5.3.3 — v3 AUDITADO + DESCUENTOS + MODALES
 // NUEVAS FUNCIONALIDADES:
 //   - Sistema completo de códigos de descuento (CRUD)
@@ -253,10 +253,23 @@ const AdminController = {
             set('social-tk',     this.data.system.socials?.tiktok);
             if (this.data.system.activeLogo) {
                 const previewEl = document.getElementById('current-logo-preview');
+                const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+                const currentLogo = isLight && this.data.system.activeLogoLight ? this.data.system.activeLogoLight : this.data.system.activeLogo;
                 if (previewEl) {
-                    previewEl.innerHTML = `<img src="${this.data.system.activeLogo}"
-                        style="width:100%;height:100%;object-fit:contain;border-radius:6px;">`;
+                    previewEl.innerHTML = `<img src="${currentLogo}"
+                                                style="max-width:100%; max-height:100%; object-fit:contain; display:block;">`;
                 }
+                
+                const lightPreviewContainer = document.getElementById('light-logo-preview-container');
+                if (lightPreviewContainer) {
+                    if (this.data.system.activeLogoLight && this.data.system.activeLogoLight !== this.data.system.activeLogo) {
+                        lightPreviewContainer.innerHTML = `<img src="${this.data.system.activeLogoLight}" style="max-width:100%; max-height:100%; object-fit:contain; display:block;">`;
+                        lightPreviewContainer.style.display = 'flex';
+                    } else {
+                        lightPreviewContainer.style.display = 'none';
+                    }
+                }
+
                 // Inject logo into admin navbar
                 const adminLogoImg = document.getElementById('admin-logo-img');
                 const adminLogoJc  = document.getElementById('admin-logo-jc');
@@ -293,8 +306,9 @@ const AdminController = {
         if (ok) AdminUI.showToast(`Overlay del slider ${enabled ? 'activado' : 'desactivado'}.`, enabled ? 'success' : 'warning');
     },
 
-    async uploadImagePHP(file) {
+    async uploadImagePHP(file, extraData = {}) {
         const fd = new FormData(); fd.append('image', file);
+        for (const [k, v] of Object.entries(extraData)) fd.append(k, v);
         try {
             // FIX #2: incluir token CSRF — upload.php ahora requiere sesión admin
             const res    = await fetch('api/upload.php', {
@@ -304,7 +318,7 @@ const AdminController = {
                 body: fd
             });
             const result = await res.json();
-            if (result.success) return result.url;
+            if (result.success) return extraData.returnFull ? result : result.url;
         } catch (e) {}
         return new Promise(resolve => {
             const r = new FileReader(); r.onload = e => resolve(e.target.result); r.readAsDataURL(file);
@@ -358,9 +372,18 @@ const AdminController = {
         if (!file) return AdminUI.showAlert('Atención', 'Selecciona una imagen.', 'warning');
         const btn = document.querySelector('button[onclick*="updateSystemLogo"]');
         AdminUI.setLoading(btn, true, 'Subiendo...');
-        const url = await this.uploadImagePHP(file);
+        const result = await this.uploadImagePHP(file, { isLogo: 'true', returnFull: true });
         if (!this.data.system) this.data.system = {};
-        this.data.system.activeLogo = url;
+        
+        if (result && typeof result === 'object' && result.success) {
+            this.data.system.activeLogo = result.url;
+            this.data.system.activeLogoLight = result.lightUrl || result.url;
+        } else if (typeof result === 'string') {
+            // Fallback (FileReader de base64 u otro error)
+            this.data.system.activeLogo = result;
+            this.data.system.activeLogoLight = result;
+        }
+        
         this.applySettings();
         const ok = await this.saveData(false);
         if (ok) AdminUI.showToast('Logo actualizado correctamente.', 'success');

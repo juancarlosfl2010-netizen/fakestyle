@@ -246,8 +246,17 @@
                                     </label>
                                 </div>
                             </div>
-                            <div id="current-logo-preview" style="width:160px; height:80px; background:var(--bg-2); border-radius:8px; border:1px solid var(--border-2); display:flex; align-items:center; justify-content:center; overflow:hidden; flex-shrink:0; padding:0.5rem;">
-                                <i class="ph ph-image" style="font-size:1.5rem; color:#333;" aria-hidden="true"></i>
+                            <div style="display:flex; flex-direction:column; gap:0.5rem;">
+                                <small class="form-hint" style="text-align:center;">Logo Oficial (Dark)</small>
+                                <div id="current-logo-preview" style="width:160px; height:80px; background:var(--bg-2); border-radius:8px; border:1px solid var(--border-2); display:flex; align-items:center; justify-content:center; overflow:hidden; flex-shrink:0; padding:0.5rem;">
+                                    <i class="ph ph-image" style="font-size:1.5rem; color:#333;" aria-hidden="true"></i>
+                                </div>
+                            </div>
+                            <div style="display:flex; flex-direction:column; gap:0.5rem;">
+                                <small class="form-hint" style="text-align:center;">Variante Generada (Light)</small>
+                                <div id="light-logo-preview-container" style="width:160px; height:80px; background:#fff; border-radius:8px; border:1px solid var(--border-2); display:none; align-items:center; justify-content:center; overflow:hidden; flex-shrink:0; padding:0.5rem; position:relative;">
+                                    <!-- Se inyecta logo black -->
+                                </div>
                             </div>
                         </div>
                         <button class="btn-primary" onclick="AdminController.updateSystemLogo()" style="margin-top:1rem; width:100%;">

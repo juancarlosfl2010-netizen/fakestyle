@@ -1,4 +1,4 @@
-﻿// ═══════════════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════════════════
 // FakeStyle | app.js — v4 AUDITADO + ENVÍOS + MODAL MEJORADO
 // NUEVAS FUNCIONALIDADES v4:
 //   - Sistema de envíos por departamento/municipio (SHIPPING_CONFIG)
@@ -620,9 +620,13 @@ const App = {
         const accent = theme.accentColor || '#FF0000';
         const bg = this.data.system?.splashBg || theme.bgColor || '#000000';
         const logoUrl = this.data.system?.activeLogo || '';
+        const logoLight = this.data.system?.activeLogoLight || logoUrl;
         try {
             const splashCache = { bg, accent };
-            if (logoUrl) splashCache.logo = logoUrl;
+            if (logoUrl) {
+                splashCache.logo = logoUrl;
+                splashCache.logoLight = logoLight;
+            }
             localStorage.setItem('fs_splash_theme', JSON.stringify(splashCache));
         } catch (e) { }
 
@@ -880,8 +884,10 @@ const App = {
 
     applySystemSettings() {
         if (this.data.system?.activeLogo) {
+            const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+            const currentLogo = isLight && this.data.system.activeLogoLight ? this.data.system.activeLogoLight : this.data.system.activeLogo;
             document.querySelectorAll('.navbar-logo').forEach(el => {
-                el.innerHTML = `<img src="${this.data.system.activeLogo}" alt="FakeStyle Logo">`;
+                el.innerHTML = `<img src="${currentLogo}" alt="FakeStyle Logo">`;
             });
         } else {
             document.querySelectorAll('.logo-text-fallback').forEach(el => {
@@ -1062,7 +1068,20 @@ const App = {
         try { localStorage.setItem('fs_user_theme', next); } catch(e) {}
         this.applyTheme(this.data.system?.theme || null);
         this.updateThemeToggleIcon(next);
+        this.applyThemeLogos(next);
     },
+    
+    applyThemeLogos(mode) {
+        if (!this.data.system?.activeLogo) return;
+        const currentLogo = mode === 'light' && this.data.system.activeLogoLight 
+            ? this.data.system.activeLogoLight 
+            : this.data.system.activeLogo;
+            
+        document.querySelectorAll('.navbar-logo img, .fs-footer-logo-img, #fs-splash-logo-img').forEach(img => {
+            img.src = currentLogo;
+        });
+    },
+    
     updateThemeToggleIcon(theme) {
         const icon = document.querySelector('.theme-toggle-btn i');
         if (icon) {
@@ -1206,7 +1225,7 @@ const App = {
                 <!-- COL 1: Brand logo + marca JC -->
                 <div class="fs-footer-brand">
                   ${this.data.system?.activeLogo
-                    ? `<a href="index.html" class="fs-footer-logo-wrap"><img src="${this.data.system.activeLogo}" alt="Logo" class="fs-footer-logo-img"></a>`
+                    ? `<a href="index.html" class="fs-footer-logo-wrap"><img src="${(document.documentElement.getAttribute('data-theme') === 'light' && this.data.system.activeLogoLight) ? this.data.system.activeLogoLight : this.data.system.activeLogo}" alt="Logo" class="fs-footer-logo-img"></a>`
                     : `<a href="index.html" class="fs-footer-logo-wrap fs-footer-logo-jc" title="Inicio"><span class="fs-footer-jc-initials">JC</span></a>`
                   }
                   <p class="fs-footer-tagline">Streetwear & Oversize culture.</p>

@@ -58,7 +58,10 @@
           if (cachedSplash) {
             document.documentElement.style.setProperty('--fs-splash-bg', cachedSplash.bg || '#000000');
             document.documentElement.style.setProperty('--fs-splash-accent', cachedSplash.accent || '#FF0000');
-            if (cachedSplash.logo) window._fsSplashCachedLogo = cachedSplash.logo;
+            if (cachedSplash.logo) {
+                const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+                window._fsSplashCachedLogo = isLight && cachedSplash.logoLight ? cachedSplash.logoLight : cachedSplash.logo;
+            }
           }
         } catch(e){}
       })();
