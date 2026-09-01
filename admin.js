@@ -367,6 +367,39 @@ const AdminController = {
         if (ok) AdminUI.showToast('Color del splash guardado.', 'success');
     },
 
+    async generateLightLogoBase64(base64Src) {
+        return new Promise((resolve) => {
+            const img = new Image();
+            img.onload = () => {
+                const canvas = document.createElement('canvas');
+                canvas.width = img.width;
+                canvas.height = img.height;
+                const ctx = canvas.getContext('2d', { willReadFrequently: true });
+                ctx.drawImage(img, 0, 0);
+                
+                try {
+                    const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                    const data = imageData.data;
+                    for (let i = 0; i < data.length; i += 4) {
+                        // Si el pixel tiene opacidad (no es completamente transparente)
+                        if (data[i+3] > 0) {
+                            data[i] = 0;   // R
+                            data[i+1] = 0; // G
+                            data[i+2] = 0; // B
+                            // Mantenemos data[i+3] igual (Alpha intacto)
+                        }
+                    }
+                    ctx.putImageData(imageData, 0, 0);
+                    resolve(canvas.toDataURL('image/png'));
+                } catch (e) {
+                    resolve(base64Src);
+                }
+            };
+            img.onerror = () => resolve(base64Src);
+            img.src = base64Src;
+        });
+    },
+
     async updateSystemLogo() {
         const file = document.getElementById('system-logo-upload').files[0];
         if (!file) return AdminUI.showAlert('Atención', 'Selecciona una imagen.', 'warning');
@@ -381,7 +414,8 @@ const AdminController = {
         } else if (typeof result === 'string') {
             // Fallback (FileReader de base64 u otro error)
             this.data.system.activeLogo = result;
-            this.data.system.activeLogoLight = result;
+            // FIX: Generar variante negra físicamente usando Canvas cuando se usa el fallback local
+            this.data.system.activeLogoLight = await this.generateLightLogoBase64(result);
         }
         
         this.applySettings();
