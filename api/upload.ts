@@ -44,7 +44,8 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
   const file = Array.isArray(fileArr) ? fileArr[0] : fileArr;
   
   const isLogoRaw = fields.isLogo;
-  const isLogo = isLogoRaw === 'true' || (Array.isArray(isLogoRaw) && isLogoRaw[0] === 'true');
+  const isLogoVal = Array.isArray(isLogoRaw) ? isLogoRaw[0] : isLogoRaw;
+  const isLogo = isLogoVal === 'true';
 
   if (!file) {
     sendJson(res, 200, { success: false, message: 'No se recibió ninguna imagen.' });
