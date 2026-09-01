@@ -383,6 +383,9 @@
   --fs-tracker-bg:         #F6F7F9;
   --fs-tracker-label:      #6B7280;
   --fs-tracker-text:       #111111;
+  --fs-tracker-btn-bg:     rgba(255,26,26,0.12);
+  --fs-tracker-btn-text:   #D00000;
+  --fs-tracker-btn-border: rgba(255,26,26,0.3);
 
 /* Component-specific Light Mode overrides */
   --search-bg:        var(--surface-elevated);

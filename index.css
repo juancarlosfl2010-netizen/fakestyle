@@ -2155,14 +2155,39 @@ textarea.pro-input { height: auto !important; min-height: 80px !important; paddi
   filter: none;
 }
 
-/* ── ORDER TRACKER ────────────────────────────────────────────── */
+/* ── ORDER TRACKER — Light Mode input y botón ──────────────── */
 [data-theme="light"] .order-tracker-section {
   border-top-color: var(--border-subtle);
   border-bottom-color: var(--border-subtle);
 }
-/* Removed Light mode overrides for .order-tracker-input as it now uses semantic variables */
+[data-theme="light"] .order-tracker-input {
+  background: #FFFFFF;
+  border-color: #D1D5DB;
+  color: #111111;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+[data-theme="light"] .order-tracker-input::placeholder {
+  color: #9CA3AF;
+}
+[data-theme="light"] .order-tracker-input:focus {
+  border-color: var(--accent-color);
+  background: #FFFFFF;
+  box-shadow: 0 0 0 3px rgba(var(--accent-rgb),0.1);
+}
 [data-theme="light"] .order-tracker-btn::before {
   background: linear-gradient(135deg, rgba(0,0,0,0.03) 0%, transparent 55%);
+}
+[data-theme="light"] .order-tracker-btn {
+  background: rgba(255, 26, 26, 0.09);
+  color: #C80000;
+  border-color: rgba(255, 26, 26, 0.35);
+  font-weight: 800;
+}
+[data-theme="light"] .order-tracker-btn:hover {
+  background: var(--accent-color);
+  color: #FFFFFF;
+  border-color: transparent;
+  box-shadow: 0 6px 20px rgba(var(--accent-rgb), 0.3);
 }
 
 /* ── FOOTER ──────────────────────────────────────────────────── */

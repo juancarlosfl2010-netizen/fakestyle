@@ -177,8 +177,25 @@ ${product ? `<meta property="product:price:amount" content="${ogPrice}">
   --surface: ${esc(surface)};
   --border:  ${esc(border)};
 }
+/* Light Mode theme vars for the drop page */
+[data-theme="light"] {
+  --bg:      #FFFFFF;
+  --text:    #111111;
+  --surface: #F6F7F9;
+  --border:  #E5E7EB;
+}
 ${CSS_STATIC}
 </style>
+<script>
+/* ── Apply saved theme before first paint to avoid flash ── */
+(function(){
+  var t = localStorage.getItem('fs_theme');
+  if (!t) {
+    try { t = JSON.parse(localStorage.getItem('fs_splash_theme') || '{}').theme || ''; } catch(e){}
+  }
+  if (t === 'light') document.documentElement.setAttribute('data-theme','light');
+})();
+</script>
 </head>
 <body>
 
@@ -187,7 +204,18 @@ ${CSS_STATIC}
     ${logoUrl
       ? `<a href="index.html"><img src="${esc(logoUrl)}" alt="FakeStyle" style="height:32px;object-fit:contain;"></a>`
       : `<a href="index.html" class="logo">Fake<span>Style</span>.</a>`}
-    <div style="width:120px;"></div>
+    <button id="drop-theme-btn" onclick="(function(){
+      var html=document.documentElement;
+      var next=html.getAttribute('data-theme')==='light'?'dark':'light';
+      html.setAttribute('data-theme',next==='dark'?'':next);
+      if(next==='dark')html.removeAttribute('data-theme');
+      else html.setAttribute('data-theme',next);
+      localStorage.setItem('fs_theme',next);
+      var icon=document.getElementById('drop-theme-icon');
+      if(icon)icon.className=next==='light'?'ph ph-moon':'ph ph-sun';
+    })()" style="background:transparent;border:none;cursor:pointer;color:var(--text);font-size:1.3rem;padding:0.5rem;display:flex;align-items:center;border-radius:8px;transition:background 0.2s;" title="Cambiar tema" onmouseover="this.style.background='rgba(128,128,128,0.1)'" onmouseout="this.style.background='transparent'">
+      <i id="drop-theme-icon" class="ph ph-sun"></i>
+    </button>
 </nav>
 `;
 
@@ -381,6 +409,13 @@ const dropUrl  = ${jsonForScript(ogUrl)};
 const dropName = ${jsonForScript(ogTitle)};
 const dropDesc = ${jsonForScript(ogDesc.slice(0, 100))};
 const dropId   = ${productId};
+
+/* ── Sync theme icon on load ── */
+(function(){
+  var icon = document.getElementById('drop-theme-icon');
+  var isLight = document.documentElement.getAttribute('data-theme') === 'light';
+  if (icon) icon.className = isLight ? 'ph ph-moon' : 'ph ph-sun';
+})();
 
 ${JS_STATIC}
 ${hasCountdown
