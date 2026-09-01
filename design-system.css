@@ -153,6 +153,27 @@
   --glass-border: rgba(255,255,255,0.06);
   --glass-blur:   20px;
 
+  /* Panel & overlay backgrounds — theme-aware */
+  --nav-mobile-bg:      rgba(5, 5, 5, 0.98);
+  --bottom-nav-bg:      rgba(10, 10, 10, 0.92);
+  --bottom-nav-border:  rgba(255, 255, 255, 0.08);
+  --cart-panel-bg:      rgba(12, 12, 12, 0.98);
+  --cart-panel-border:  rgba(255, 255, 255, 0.08);
+  --handle-color:       rgba(255, 255, 255, 0.20);
+  --modal-handle-color: rgba(255, 255, 255, 0.15);
+
+  /* Checkout & wizard — theme-aware text */
+  --checkout-surface:   var(--surface-color);
+  --checkout-text:      #FFFFFF;
+  --checkout-subtle:    rgba(255, 255, 255, 0.05);
+  --checkout-divider:   rgba(255, 255, 255, 0.05);
+  --wizard-actions-bg:  var(--surface-0);
+  --wizard-actions-border: rgba(255, 255, 255, 0.06);
+  --summary-toggle-bg:  var(--surface-1);
+  --summary-toggle-border: rgba(255, 255, 255, 0.06);
+  --summary-toggle-text:   #FFFFFF;
+  --summary-toggle-sub:    rgba(255, 255, 255, 0.5);
+
   /* Gray scale (muted/dim values not covered by text-secondary) */
   --text-muted:  #666666;
   --text-dim:    #333333;
@@ -469,6 +490,28 @@
 
   --skeleton-bg:         linear-gradient(90deg, rgba(0,0,0,0.04) 25%, rgba(0,0,0,0.09) 50%, rgba(0,0,0,0.04) 75%);
 
+  /* Panel & overlay backgrounds — Light Mode */
+  --nav-mobile-bg:      rgba(255, 255, 255, 0.98);
+  --bottom-nav-bg:      rgba(255, 255, 255, 0.94);
+  --bottom-nav-border:  rgba(0, 0, 0, 0.08);
+  --cart-panel-bg:      rgba(255, 255, 255, 0.99);
+  --cart-panel-border:  rgba(0, 0, 0, 0.08);
+  --handle-color:       rgba(0, 0, 0, 0.15);
+  --modal-handle-color: rgba(0, 0, 0, 0.12);
+
+  /* Checkout & wizard — Light Mode */
+  --checkout-surface:   var(--surface-color);
+  --checkout-text:      var(--text-color);
+  --checkout-subtle:    rgba(0, 0, 0, 0.03);
+  --checkout-divider:   rgba(0, 0, 0, 0.05);
+  --wizard-actions-bg:  var(--surface-0);
+  --wizard-actions-border: var(--border-subtle);
+  --summary-toggle-bg:  var(--surface-1);
+  --summary-toggle-border: var(--border-color);
+  --summary-toggle-text:   var(--text-color);
+  --summary-toggle-sub:    var(--text-secondary);
+}
+
 /* ── 2. RESET ────────────────────────────────────────────────────── */
 *, *::before, *::after {
   margin: 0;
@@ -554,6 +597,7 @@ input, select, textarea {
 
 /* ── 7. SELECTION ───────────────────────────────────────────────── */
 ::selection { background: rgba(255,0,0,0.25); color: #fff; }
+[data-theme="light"] ::selection { background: rgba(255,26,26,0.18); color: #111111; }
 
 /* ── 8. SKIP LINK — WCAG 2.4.1 ─────────────────────────────────── */
 .fs-skip-link {

@@ -534,10 +534,10 @@ header {
   left: 0;
   right: 0;
   height: calc(58px + env(safe-area-inset-bottom, 0px));
-  background: rgba(10, 10, 10, 0.88) !important;
+  background: var(--bottom-nav-bg) !important;
   backdrop-filter: blur(20px) saturate(180%) !important;
   -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
-  border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-top: 1px solid var(--bottom-nav-border) !important;
   display: flex;
   justify-content: space-around;
   align-items: center;
@@ -600,7 +600,7 @@ header {
   align-items: center !important;
   justify-content: center !important;
   padding: 0 4px !important;
-  box-shadow: 0 0 0 2px #0a0a0a !important;
+  box-shadow: 0 0 0 2px var(--bg-color) !important;
   animation: badge-pop var(--dur-normal) var(--ease-spring) both !important;
 }
 
@@ -654,13 +654,13 @@ header {
     height: 84dvh !important;
     border-radius: 24px 24px 0 0 !important;
     border-left: none !important;
-    border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
-    background: rgba(12, 12, 12, 0.98) !important;
+    border-top: 1px solid var(--cart-panel-border) !important;
+    background: var(--cart-panel-bg) !important;
     backdrop-filter: blur(20px) !important;
     -webkit-backdrop-filter: blur(20px) !important;
     transform: translateY(100%) !important;
     transition: transform 380ms var(--ease-drawer) !important;
-    box-shadow: 0 -12px 40px rgba(0,0,0,0.8) !important;
+    box-shadow: 0 -12px 40px rgba(0,0,0,0.25) !important;
   }
 
   .cart-modal-overlay:not(.hidden) #cart-panel {
@@ -670,7 +670,7 @@ header {
   .fs-bottom-sheet-handle {
     width: 36px;
     height: 4px;
-    background: rgba(255, 255, 255, 0.2);
+    background: var(--handle-color);
     border-radius: 99px;
     margin: 0.6rem auto 0;
     flex-shrink: 0;
